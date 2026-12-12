@@ -3,14 +3,15 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { motionEase, motionTime } from '../lib/motion'
-import { StateSlot } from './ui/Motion'
 import { createPortal } from 'react-dom'
-import { Building2, Check, Layers, Plus } from 'lucide-react'
+import { Building2, Check, ClipboardList, Layers, Plus } from 'lucide-react'
+import { usePlan } from '../contexts/PlanContext'
 import { useCompareBasket } from '../contexts/CompareBasketContext'
 import { useLanguage } from '../contexts/LanguageContext'
 
 export default function CompareMenu({ universityName, groupName }: { universityName: string; groupName: string }) {
   const basket = useCompareBasket()
+  const plan = usePlan()
   const { t } = useLanguage()
   const isChinese = t('nav.title') === '上海高考志愿分析'
   const reduced = useReducedMotion()
@@ -60,11 +61,11 @@ export default function CompareMenu({ universityName, groupName }: { universityN
   }
 
   return <>
-    <button ref={trigger} type="button" className="focus-ring compare-action primary-action compare-trigger" aria-label={`${groupName} ${isChinese ? '对比选项' : 'comparison options'}`} aria-haspopup="menu" aria-expanded={open} aria-controls={open ? id : undefined} aria-pressed={selectedCount > 0}
+    <button ref={trigger} type="button" className="compare-trigger" aria-label={`${groupName} ${isChinese ? '对比选项' : 'comparison options'}`} aria-haspopup="menu" aria-expanded={open} aria-controls={open ? id : undefined} aria-pressed={selectedCount > 0}
       onClick={event => { event.stopPropagation(); toggle() }}
       onKeyDown={event => { if (event.key === 'ArrowDown') { event.preventDefault(); toggle() } }}>
       {selectedCount ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
-      <StateSlot className="compare-state-label" value={selectedCount}>{selectedCount ? (isChinese ? `已选 ${selectedCount}` : `Added ${selectedCount}`) : (isChinese ? '对比' : 'Compare')}</StateSlot>
+      <span className="sr-only">{selectedCount ? (isChinese ? `已加入对比 ${selectedCount}` : `Added ${selectedCount}`) : (isChinese ? '加入对比' : 'Compare')}</span>
     </button>
     {typeof document !== 'undefined' && createPortal(
       <AnimatePresence>{open && <motion.div key="compare-menu" initial={reduced ? false : { opacity: 0, y: -5, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: reduced ? 0 : -3, scale: reduced ? 1 : 0.985 }} transition={{ duration: reduced ? 0 : motionTime.feedback, ease: motionEase.arrive }} ref={menu} id={id} role="menu" aria-label={isChinese ? '选择对比对象' : 'Choose comparison type'} className="compare-popup" style={position}
@@ -85,6 +86,10 @@ export default function CompareMenu({ universityName, groupName }: { universityN
         </button>
         <button type="button" role="menuitemcheckbox" aria-checked={universityAdded} onClick={() => { universityAdded ? basket.removeUniversity(universityName) : basket.addUniversity(universityName); close(true) }}>
           <Building2 className="h-4 w-4" /><span>{isChinese ? '对比整所院校' : 'Compare university'}</span>{universityAdded && <Check className="h-4 w-4" />}
+        </button>
+        <div className="compare-popup-sep" role="separator" />
+        <button type="button" role="menuitemcheckbox" aria-checked={plan.has(groupName)} onClick={() => { plan.toggle(groupName); close(true) }}>
+          <ClipboardList className="h-4 w-4" /><span>{plan.has(groupName) ? (isChinese ? '已在志愿表' : 'In my plan') : (isChinese ? '加入志愿表' : 'Add to plan')}</span>{plan.has(groupName) && <Check className="h-4 w-4" />}
         </button>
       </motion.div>}</AnimatePresence>, document.body
     )}

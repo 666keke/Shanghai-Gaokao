@@ -1,254 +1,111 @@
 'use client'
 
 import { useMemo } from 'react'
-import {
-  LineChart,
-  Line,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-} from 'recharts'
-import { motion, useReducedMotion } from 'framer-motion'
-import { useLanguage } from '../contexts/LanguageContext'
-import { motionEase, motionTime } from '../lib/motion'
-import { MotionDisclosure } from './ui/Motion'
-import { TrendingUp } from 'lucide-react'
+import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis, type TooltipProps } from 'recharts'
+import { useReducedMotion } from 'framer-motion'
+import { ArrowDownRight, ArrowUpRight, Minus } from 'lucide-react'
+import { useCopy } from '../contexts/LanguageContext'
+import { SERIES_COLORS, fmt, type AdmissionRecord } from '../lib/admission'
+import { niceRankAxis, shortRank } from '../lib/chart'
 
-interface UniversityData {
-  组名: string
-  院校名: string
-  组号: string
-  投档线: string
-  最低排名: number | null
-  年份: number
+type Mode = 'university' | 'majorGroup'
+type Row = Pick<AdmissionRecord, '院校名' | '组名' | '年份' | '最低排名'>
+
+/** University mode: mean of its groups' cutoff ranks; group mode: the group's cutoff rank. */
+export function averageRankByYear(data: Row[], item: string, mode: Mode, yearsAsc: number[]) {
+  return yearsAsc.map((year) => {
+    const ranks = data
+      .filter((r) => r.年份 === year && r.最低排名 && (mode === 'university' ? r.院校名 === item : r.组名 === item))
+      .map((r) => r.最低排名!)
+    return { year, value: ranks.length ? Math.round(ranks.reduce((s, v) => s + v, 0) / ranks.length) : null }
+  })
 }
 
-interface MultiTrendChartProps {
-  items: string[] // University names or major group names
-  data: UniversityData[]
-  mode: 'university' | 'majorGroup'
-  title?: string
+function ChartTooltip({ active, payload, label }: TooltipProps<number, string>) {
+  if (!active || !payload?.length) return null
+  const rows = [...payload].filter((p) => typeof p.value === 'number').sort((a, b) => Number(a.value) - Number(b.value))
+  return (
+    <div className="chart-tip">
+      <p>{label}</p>
+      <ul className="grid gap-1">
+        {rows.map((p) => (
+          <li key={String(p.dataKey)}>
+            <span className="series-dot" style={{ background: p.color }} />
+            <span className="max-w-[140px] truncate">{p.name}</span>
+            <b>{fmt(Number(p.value))}</b>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
 }
 
-// Color palette for multiple series
-const COLORS = [
-  '#256f8f',
-  '#8f4b3f',
-  '#3f7f63',
-  '#9a6a25',
-  '#6d5b8f',
-  '#98704a',
-  '#527b82',
-  '#657a35',
-]
+export default function MultiTrendChart({ items, data, mode, years }: { items: string[]; data: Row[]; mode: Mode; years: number[] }) {
+  const { zh, c } = useCopy()
+  const reduced = useReducedMotion()
+  const yearsAsc = useMemo(() => [...years].sort((a, b) => a - b), [years])
 
-export default function MultiTrendChart({
-  items,
-  data,
-  mode,
-  title,
-}: MultiTrendChartProps) {
-  const { t } = useLanguage()
-  const reduceMotion = useReducedMotion()
-  const reducedDuration = reduceMotion ? 0 : 280
+  const series = useMemo(() => items.map((item, i) => ({
+    item,
+    color: SERIES_COLORS[i % SERIES_COLORS.length],
+    points: averageRankByYear(data, item, mode, yearsAsc),
+  })), [items, data, mode, yearsAsc])
 
-  const chartData = useMemo(() => {
-    // Get all unique years
-    const allYears = Array.from(new Set(data.map((item) => item.年份))).sort()
+  const chartData = useMemo(() => yearsAsc.map((year, yi) => {
+    const row: Record<string, number | null> = { year }
+    for (const s of series) row[s.item] = s.points[yi].value
+    return row
+  }), [yearsAsc, series])
 
-    // Build chart data with each year as a row
-    return allYears.map((year) => {
-      const row: Record<string, number | string> = { year }
+  const axis = useMemo(() => niceRankAxis(series.flatMap((s) => s.points.map((p) => p.value ?? NaN))), [series])
 
-      items.forEach((itemName) => {
-        const itemData = data.filter((item) => {
-          if (mode === 'university') {
-            return item.院校名 === itemName && item.年份 === year && item.最低排名
-          } else {
-            return item.组名 === itemName && item.年份 === year && item.最低排名
-          }
-        })
-
-        if (itemData.length > 0) {
-          const rankings = itemData.map((item) => item.最低排名!)
-          const avgRanking = Math.round(
-            rankings.reduce((sum, rank) => sum + rank, 0) / rankings.length
-          )
-          row[itemName] = avgRanking
-        }
-      })
-
-      return row
-    })
-  }, [items, data, mode])
-
-  // Calculate min and max for Y axis
-  const { minRanking, maxRanking } = useMemo(() => {
-    let min = Infinity
-    let max = -Infinity
-
-    chartData.forEach((row) => {
-      items.forEach((itemName) => {
-        const value = row[itemName]
-        if (typeof value === 'number') {
-          if (value < min) min = value
-          if (value > max) max = value
-        }
-      })
-    })
-
-    if (min === Infinity) min = 0
-    if (max === -Infinity) max = 10000
-
-    return {
-      minRanking: Math.max(0, min - 500),
-      maxRanking: max + 500,
-    }
-  }, [chartData, items])
-
-  // Calculate statistics for each item
-  const itemStats = useMemo(() => {
-    return items.map((itemName, index) => {
-      const values = chartData
-        .map((row) => row[itemName])
-        .filter((v): v is number => typeof v === 'number')
-
-      if (values.length === 0) {
-        return {
-          name: itemName,
-          color: COLORS[index % COLORS.length],
-          avgRanking: null,
-          trend: 'stable' as const,
-        }
-      }
-
-      const avgRanking = Math.round(
-        values.reduce((sum, v) => sum + v, 0) / values.length
-      )
-
-      // Calculate trend
-      let trend: 'up' | 'down' | 'stable' = 'stable'
-      if (values.length >= 2) {
-        const first = values[0]
-        const last = values[values.length - 1]
-        if (last < first - 300) trend = 'up' // Ranking improved (lower is better)
-        else if (last > first + 300) trend = 'down' // Ranking declined
-      }
-
-      return {
-        name: itemName,
-        color: COLORS[index % COLORS.length],
-        avgRanking,
-        trend,
-      }
-    })
-  }, [items, chartData])
-
-  if (items.length === 0) {
-    return (
-      <div className="trend-content">
-        <h3 className="text-lg font-semibold mb-4">{t('chart.admissionTrends')}</h3>
-        <div className="text-center text-slate-500 py-12">
-          <TrendingUp className="h-12 w-12 text-slate-300 mx-auto mb-4" />
-          <p>{mode === 'university' ? t('trends.selectUniversity') : t('trends.noMajorGroups')}</p>
-        </div>
-      </div>
-    )
-  }
-
-  if (chartData.every((row) => items.every((item) => row[item] === undefined))) {
-    return (
-      <div className="trend-content">
-        <h3 className="text-lg font-semibold mb-4">{t('chart.admissionTrends')}</h3>
-        <div className="text-center text-slate-500 py-8">
-          {t('chart.noData', { name: title || items.join(', ') })}
-        </div>
-      </div>
-    )
-  }
+  const hasData = series.some((s) => s.points.some((p) => p.value !== null))
+  if (!hasData) return <p className="py-12 text-center text-sm text-ink-3">{c('所选对象没有位次记录', 'No rank records for this selection')}</p>
 
   return (
-    <motion.div
-      initial={false}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: reduceMotion ? 0 : motionTime.content, ease: motionEase.arrive }}
-      className="trend-content"
-    >
-      <div className="trend-heading"><h3>{title || t('chart.admissionTrends')}</h3><span>{mode === 'university' ? (t('nav.title') === '上海高考志愿分析' ? '各组平均位次' : 'Average group rank') : (t('nav.title') === '上海高考志愿分析' ? '最低录取位次' : 'Minimum rank')}</span></div>
-      <div className="trend-legend">{itemStats.map(stat => <span key={stat.name}><span className="series-dot" style={{backgroundColor: stat.color}} />{stat.name}</span>)}</div>
+    <div>
+      <div className="trend-heading">
+        <h3>{c('录取位次走势', 'Admission rank trend')}</h3>
+        <span>{mode === 'university' ? c('各组平均最低位次 · 越靠上越靠前', 'Average group cutoff rank · higher is better') : c('最低投档位次 · 越靠上越靠前', 'Cutoff rank · higher is better')}</span>
+      </div>
+      <div className="trend-legend">
+        {series.map((s) => <span key={s.item}><span className="series-dot" style={{ background: s.color }} />{s.item}</span>)}
+      </div>
       <div className="trend-canvas">
-
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={chartData} margin={{top: 12, right: 8, left: 0, bottom: 0}}>
-            <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="#e2e8f0" />
-            <XAxis dataKey="year" stroke="#64748b" fontSize={11} tickLine={false} axisLine={false} minTickGap={10} />
-            <YAxis
-              stroke="#64748b"
-              fontSize={11}
-              width={50}
-              tickLine={false}
-              axisLine={false}
-              domain={[minRanking, maxRanking]}
-              tickFormatter={(value) => value.toLocaleString()}
-            />
-            <Tooltip
-              contentStyle={{
-                backgroundColor: 'oklch(0.995 0.006 86)',
-                border: '1px solid #e2e8f0',
-                borderRadius: '8px',
-                boxShadow: '0 10px 30px -20px rgba(15, 23, 42, 0.35)',
-              }}
-              formatter={(value: number, name: string) => [
-                value.toLocaleString(),
-                name,
-              ]}
-              labelFormatter={(label) => `${label} ${t('common.year')}`}
-            />
-            {items.map((itemName, index) => (
-              <Line
-                key={itemName}
-                type="linear"
-                dataKey={itemName}
-                stroke={COLORS[index % COLORS.length]}
-                strokeWidth={2.5}
-                isAnimationActive={!reduceMotion}
-                animationDuration={reducedDuration}
-                dot={{ fill: COLORS[index % COLORS.length], strokeWidth: 2, r: 4 }}
-                activeDot={{ r: 6, stroke: COLORS[index % COLORS.length], strokeWidth: 2 }}
-                connectNulls={false}
-              />
+          <LineChart data={chartData} margin={{ top: 8, right: 12, left: 4, bottom: 0 }}>
+            <CartesianGrid vertical={false} stroke="var(--line)" />
+            <XAxis dataKey="year" stroke="var(--ink-3)" fontSize={12} tickLine={false} axisLine={false} dy={8} padding={{ left: 12, right: 12 }} />
+            <YAxis reversed stroke="var(--ink-3)" fontSize={12} width={48} tickLine={false} axisLine={false} domain={axis.domain} ticks={axis.ticks} tickFormatter={(v: number) => shortRank(v, zh)} padding={{ top: 8, bottom: 8 }} />
+            <Tooltip content={<ChartTooltip />} cursor={{ stroke: 'var(--line-strong)', strokeDasharray: '4 4' }} />
+            {series.map((s) => (
+              <Line key={s.item} type="monotone" dataKey={s.item} name={s.item} stroke={s.color} strokeWidth={2.5} isAnimationActive={!reduced} animationDuration={500} dot={{ r: 3.5, fill: '#fff', stroke: s.color, strokeWidth: 2 }} activeDot={{ r: 5.5, fill: s.color, stroke: '#fff', strokeWidth: 2 }} connectNulls={false} />
             ))}
           </LineChart>
         </ResponsiveContainer>
       </div>
 
-      {/* Summary statistics */}
-      <MotionDisclosure className="trend-statistics"><summary className="focus-ring">{t('nav.title') === '上海高考志愿分析' ? '统计详情' : 'Statistics'}</summary><div className="mt-3 grid grid-cols-2 md:grid-cols-3 gap-3">
-        {itemStats.map((stat) => (
-          <div
-            key={stat.name}
-            className="rounded-lg p-3 text-center"
-            style={{ backgroundColor: `${stat.color}10` }}
-          >
-            <p className="text-xs text-slate-500 truncate" title={stat.name}>
-              {stat.name}
-            </p>
-            <p className="text-xs text-slate-500">{t('library.avgRanking')}</p>
-            <p className="font-semibold text-lg" style={{ color: stat.color }}>
-              {stat.avgRanking ? stat.avgRanking.toLocaleString() : 'N/A'}
-            </p>
-            <p className="text-xs" style={{ color: stat.color }}>
-              {stat.trend === 'up'
-                ? t('chart.improving')
-                : stat.trend === 'down'
-                ? t('chart.declining')
-                : t('chart.stable')}
-            </p>
-          </div>
-        ))}
-      </div></MotionDisclosure>
-    </motion.div>
+      <div className="stat-cards">
+        {series.map((s) => {
+          const values = s.points.filter((p) => p.value !== null).map((p) => p.value!)
+          const avg = values.length ? Math.round(values.reduce((a, b) => a + b, 0) / values.length) : null
+          const delta = values.length >= 2 ? values[values.length - 1] - values[0] : null
+          const rising = delta !== null && delta < -300
+          const falling = delta !== null && delta > 300
+          const Icon = rising ? ArrowUpRight : falling ? ArrowDownRight : Minus
+          return (
+            <div key={s.item} className="stat-card">
+              <p title={s.item}><span className="series-dot" style={{ background: s.color }} />{s.item}</p>
+              <b>{fmt(avg)}</b>
+              <span style={{ color: rising ? 'var(--safe)' : falling ? 'var(--reach)' : undefined }}>
+                <Icon />
+                {delta === null ? '—' : rising ? c('位次上升', 'Rising') : falling ? c('位次下降', 'Falling') : c('基本持平', 'Stable')}
+                {delta !== null && <span className="num text-ink-3">{delta > 0 ? '+' : ''}{fmt(delta)}</span>}
+              </span>
+            </div>
+          )
+        })}
+      </div>
+    </div>
   )
 }

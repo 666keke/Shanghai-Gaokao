@@ -133,14 +133,14 @@ export function CompareBasketProvider({ children }: { children: React.ReactNode 
       {children}
       <AnimatePresence>
         {limitNotice && (
-          <div className="pointer-events-none fixed inset-x-4 top-20 z-[120] flex justify-center">
+          <div className="pointer-events-none fixed inset-x-4 top-[72px] z-[120] flex justify-center">
             <motion.div
               key={limitNotice.id}
               initial={{ opacity: 0, y: -12, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -12, scale: 0.98 }}
               transition={{ duration: 0.18, ease: 'easeOut' }}
-              className="w-full max-w-sm rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900 shadow-lg"
+              className="toast"
               role="status"
             >
               {limitNotice.message}

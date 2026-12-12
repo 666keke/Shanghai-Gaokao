@@ -1,33 +1,71 @@
 'use client'
 
-import { createContext, useContext, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react'
+import { createContext, useContext, useEffect, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react'
+import { SUBJECT_KEYS, type Tier } from '../lib/admission'
 
-export type SafetyFilter = 'all' | 'possiblySafe' | 'safe' | 'moderate' | 'risky' | 'notAdmitted'
+export type SafetyFilter = 'all' | Tier
+export type SortKey = 'default' | 'margin' | 'plan'
 
 interface LookupState {
+  /** False until saved query state has been restored from storage. */
+  hydrated: boolean
   userRanking: string
   setUserRanking: Dispatch<SetStateAction<string>>
   selectedYear: number
   setSelectedYear: Dispatch<SetStateAction<number>>
+  subjects: string[]
+  setSubjects: Dispatch<SetStateAction<string[]>>
   safetyFilter: SafetyFilter
   setSafetyFilter: Dispatch<SetStateAction<SafetyFilter>>
   searchTerm: string
   setSearchTerm: Dispatch<SetStateAction<string>>
-  searchOpen: boolean
-  setSearchOpen: Dispatch<SetStateAction<boolean>>
+  sortKey: SortKey
+  setSortKey: Dispatch<SetStateAction<SortKey>>
 }
 
 const LookupContext = createContext<LookupState | undefined>(undefined)
+const STORAGE_KEY = 'gaokao_query_v1'
 
-// Keep the query independent of route mounts, including PageMotion's keyed content.
+// One query for the whole app: enter your rank once, every page uses it.
 export function LookupProvider({ children }: { children: ReactNode }) {
+  const [hydrated, setHydrated] = useState(false)
   const [userRanking, setUserRanking] = useState('')
   const [selectedYear, setSelectedYear] = useState(2025)
+  const [subjects, setSubjects] = useState<string[]>([])
   const [safetyFilter, setSafetyFilter] = useState<SafetyFilter>('all')
   const [searchTerm, setSearchTerm] = useState('')
-  const [searchOpen, setSearchOpen] = useState(false)
+  const [sortKey, setSortKey] = useState<SortKey>('default')
 
-  return <LookupContext.Provider value={{ userRanking, setUserRanking, selectedYear, setSelectedYear, safetyFilter, setSafetyFilter, searchTerm, setSearchTerm, searchOpen, setSearchOpen }}>{children}</LookupContext.Provider>
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') as { rank?: string; year?: number; subjects?: string[] } | null
+      if (saved) {
+        if (typeof saved.rank === 'string' && /^\d{0,7}$/.test(saved.rank)) setUserRanking(saved.rank)
+        if (typeof saved.year === 'number' && saved.year >= 2020 && saved.year <= 2100) setSelectedYear(saved.year)
+        if (Array.isArray(saved.subjects)) setSubjects(saved.subjects.filter((s) => SUBJECT_KEYS.includes(s)).slice(0, 3))
+      }
+    } catch {
+      /* storage unavailable or corrupt: start fresh */
+    }
+    setHydrated(true)
+  }, [])
+
+  useEffect(() => {
+    if (!hydrated) return
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ rank: userRanking, year: selectedYear, subjects }))
+    } catch {
+      /* ignore */
+    }
+  }, [hydrated, userRanking, selectedYear, subjects])
+
+  return (
+    <LookupContext.Provider
+      value={{ hydrated, userRanking, setUserRanking, selectedYear, setSelectedYear, subjects, setSubjects, safetyFilter, setSafetyFilter, searchTerm, setSearchTerm, sortKey, setSortKey }}
+    >
+      {children}
+    </LookupContext.Provider>
+  )
 }
 
 export function useLookup() {

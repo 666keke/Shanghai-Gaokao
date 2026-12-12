@@ -1,8 +1,17 @@
 import Link from 'next/link'
+import { BookOpenCheck } from 'lucide-react'
+import PageHeader from '../../components/ui/PageHeader'
 import { FilingExample, AdjustmentExample } from '../../components/admission/RuleExamples'
 import s from './admission.module.css'
 
 const source = 'https://www.shmeea.edu.cn/page/08000/20260402/20157.html'
+const toc = [
+  ['filing-title', '志愿怎样投档'],
+  ['admission-title', '进档后怎样录取'],
+  ['questions-title', '常见问题'],
+  ['check-title', '填报前核对'],
+] as const
+
 const checklist = [
   '选科符合专业组要求。',
   '已核对体检、语种、单科成绩等录取限制。',
@@ -12,14 +21,18 @@ const checklist = [
 
 export default function AdmissionGuidePage() {
   return (
-    <main className={`${s.page} page-wrap`}>
+    <main className={`page ${s.page}`}>
+      <div className={`page-wrap ${s.layout}`}>
       <article className={s.article} aria-labelledby="guide-title">
+        <PageHeader icon={<BookOpenCheck />} title={<span id="guide-title">录取规则</span>} subtitle="2026 年上海本科普通批次" />
         <header className={s.header}>
-          <h1 id="guide-title">录取规则</h1>
-          <p className={s.scope}>2026年上海本科普通批次</p>
           <p className={s.intro}>先按成绩和志愿顺序投档，再由高校安排专业。投档成功不等于已经录取。</p>
           <p className={s.source}>依据上海市教育考试院<a href={source} target="_blank" rel="noreferrer">投档录取实施办法</a>（2026年4月2日）。其他批次按相应规定执行。</p>
         </header>
+        <nav className={s.toc} aria-label="本页目录">
+          <p>本页目录</p>
+          <ol>{toc.map(([id, label]) => <li key={id}><a href={`#${id}`}>{label}</a></li>)}</ol>
+        </nav>
 
         <section className={s.section} aria-labelledby="filing-title">
           <h2 id="filing-title">志愿怎样投档</h2>
@@ -69,9 +82,10 @@ export default function AdmissionGuidePage() {
         <section className={s.section} aria-labelledby="check-title">
           <h2 id="check-title">填报前核对</h2>
           <ul className={s.checklist}>{checklist.map(item => <li key={item}>{item}</li>)}</ul>
-          <p className={s.next}><Link href="/lookup">按位次查询专业组 →</Link></p>
+          <p className={s.next}><Link href="/lookup" className="btn btn-primary">按位次查询专业组 →</Link></p>
         </section>
       </article>
+      </div>
     </main>
   )
 }

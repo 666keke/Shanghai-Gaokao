@@ -22,6 +22,13 @@ Choosing applications is not only about finding one cutoff score. Candidates nee
 - **Comparison basket**: Add universities or specific major groups while browsing, and tap again to remove them.
 - **Major-group triage**: Hide groups you do not want to consider; charts update to reflect the visible set.
 - **Mobile-friendly comparison tables**: Compact card layouts reduce the need for heavy horizontal scrolling.
+- **Subject filter**: Pick your three elective subjects to hide groups whose subject requirements you don't meet.
+- **Plans and majors**: Result rows show seat plans and subject requirements; university profiles list each group's majors (historical candidate lists are labelled).
+- **University profiles**: Open any university for its logo, intro, average-rank trend, total Shanghai plan and per-group yearly data.
+- **Abbreviation search**: Full names, short names and common nicknames (e.g. 上交, 华师大) with best matches first.
+- **Share cards**: Export match or comparison results as an image to save or share.
+- **One query everywhere**: Rank, year and subjects carry across pages and persist locally.
+- **Application plan**: Lay out up to 24 group choices like the official undergraduate-batch sample form (4 majors each, adjustment), reorder by drag, print, and get warnings for a radical or conservative mix, inverted order, subject mismatches and refused adjustment.
 - **Chinese and English UI**: Built-in language switching for both main user flows.
 
 ## Routes
@@ -30,6 +37,7 @@ Choosing applications is not only about finding one cutoff score. Candidates nee
 | --- | --- |
 | `/` | Home workbench for rank input, range preview, common universities, and comparison entry points |
 | `/lookup/` | Rank lookup with filters and add/remove actions for comparison |
+| `/plan/` | Application plan: order, majors, adjustment, risk checks, print |
 | `/trends/` | University library, major-group trends, multi-year tables, and comparison views |
 
 ## Recommended Workflow
@@ -66,6 +74,8 @@ Important caveats:
 - A cutoff rank is not an admission guarantee. Same-score competition, subject requirements, plan changes, physical exam rules, and major notes can all affect the final outcome.
 - University names, major-group numbers, and admission scopes may change each year. Always verify with current official documents before submitting applications.
 - The home-page distribution visualization is based on historical admission cutoff ranks, not the full examinee population.
+
+Supplementary data in `public/details.json` (plans, subject requirements, majors, full names, aliases, intros, logo positions) is generated from `data-sources/` with `python3 scripts/build_details.py`; logos live in the sprite `public/univ_logos.webp`.
 
 ## Tech Stack
 

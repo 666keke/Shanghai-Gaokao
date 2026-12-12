@@ -1,536 +1,263 @@
 'use client'
 
-import { useState, useEffect, useMemo, Suspense } from 'react'
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
-import Link from 'next/link'
-import {
-  Target,
-  ChevronRight,
-  Shield,
-  AlertTriangle,
-  AlertCircle,
-  Search,
-  BarChart3,
-  HelpCircle,
-  X,
-} from 'lucide-react'
-import { useLookup, type SafetyFilter } from '../../contexts/LookupContext'
-import EmptyState from '../../components/ui/EmptyState'
-import { useLanguage } from '../../contexts/LanguageContext'
+import { ArrowUpDown, CalendarDays, ChevronDown, Hash, ListFilter, Search, SearchX, SlidersHorizontal, X } from 'lucide-react'
+import { useLookup, type SafetyFilter, type SortKey } from '../../contexts/LookupContext'
+import { useCopy } from '../../contexts/LanguageContext'
 import { useDisclaimer } from '../../contexts/DisclaimerContext'
-import { useCompareBasket } from '../../contexts/CompareBasketContext'
-import { MotionCollapse, MotionDisclosure, MotionScope, SelectionMarker, StateSlot } from '../../components/ui/Motion'
-import { motionEase, motionTime } from '../../lib/motion'
+import { useMatch } from '../../lib/useMatch'
+import { useDetails } from '../../lib/data'
+import { ADMITTED_TIERS, ALL_TIERS, TIER_COPY, displayScore, fmt, groupYearInfo, nameFields, parseRank, requirementLabel, searchBy, type MatchOption } from '../../lib/admission'
+import { MotionCollapse } from '../../components/ui/Motion'
 import CompareMenu from '../../components/CompareMenu'
-import MobileNavigation from '../../components/MobileNavigation'
 import DisclaimerBanner from '../../components/DisclaimerBanner'
-import { getDataPath } from '../../lib/utils'
+import SubjectPicker from '../../components/SubjectPicker'
+import ShareCardButton, { type CardSpec } from '../../components/ShareCard'
+import { useOpenProfile } from '../../components/UniversityProfile'
+import PageHeader from '../../components/ui/PageHeader'
+import Segmented from '../../components/ui/Segmented'
+import TierIcon from '../../components/ui/TierIcon'
 
-interface UniversityData {
-  组名: string
-  院校名: string
-  组号: string
-  投档线: string | null
-  语文数学合计: number | null
-  外语: number | null
-  选考最高: number | null
-  选考次高: number | null
-  选考最低: number | null
-  加分: number | null
-  最低排名: number | null
-  年份: number
-}
-
-interface AvailableOption {
-  组名: string
-  院校名: string
-  组号: string
-  投档线: string | null
-  最低排名: number
-  年份: number
-  margin: number
-  safetyLevel: 'possiblySafe' | 'safe' | 'moderate' | 'risky' | 'notAdmitted'
-}
-
-// Helper function to check if the score is 580 or above (special case)
-function is580OrAbove(score: string | null | undefined): boolean {
-  if (typeof score !== 'string') return false
-  const normalized = score.replace(/\s/g, '')
-  return normalized === '580' || /^580(?:分)?(?:及)?以上$/.test(normalized)
-}
+const PAGE = 40
 
 function LookupContent() {
-  const { t } = useLanguage()
+  const { zh, c } = useCopy()
   const { hasAgreed, isLoading } = useDisclaimer()
-  const basket = useCompareBasket()
   const searchParams = useSearchParams()
-  const isChinese = t('nav.title') === '上海高考志愿分析'
-  const reduceMotion = useReducedMotion()
+  const details = useDetails()
+  const openProfile = useOpenProfile()
+  const {
+    hydrated, userRanking, setUserRanking, setSelectedYear, safetyFilter, setSafetyFilter,
+    searchTerm, setSearchTerm, sortKey, setSortKey, subjects,
+  } = useLookup()
+  const { data, rank, year, options, counts, reachable, universities, totalGroups, subjectFilter, excludedBySubject } = useMatch()
+  const [limit, setLimit] = useState(PAGE)
+  const [showSubjects, setShowSubjects] = useState(false)
+  const [stuck, setStuck] = useState(false)
+  const sentinel = useRef<HTMLDivElement>(null)
+  const locked = !isLoading && !hasAgreed
+  const invalid = userRanking !== '' && !parseRank(userRanking)
 
-  const [data, setData] = useState<UniversityData[]>([])
-  const [loading, setLoading] = useState(true)
-  const { userRanking, setUserRanking, selectedYear, setSelectedYear, safetyFilter, setSafetyFilter, searchTerm, setSearchTerm, searchOpen, setSearchOpen } = useLookup()
-  const [displayLimit, setDisplayLimit] = useState(30)
-  const [loadError, setLoadError] = useState(false)
-  useEffect(() => { if (searchOpen) document.querySelector<HTMLInputElement>('#result-search input')?.focus({ preventScroll: true }) }, [searchOpen])
-  const validRanking = /^[1-9]\d*$/.test(userRanking) && Number.isSafeInteger(Number(userRanking))
-  useEffect(() => { setDisplayLimit(30) }, [userRanking, selectedYear, safetyFilter, searchTerm])
-  const compareHref =
-    basket.universities.length === 0 && basket.majorGroups.length > 0
-      ? '/trends#major-groups'
-      : '/trends'
-
-  // Initialize from URL params
+  // URL parameters win over the restored query, once storage has been read.
   useEffect(() => {
-    const rankingParam = searchParams.get('ranking')
-    const yearParam = searchParams.get('year')
-    const filterParam = searchParams.get('filter') as SafetyFilter | null
+    if (!hydrated) return
+    const r = searchParams.get('ranking')
+    const y = searchParams.get('year')
+    const f = searchParams.get('filter') as SafetyFilter | null
+    if (r && /^[1-9]\d*$/.test(r)) setUserRanking(r)
+    if (y && /^20\d{2}$/.test(y)) setSelectedYear(Number(y))
+    if (f && (f === 'all' || (ALL_TIERS as string[]).includes(f))) setSafetyFilter(f)
+  }, [hydrated, searchParams, setUserRanking, setSelectedYear, setSafetyFilter])
 
-    if (rankingParam !== null) setUserRanking(rankingParam)
-    if (yearParam && /^20\d{2}$/.test(yearParam)) setSelectedYear(Number(yearParam))
-    if (filterParam && ['all', 'possiblySafe', 'safe', 'moderate', 'risky', 'notAdmitted'].includes(filterParam)) {
-      setSafetyFilter(filterParam)
-    }
-  }, [searchParams, setUserRanking, setSelectedYear, setSafetyFilter])
+  useEffect(() => setLimit(PAGE), [rank, year, safetyFilter, searchTerm, sortKey, subjects])
 
   useEffect(() => {
-    fetch(getDataPath())
-      .then((res) => { if (!res.ok) throw new Error(String(res.status)); return res.json() })
-      .then((jsonData: UniversityData[]) => {
-        setData(jsonData)
-        setLoading(false)
-      })
-      .catch((err) => {
-        console.error('Error loading data:', err)
-        setLoadError(true)
-        setLoading(false)
-      })
+    const el = sentinel.current
+    if (!el) return
+    const observer = new IntersectionObserver(([entry]) => setStuck(!entry.isIntersecting), { rootMargin: '-61px 0px 0px 0px' })
+    observer.observe(el)
+    return () => observer.disconnect()
   }, [])
 
-  const years = useMemo(
-    () => Array.from(new Set(data.map((item) => item.年份))).sort((a, b) => b - a),
-    [data]
-  )
-
-  // Calculate results (including not-admitted for filtering)
-  const searchResults = useMemo(() => {
-    const ranking = parseInt(userRanking)
-    if (!/^[1-9]\d*$/.test(userRanking) || !Number.isSafeInteger(ranking)) return []
-
-    const options: AvailableOption[] = []
-
-    data
-      .filter((item) => item.年份 === selectedYear)
-      .forEach((item) => {
-        // Must have ranking data to be considered
-        if (!item.最低排名) return
-
-        const margin = item.最低排名 - ranking
-
-        // User's ranking is not good enough - mark as notAdmitted
-        if (ranking > item.最低排名) {
-          options.push({
-            组名: item.组名,
-            院校名: item.院校名,
-            组号: item.组号,
-            投档线: item.投档线,
-            最低排名: item.最低排名,
-            年份: item.年份,
-            margin, // Will be negative
-            safetyLevel: 'notAdmitted',
-          })
-          return
-        }
-
-        // Special case: 580 or above scores - mark as possiblySafe
-        // The ranking exists (it's the ranking at exactly 580 points)
-        // but we can't calculate precise safety level since actual score is unknown
-        if (is580OrAbove(item.投档线)) {
-          options.push({
-            组名: item.组名,
-            院校名: item.院校名,
-            组号: item.组号,
-            投档线: item.投档线,
-            最低排名: item.最低排名,
-            年份: item.年份,
-            margin,
-            safetyLevel: 'possiblySafe',
-          })
-          return
-        }
-
-        // Normal case: calculate safety level based on margin
-        let safetyLevel: 'possiblySafe' | 'safe' | 'moderate' | 'risky' | 'notAdmitted'
-        if (margin > 1000) safetyLevel = 'safe'
-        else if (margin > 500) safetyLevel = 'moderate'
-        else safetyLevel = 'risky'
-
-        options.push({
-          组名: item.组名,
-          院校名: item.院校名,
-          组号: item.组号,
-          投档线: item.投档线,
-          最低排名: item.最低排名,
-          年份: item.年份,
-          margin,
-          safetyLevel,
-        })
-      })
-
-    return options
-  }, [userRanking, selectedYear, data])
-
-  // Apply filters and sorting
-  const filteredResults = useMemo(() => {
-    let results = [...searchResults]
-
-    // By default, exclude notAdmitted unless specifically filtered
-    if (safetyFilter === 'all') {
-      results = results.filter((r) => r.safetyLevel !== 'notAdmitted')
-    } else {
-      results = results.filter((r) => r.safetyLevel === safetyFilter)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement
+      if (e.key !== '/' || target.closest('input, textarea, select, [contenteditable]')) return
+      e.preventDefault()
+      document.querySelector<HTMLInputElement>('.field-search input')?.focus()
     }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
 
-    // Search filter
-    if (searchTerm) {
-      const term = searchTerm.toLowerCase()
-      results = results.filter(
-        (r) =>
-          r.院校名.toLowerCase().includes(term) ||
-          r.组名.toLowerCase().includes(term)
-      )
-    }
+  const filtered = useMemo(() => {
+    let list = safetyFilter === 'all' ? options.filter((o) => o.tier !== 'notAdmitted') : options.filter((o) => o.tier === safetyFilter)
+    list = searchBy(list, searchTerm, (o) => [...nameFields(o.university, details), o.group])
+    if (searchTerm.trim()) return list
+    if (sortKey === 'margin') list = [...list].sort((a, b) => (a.tier === 'possiblySafe' ? 1 : 0) - (b.tier === 'possiblySafe' ? 1 : 0) || Math.abs(a.margin) - Math.abs(b.margin))
+    if (sortKey === 'plan') list = [...list].sort((a, b) => (groupYearInfo(details, b.group, year).plan ?? -1) - (groupYearInfo(details, a.group, year).plan ?? -1))
+    return list
+  }, [options, safetyFilter, searchTerm, sortKey, details, year])
 
-    // Sort by ranking (possiblySafe first, then by minimum ranking)
-    results.sort((a, b) => {
-      // notAdmitted items: sort by how close they are (least negative margin first)
-      if (a.safetyLevel === 'notAdmitted' && b.safetyLevel === 'notAdmitted') {
-        return b.margin - a.margin // Less negative first
-      }
 
-      // possiblySafe items first (among admitted)
-      if (a.safetyLevel === 'possiblySafe' && b.safetyLevel !== 'possiblySafe' && b.safetyLevel !== 'notAdmitted') return -1
-      if (a.safetyLevel !== 'possiblySafe' && a.safetyLevel !== 'notAdmitted' && b.safetyLevel === 'possiblySafe') return 1
-
-      // Sort by ranking (lower ranking = more competitive)
-      return a.最低排名 - b.最低排名
-    })
-
-    return results
-  }, [searchResults, safetyFilter, searchTerm])
-
-  // Stats (excluding notAdmitted from total counts)
-  const stats = useMemo(() => {
-    const admittedResults = searchResults.filter((r) => r.safetyLevel !== 'notAdmitted')
+  const buildCard = (): CardSpec => {
+    const filterName = safetyFilter === 'all' ? c('全部可报', 'All reachable') : zh ? TIER_COPY[safetyFilter].zh : TIER_COPY[safetyFilter].en
+    const sortName = sortKey === 'margin' ? c('余量最小', 'tightest') : sortKey === 'plan' ? c('计划最多', 'most seats') : c('按位次', 'by rank')
     return {
-      total: admittedResults.length,
-      possiblySafe: searchResults.filter((r) => r.safetyLevel === 'possiblySafe').length,
-      safe: searchResults.filter((r) => r.safetyLevel === 'safe').length,
-      moderate: searchResults.filter((r) => r.safetyLevel === 'moderate').length,
-      risky: searchResults.filter((r) => r.safetyLevel === 'risky').length,
-      notAdmitted: searchResults.filter((r) => r.safetyLevel === 'notAdmitted').length,
-      universities: new Set(admittedResults.map((r) => r.院校名)).size,
-    }
-  }, [searchResults])
-
-  const getSafetyConfig = (level: 'possiblySafe' | 'safe' | 'moderate' | 'risky' | 'notAdmitted') => {
-    switch (level) {
-      case 'notAdmitted':
+      zh,
+      badge: c('我的全市位次', 'My citywide rank'),
+      year: String(year),
+      hero: fmt(rank),
+      heroSub: c(`${year} 年参考 · ${filterName}${subjectFilter.active ? ' · 已按选科过滤' : ''}`, `${year} reference · ${filterName}${subjectFilter.active ? ' · subject-filtered' : ''}`),
+      stat: { value: fmt(reachable), label: c(`个专业组可报 · ${fmt(universities)} 所院校`, `groups reachable · ${fmt(universities)} universities`), percent: totalGroups ? reachable / totalGroups : 0, percentLabel: c('可报占比', 'of all groups') },
+      tiers: ADMITTED_TIERS.map((t) => ({ tier: t, label: zh ? TIER_COPY[t].zh : TIER_COPY[t].en, count: counts[t] })),
+      listTitle: c(`${filterName} · ${sortName}`, `${filterName} · ${sortName}`),
+      rows: filtered.slice(0, 6).map((o) => {
+        const plan = groupYearInfo(details, o.group, year).plan
         return {
-          icon: AlertCircle,
-          bgClass: 'bg-slate-50',
-          borderClass: 'border-slate-300',
-          textClass: 'text-slate-600',
-          badgeClass: 'bg-slate-200 text-slate-700',
-          label: isChinese ? '未达往年位次' : 'Below past cutoff',
-          hasInfo: false,
+          title: `${o.university} ${o.groupNo}${c('组', '')}`,
+          sub: [`${c('投档线', 'Cutoff')} ${displayScore(o.cutoff)}`, plan ? c(`计划 ${plan} 人`, `${plan} seats`) : null].filter(Boolean).join(' · '),
+          value: fmt(o.rank),
+          note: o.tier === 'possiblySafe' ? '580+' : `${o.margin >= 0 ? '+' : ''}${fmt(o.margin)}`,
+          tier: o.tier,
         }
-      case 'possiblySafe':
-        return {
-          icon: HelpCircle,
-          bgClass: 'bg-sky-50',
-          borderClass: 'border-sky-200',
-          textClass: 'text-sky-700',
-          badgeClass: 'bg-sky-100 text-sky-700',
-          label: t('calc.possiblySafe'),
-          hasInfo: true,
-        }
-      case 'safe':
-        return {
-          icon: Shield,
-          bgClass: 'bg-emerald-50',
-          borderClass: 'border-emerald-200',
-          textClass: 'text-emerald-700',
-          badgeClass: 'bg-emerald-100 text-emerald-700',
-          label: t('calc.safe'),
-          hasInfo: false,
-        }
-      case 'moderate':
-        return {
-          icon: AlertTriangle,
-          bgClass: 'bg-amber-50',
-          borderClass: 'border-amber-200',
-          textClass: 'text-amber-700',
-          badgeClass: 'bg-amber-100 text-amber-700',
-          label: t('calc.moderate'),
-          hasInfo: false,
-        }
-      case 'risky':
-        return {
-          icon: AlertCircle,
-          bgClass: 'bg-rose-50',
-          borderClass: 'border-rose-200',
-          textClass: 'text-rose-700',
-          badgeClass: 'bg-rose-100 text-rose-700',
-          label: t('calc.risky'),
-          hasInfo: false,
-        }
+      }),
+      footer: c('按往年最低投档位次估算，仅供参考，不构成志愿填报建议', 'Estimated from past cutoff ranks · for reference only'),
+      fileName: `gaokao-${year}-${rank}.png`,
     }
   }
 
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <div className="mx-auto mb-4 h-16 w-16 animate-spin rounded-full border-2 border-[var(--brand)] border-t-transparent"></div>
-          <p className="text-slate-600">{t('common.loading')}</p>
-        </div>
-      </div>
-    )
-  }
+  const tierLabel = (t: SafetyFilter) => (t === 'all' ? c('全部', 'All') : zh ? TIER_COPY[t].zh : TIER_COPY[t].en)
 
   return (
-    <div className="lookup-page min-h-screen pb-16">
-      <header className="library-heading page-wrap">
-        <h1>{t('lookup.title')}</h1>
-      </header>
-      <div className="page-wrap"><DisclaimerBanner /></div>
+    <main className="page">
+      <div className="page-wrap">
+        <PageHeader
+          icon={<ListFilter />}
+          title={c('位次查询', 'Rank lookup')}
+          subtitle={c('按往年最低投档位次，列出你可以报考的专业组。', 'Every major group your rank can reach, by past cutoff rank.')}
+        />
+        <DisclaimerBanner className="mb-4" />
 
-      {/* Search Controls */}
-      <section className={`lookup-input-section ${!isLoading && !hasAgreed ? 'opacity-50 pointer-events-none' : ''}`}>
-        <div className="page-wrap">
-          <motion.div
-            initial={false}
-            animate={{ opacity: 1, y: 0 }}
-            className="lookup-inputs"
-          >
-            <div className="grid grid-cols-[minmax(0,1fr)_100px] gap-3 sm:grid-cols-[minmax(0,1fr)_140px] sm:gap-4">
-              {/* Ranking Input */}
-              <div>
-                <label htmlFor="ranking" className="block text-sm font-medium text-slate-700 mb-2">
-                  {isChinese ? '全市位次' : 'Your rank'}
+        <div ref={sentinel} aria-hidden="true" />
+        <section className={`query-bar ${stuck ? 'is-stuck' : ''}`} aria-label={c('查询条件', 'Query')}>
+          <div className={`query-grid ${locked ? 'pointer-events-none opacity-50' : ''}`}>
+            <label className="field">
+              <Hash className="h-4 w-4" />
+              <span className="sr-only">{c('全市位次', 'Citywide rank')}</span>
+              <input id="ranking" inputMode="numeric" autoComplete="off" placeholder={c('全市位次', 'Your rank')} value={hydrated ? userRanking : ''} onChange={(e) => setUserRanking(e.target.value.replace(/[^\d]/g, '').slice(0, 7))} className="num font-semibold" />
+            </label>
+            <label className="field">
+              <CalendarDays className="h-4 w-4" />
+              <span className="sr-only">{c('参考年份', 'Reference year')}</span>
+              <select value={year} onChange={(e) => setSelectedYear(Number(e.target.value))} className="font-semibold">
+                {data.years.map((y) => <option key={y} value={y}>{y}</option>)}
+              </select>
+              <ChevronDown className="h-4 w-4" />
+            </label>
+            <label className="field field-search">
+              <Search className="h-4 w-4" />
+              <span className="sr-only">{c('搜索院校', 'Search')}</span>
+              <input type="search" placeholder={c('搜索院校，如 复旦、上交', 'Search universities')} value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
+              {!searchTerm && <kbd className="kbd">/</kbd>}
+              {searchTerm && <button type="button" className="icon-btn h-7 w-7" aria-label={c('清除搜索', 'Clear search')} onClick={() => setSearchTerm('')}><X className="h-4 w-4" /></button>}
+            </label>
+          </div>
+
+          <div className="query-tabs">
+            <Segmented<SafetyFilter>
+              label={c('按类别筛选', 'Filter by tier')}
+              value={safetyFilter}
+              onChange={setSafetyFilter}
+              options={(['all', ...ALL_TIERS] as SafetyFilter[]).map((t) => ({
+                value: t,
+                label: <span className="seg-label" data-tier={t === 'all' ? undefined : t}>{t !== 'all' && <span className="seg-icon"><TierIcon tier={t} /></span>}{tierLabel(t)}</span>,
+                count: fmt(t === 'all' ? reachable : counts[t]),
+              }))}
+            />
+          </div>
+        </section>
+
+        {invalid && <p className="mt-2 text-[13px] text-[color:var(--reach)]">{c('请输入大于 0 的整数位次。', 'Enter a positive whole-number rank.')}</p>}
+        {data.error && <p role="alert" className="mt-3 text-sm text-[color:var(--reach)]">{c('数据加载失败，请刷新页面重试。', 'Unable to load data. Refresh to retry.')}</p>}
+
+        {data.loading ? (
+          <div className="mt-6 grid gap-2">{Array.from({ length: 6 }, (_, i) => <div key={i} className="skeleton h-14" />)}</div>
+        ) : !rank ? (
+          <div className="empty">
+            <span className="empty-icon"><Hash className="h-6 w-6" /></span>
+            <p>{c('输入全市位次，查看可报专业组', 'Enter your citywide rank to see reachable groups')}</p>
+          </div>
+        ) : (
+          <>
+            <div className="results-meta">
+              <span aria-live="polite"><b>{fmt(filtered.length)}</b> {c('个专业组', 'groups')}{subjectFilter.active && excludedBySubject > 0 ? c(`，选科已排除 ${fmt(excludedBySubject)}`, `, ${fmt(excludedBySubject)} hidden by subjects`) : ''}</span>
+              <span className="results-tools">
+                <button type="button" className="icon-chip" aria-expanded={showSubjects} aria-pressed={subjects.length > 0} onClick={() => setShowSubjects((v) => !v)}>
+                  <SlidersHorizontal className="h-4 w-4" />{c('选科', 'Subjects')}{subjects.length > 0 && <span className="num">{subjects.length}/3</span>}
+                </button>
+                <label className="select-wrap">
+                  <span className="sr-only">{c('排序', 'Sort')}</span>
+                  <select className="plain-select" value={sortKey} onChange={(e) => setSortKey(e.target.value as SortKey)}>
+                    <option value="default">{c('按位次', 'By rank')}</option>
+                    <option value="margin">{c('余量最小', 'Tightest')}</option>
+                    <option value="plan">{c('计划最多', 'Most seats')}</option>
+                  </select>
+                  <ArrowUpDown className="h-3.5 w-3.5" />
                 </label>
-                <div className="relative">
-                  <Target className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-                  <input
-                    id="ranking"
-                    type="text"
-                    inputMode="numeric"
-                    aria-invalid={!!userRanking && !validRanking}
-                    aria-describedby="ranking-help"
-                    placeholder={t('calc.placeholder')}
-                    value={userRanking}
-                    onChange={(e) => {
-                      setUserRanking(e.target.value)
-                      setDisplayLimit(30)
-                    }}
-                    className="focus-ring h-[46px] w-full rounded-lg border border-stone-300 bg-white pl-10 pr-4 text-base [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-
-                  />
-                </div>
-              </div>
-
-              <p id="ranking-help" className={`${userRanking && !validRanking ? '' : 'hidden'} col-span-2 order-last text-xs text-slate-500`}>{userRanking && !validRanking ? (isChinese ? '请输入大于0的整数位次。' : 'Enter a positive whole-number rank.') : (isChinese ? '结果自动更新，位次数字越小越靠前' : 'Results update automatically · Lower rank is better')}</p>
-              {/* Year Selector */}
-              <div>
-                <label htmlFor="reference-year" className="block text-sm font-medium text-slate-700 mb-2">
-                  {isChinese ? '年份' : 'Year'}
-                </label>
-                <select
-                  id="reference-year"
-                  value={selectedYear}
-                  onChange={(e) => setSelectedYear(parseInt(e.target.value))}
-                  className="focus-ring h-[46px] w-full rounded-lg border border-stone-300 bg-white px-4 text-base"
-                >
-                  {years.map((year) => (
-                    <option key={year} value={year}>
-                      {year}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
+              </span>
             </div>
-            {loadError && <p role="alert" className="mt-3 text-sm text-rose-700">{isChinese ? '数据加载失败，请刷新页面重试。' : 'Unable to load data. Refresh to retry.'}</p>}
+            <MotionCollapse open={showSubjects}><div className="pb-4"><SubjectPicker /></div></MotionCollapse>
 
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Results */}
-      <section className="pb-10">
-        <div className="page-wrap">
-          {validRanking && !loadError && (
-            <div className="lookup-toolbar mb-3 space-y-2">
-              <div className="flex items-center justify-between gap-3">
-                <h2 aria-live="polite" className="text-sm font-medium text-slate-500">{isChinese ? '专业组' : 'Groups'} <StateSlot className="font-semibold text-slate-900" value={filteredResults.length.toLocaleString()} /></h2>
-                <div className="flex items-center gap-1">
-                  {(safetyFilter !== 'all' || searchTerm) && <button className="focus-ring min-h-[44px] rounded-md px-3 text-xs text-slate-500" onClick={() => { setSafetyFilter('all'); setSearchTerm('') }}>{isChinese ? '重置' : 'Reset'}</button>}
-                  <button type="button" className="focus-ring inline-flex h-11 w-11 items-center justify-center rounded-lg text-slate-600" aria-expanded={searchOpen} aria-controls="result-search" aria-label={isChinese ? (searchOpen ? '关闭搜索' : '搜索院校') : 'Toggle search'} onClick={() => { if (searchOpen) setSearchTerm(''); setSearchOpen(open => !open) }}>{searchOpen ? <X className="h-5 w-5" /> : <Search className="h-5 w-5" />}</button>
-                </div>
-              </div>
-              <MotionScope><div className="filter-tabs" role="group" aria-label={isChinese ? '按录取参考类别筛选' : 'Filter by category'}>
-                {(['all', 'possiblySafe', 'safe', 'moderate', 'risky', 'notAdmitted'] as const).map(level => {
-                  const count = level === 'all' ? stats.total : stats[level]
-                  return <button key={level} type="button" aria-pressed={safetyFilter === level} onClick={() => setSafetyFilter(level)} className={`focus-ring filter-tab ${safetyFilter === level ? 'is-active' : ''}`}>
-                    {safetyFilter === level && <SelectionMarker id="lookup-filter" />}<span className="motion-tab-label">{level === 'all' ? (isChinese ? '全部' : 'All') : level === 'possiblySafe' ? (isChinese ? '待核实' : 'Uncertain') : level === 'notAdmitted' ? (isChinese ? '未达线' : 'Below cutoff') : getSafetyConfig(level).label}</span><span>{count.toLocaleString()}</span>
-                  </button>
-                })}
-              </div></MotionScope>
-              <MotionCollapse open={!!(searchOpen || searchTerm)}><div id="result-search" className="relative">
-                <Search className="absolute left-3 top-3.5 h-4 w-4 text-slate-400" />
-                <input aria-label={isChinese ? '筛选院校或专业组' : 'Filter universities or groups'} className="focus-ring h-11 w-full rounded-lg border border-stone-200 bg-white pl-10 pr-4 text-base" placeholder={isChinese ? '搜索院校、专业组' : 'Search universities or groups'} value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />
-              </div></MotionCollapse>
-
-            </div>
-          )}
-
-          {/* Results List */}
-          <AnimatePresence mode="wait">
-            {filteredResults.length > 0 ? (
-              <motion.div
-                key="results"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                className="result-list motion-result-list"
-              >
-                <AnimatePresence initial={false} mode="popLayout">{filteredResults.slice(0, displayLimit).map((option, index) => {
-                  const config = getSafetyConfig(option.safetyLevel)
-                  const Icon = config.icon
-
-                  return (
-                    <motion.article key={option.组名} layout="position" initial={reduceMotion ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, pointerEvents: 'none' }} transition={{ duration: reduceMotion ? 0 : motionTime.feedback, ease: motionEase.arrive }} className="result-row">
-                      <div className="result-topline">
-                        <div className="result-identity">
-                          <h3 className="text-base font-semibold text-slate-900">{option.院校名}<span className="ml-2 text-sm font-normal text-slate-500">{option.组号}{isChinese ? '组' : ''}</span></h3>
-                          <span className={`mt-1 inline-flex items-center gap-1 text-xs ${config.textClass}`}><Icon className="h-3 w-3" />{config.hasInfo ? (isChinese ? '待核实' : 'Verify cutoff') : config.label}</span>
-                        </div>
-                        <CompareMenu universityName={option.院校名} groupName={option.组名} />
-                      </div>
-                      <dl className="result-metrics">
-                        <div><dt>{isChinese ? (config.hasInfo ? '580分位次' : '往年位次') : 'Past rank'}</dt><dd>{option.最低排名.toLocaleString()}</dd></div>
-                        <div><dt>{isChinese ? '位次差' : 'Rank gap'}</dt><dd className={config.textClass}>{option.margin >= 0 ? '+' : ''}{option.margin.toLocaleString()}</dd></div>
-                        <div><dt>{isChinese ? '投档线' : 'Cutoff'}</dt><dd>{config.hasInfo ? '580+' : option.投档线 || '—'}</dd></div>
-                      </dl>
-                      <MotionDisclosure className="result-details">
-                        <summary className="focus-ring">{isChinese ? '详情' : 'Details'}<ChevronRight className="h-3.5 w-3.5" /></summary>
-                        <div className="result-detail-content">
-                          <p className="font-medium text-slate-700">{option.组名} · {selectedYear}</p>
-                          <p>{isChinese ? '位次差等于往年参考位次减去你的位次，仅供参考。' : 'Rank gap = historical reference rank minus your rank. For reference only.'}</p>
-                          {config.hasInfo && <p>{t('calc.possiblySafe.info')}</p>}
-
-                        </div>
-                      </MotionDisclosure>
-                    </motion.article>
-                  )
-                })}</AnimatePresence>
-
-                {/* Load More */}
-                {filteredResults.length > displayLimit && (
-                  <div className="text-center pt-4">
-                    <button
-                      onClick={() => setDisplayLimit((prev) => prev + 30)}
-                      className="focus-ring inline-flex items-center gap-2 rounded-lg bg-[var(--brand-dark)] px-6 py-3 text-sm font-semibold text-white hover:bg-[var(--brand)]"
-                    >
-                      {t('dashboard.loadMore', {
-                        remaining: filteredResults.length - displayLimit,
-                      })}
-                    </button>
-                  </div>
-                )}
-              </motion.div>
-            ) : validRanking ? (
-              <motion.div
-                key="empty"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-              >
-                <EmptyState icon={<Target className="h-8 w-8" />} action={<button type="button" className="focus-ring library-add" onClick={() => { setSafetyFilter('all'); setSearchTerm('') }}>{isChinese ? '重置筛选' : 'Reset filters'}</button>}>
-                  {t('lookup.noResults')}
-                </EmptyState>
-              </motion.div>
+            {filtered.length ? (
+              <ul className="plain-list">
+                <li className="plain-head" aria-hidden="true">
+                  <span>{c('院校 · 专业组', 'University · group')}</span>
+                  <span>{c('投档线', 'Cutoff')}</span>
+                  <span>{c('计划', 'Seats')}</span>
+                  <span>{c('往年位次 / 余量', 'Rank / margin')}</span>
+                  <span />
+                </li>
+                {filtered.slice(0, limit).map((o) => <ResultRow key={o.group} option={o} year={year} onOpen={() => openProfile(o.university, o.group)} />)}
+              </ul>
             ) : (
-              <motion.div
-                key="prompt"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-              >
-                <EmptyState icon={<Target className="h-8 w-8" />} action={<button type="button" className="focus-ring library-add" disabled={!hasAgreed || isLoading || loadError} onClick={() => document.getElementById('ranking')?.focus()}>{isChinese ? '输入位次' : 'Enter rank'}</button>}>
-                  {isChinese ? '输入全市位次，查看可选专业组' : 'Enter your citywide rank to explore major groups'}
-                </EmptyState>
-              </motion.div>
+              <div className="empty">
+                <span className="empty-icon"><SearchX className="h-6 w-6" /></span>
+                <p>{c('没有符合条件的专业组', 'No matching groups')}</p>
+                <button type="button" className="btn btn-outline btn-sm" onClick={() => { setSafetyFilter('all'); setSearchTerm('') }}>{c('重置筛选', 'Reset filters')}</button>
+              </div>
             )}
-          </AnimatePresence>
-        </div>
-      </section>
 
-      <AnimatePresence>
-        {basket.hasHydrated && basket.totalItems > 0 && (
-          <motion.div
-            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 18, scale: 0.96 }}
-            animate={reduceMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
-            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.98 }}
-            whileHover={reduceMotion ? undefined : { y: -2 }}
-            whileTap={reduceMotion ? undefined : { scale: 0.98 }}
-            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="hidden sm:block fixed right-4 z-[60] sm:right-6"
-            style={{ bottom: 'max(1rem, env(safe-area-inset-bottom))' }}
-          >
-            <Link
-              href={compareHref}
-              aria-label={isChinese ? `查看对比篮，${basket.totalItems} 项` : `Open compare basket, ${basket.totalItems} items`}
-              className="focus-ring group relative inline-flex h-12 items-center gap-2 rounded-lg border border-white/20 bg-[var(--brand-dark)] px-3.5 text-sm font-semibold text-white shadow-lg transition-colors duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[var(--brand)] motion-reduce:transition-none"
-            >
-              <BarChart3 className="h-4 w-4" />
-              <span className="hidden sm:inline">
-                {isChinese ? '查看对比篮' : 'Compare basket'}
-              </span>
-              <span className="sm:hidden">
-                {isChinese ? '对比' : 'Compare'}
-              </span>
-              <motion.span
-                key={basket.totalItems}
-                initial={reduceMotion ? false : { scale: 0.88, opacity: 0.82 }}
-                animate={reduceMotion ? undefined : { scale: 1, opacity: 1 }}
-                transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                className="inline-flex h-6 min-w-6 items-center justify-center rounded-md bg-white px-1.5 text-xs font-bold tabular-nums text-[color:var(--brand-dark)] shadow-[0_1px_0_rgba(255,255,255,0.55)_inset] transition group-hover:bg-white/95 motion-reduce:transition-none"
-              >
-                {basket.totalItems}
-              </motion.span>
-            </Link>
-          </motion.div>
+            {filtered.length > limit && (
+              <button type="button" className="btn btn-outline mx-auto mt-6 flex" onClick={() => setLimit((l) => l + PAGE)}>
+                {c(`显示更多（还有 ${fmt(filtered.length - limit)} 个）`, `Show more (${fmt(filtered.length - limit)} left)`)}
+              </button>
+            )}
+
+            <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
+              {details?.planNotes[String(year)] ? <p className="hint max-w-[60ch]">{details.planNotes[String(year)]}</p> : <span />}
+              <ShareCardButton build={buildCard} disabled={!filtered.length} className="btn btn-outline btn-sm" />
+            </div>
+          </>
         )}
-      </AnimatePresence>
+      </div>
+    </main>
+  )
+}
 
-      <MobileNavigation active="lookup" />
-
-      {/* Footer */}
-
-    </div>
+function ResultRow({ option: o, year, onOpen }: { option: MatchOption; year: number; onOpen: () => void }) {
+  const { zh, c } = useCopy()
+  const details = useDetails()
+  const info = groupYearInfo(details, o.group, year)
+  const verify = o.tier === 'possiblySafe'
+  const req = info.req && info.req !== '不限科目' ? requirementLabel(info.req, zh) : null
+  // Phones show cutoff and seats inline; desktop moves them into their own columns.
+  const sub = [
+    `${c('投档线', 'Cutoff')} ${displayScore(o.cutoff)}`,
+    info.plan ? c(`计划 ${info.plan} 人`, `${info.plan} seats`) : null,
+  ].filter(Boolean).join(' · ')
+  return (
+    <li className="plain-row" data-tier={o.tier}>
+      <button type="button" className="plain-main" onClick={onOpen}>
+        <span className="title">{o.university} <span className="text-ink-3">{o.groupNo}{c('组', '')}</span></span>
+        <span className="sub sub-mobile">{sub}</span>
+        <span className="sub sub-req">{req ? c(`限选 ${req}`, `Requires ${req}`) : c('不限选科', 'No subject requirement')}</span>
+      </button>
+      <span className="col-cutoff num">{displayScore(o.cutoff)}</span>
+      <span className="col-plan num">{info.plan ?? '—'}</span>
+      <span className="plain-num">
+        <span className="num">{fmt(o.rank)}</span>
+        <span className="margin"><TierIcon tier={o.tier} />{verify ? c('待核实', 'verify') : `${o.margin >= 0 ? '+' : ''}${fmt(o.margin)}`}</span>
+      </span>
+      <CompareMenu universityName={o.university} groupName={o.group} />
+    </li>
   )
 }
 
 export default function LookupPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="min-h-screen flex items-center justify-center">
-          <div className="h-16 w-16 animate-spin rounded-full border-2 border-[var(--brand)] border-t-transparent"></div>
-        </div>
-      }
-    >
+    <Suspense fallback={<main className="page"><div className="page-wrap pt-10"><div className="skeleton h-40" /></div></main>}>
       <LookupContent />
     </Suspense>
   )

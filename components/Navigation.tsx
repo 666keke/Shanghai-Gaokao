@@ -2,308 +2,225 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useState, useEffect, useRef } from 'react'
-import { BarChart3, BookOpenCheck, Building2, GraduationCap, Home, Menu, ShoppingBasket, Target, Trash2, X } from 'lucide-react'
-import { useLanguage } from '../contexts/LanguageContext'
-import { useCompareBasket } from '../contexts/CompareBasketContext'
+import { useEffect, useRef, useState } from 'react'
+import { BookOpenCheck, ClipboardList, GraduationCap, Home, Layers, LineChart, ListFilter, Trash2, X, type LucideIcon } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { useCopy } from '../contexts/LanguageContext'
+import { useCompareBasket } from '../contexts/CompareBasketContext'
 import { motionEase, motionTime } from '../lib/motion'
 import { StateSlot } from './ui/Motion'
 import LanguageSelector from './LanguageSelector'
+import UniLogo from './ui/UniLogo'
+import { useOpenProfile } from './UniversityProfile'
+
+interface NavItem { href: string; zh: string; en: string; icon: LucideIcon }
+
+const NAV: NavItem[] = [
+  { href: '/', zh: '首页', en: 'Home', icon: Home },
+  { href: '/lookup', zh: '位次查询', en: 'Lookup', icon: ListFilter },
+  { href: '/trends', zh: '院校对比', en: 'Compare', icon: LineChart },
+  { href: '/plan', zh: '志愿表', en: 'Plan', icon: ClipboardList },
+  { href: '/admission', zh: '录取规则', en: 'Rules', icon: BookOpenCheck },
+]
+
+function useActive() {
+  const pathname = usePathname() || '/'
+  const clean = pathname.replace(/\/$/, '') || '/'
+  return (href: string) => (href === '/' ? clean === '/' : clean.startsWith(href))
+}
 
 export default function Navigation() {
-  const pathname = usePathname()
-  const navRef = useRef<HTMLDivElement>(null)
-  const [activeNavBox, setActiveNavBox] = useState<{ left: number; width: number } | null>(null)
+  const { c } = useCopy()
+  const isActive = useActive()
   const reduced = useReducedMotion()
-  const { t } = useLanguage()
   const basket = useCompareBasket()
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
-  const [isBasketOpen, setIsBasketOpen] = useState(false)
-  const isChinese = t('nav.title') === '上海高考志愿分析'
+  const pathname = usePathname()
+  const [basketOpen, setBasketOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+  const basketRef = useRef<HTMLDivElement>(null)
 
+  // Hairline under the header only once content scrolls beneath it.
   useEffect(() => {
-    const mobile = window.matchMedia('(max-width: 639px)')
-    let frame = 0
-    let previous = ''
-    const update = () => {
-      frame = 0
-      const value = (mobile.matches ? Math.min(1, Math.max(0, window.scrollY / 100)) : 0).toFixed(3)
-      if (value !== previous) {
-        document.documentElement.style.setProperty('--header-collapse', value)
-        previous = value
-      }
-    }
-    const schedule = () => { if (!frame) frame = requestAnimationFrame(update) }
+    const update = () => setScrolled(window.scrollY > 4)
     update()
-    window.addEventListener('scroll', schedule, { passive: true })
-    mobile.addEventListener('change', schedule)
-    return () => {
-      cancelAnimationFrame(frame)
-      window.removeEventListener('scroll', schedule)
-      mobile.removeEventListener('change', schedule)
-      document.documentElement.style.removeProperty('--header-collapse')
-    }
+    window.addEventListener('scroll', update, { passive: true })
+    return () => window.removeEventListener('scroll', update)
   }, [])
 
-  const navItems = [
-    { href: '/', label: t('nav.dashboard'), icon: Home },
-    { href: '/lookup', label: t('nav.lookup'), icon: Target },
-    { href: '/trends', label: t('nav.library'), icon: Building2 },
-    { href: '/admission', label: isChinese ? '录取规则' : 'Admission', icon: BookOpenCheck },
-  ]
+  useEffect(() => setBasketOpen(false), [pathname])
 
-  const isActiveRoute = (href: string) => {
-    if (href === '/') return pathname === '/'
-    return pathname.startsWith(href)
-  }
-
-  // Measure within the navigation itself; document scroll never enters the animation.
   useEffect(() => {
-    const nav = navRef.current
-    if (!nav) return
-    const measure = () => {
-      const active = nav.querySelector<HTMLElement>('a[aria-current="page"]')
-      if (!active) return
-      const left = active.offsetLeft
-      const width = active.offsetWidth
-      setActiveNavBox(previous => previous?.left === left && previous.width === width ? previous : { left, width })
+    if (!basketOpen) return
+    const outside = (event: PointerEvent) => {
+      if (!basketRef.current?.contains(event.target as Node)) setBasketOpen(false)
     }
-    measure()
-    const observer = new ResizeObserver(measure)
-    observer.observe(nav)
-    return () => observer.disconnect()
-  }, [pathname, isChinese])
-
-  useEffect(() => {
-    setIsMobileMenuOpen(false)
-    setIsBasketOpen(false)
-  }, [pathname])
-
-  useEffect(() => {
-    document.body.style.overflow = isMobileMenuOpen ? 'hidden' : 'unset'
+    const escape = (event: KeyboardEvent) => event.key === 'Escape' && setBasketOpen(false)
+    document.addEventListener('pointerdown', outside)
+    document.addEventListener('keydown', escape)
     return () => {
-      document.body.style.overflow = 'unset'
+      document.removeEventListener('pointerdown', outside)
+      document.removeEventListener('keydown', escape)
     }
-  }, [isMobileMenuOpen])
+  }, [basketOpen])
 
   return (
     <>
-      <nav className="site-header sticky top-0 z-50 border-b border-stone-200/80 bg-stone-50/95 backdrop-blur">
-        <div className="page-wrap">
-          <div className="site-header-row flex items-center justify-between gap-4">
-            <Link href="/" className="site-brand flex min-w-0 items-center">
-              <span className="site-brand-mark flex items-center justify-center rounded-lg bg-[color-mix(in_oklch,var(--brand-soft)_76%,white)] text-[color:var(--brand-dark)]">
-                <GraduationCap className="h-5 w-5" />
-              </span>
-              <div className="min-w-0">
-                <h1 className="site-brand-title truncate font-semibold tracking-tight text-[color:var(--ink)] sm:text-lg">
-                  {t('nav.title')}
-                </h1>
-                <p className="hidden text-xs text-[color:var(--ink-soft)] sm:block">
-                  {isChinese ? '2020至2025年录取数据' : '2020 to 2025 admission data'}
-                </p>
-              </div>
-            </Link>
+      <header className="site-header" data-scrolled={scrolled}>
+        <div className="page-wrap site-header-row">
+          <Link href="/" className="brand" aria-label={c('上海高考志愿分析 首页', 'Shanghai Gaokao home')}>
+            <span className="brand-mark"><GraduationCap className="h-4 w-4" /></span>
+            <span className="brand-name">{c('上海高考志愿分析', 'Shanghai Gaokao')}</span>
+          </Link>
 
-            <div className="hidden items-center gap-3 lg:flex">
-              <div ref={navRef} className="desktop-motion-nav flex items-center gap-1 rounded-lg border border-stone-200 bg-white/70 p-1">
-                {activeNavBox && <motion.span aria-hidden="true" className="motion-selection-surface desktop-nav-indicator" initial={false} animate={{ x: activeNavBox.left, width: activeNavBox.width }} transition={{ duration: reduced ? 0 : motionTime.surface, ease: motionEase.travel }} />}
-                {navItems.map(({ href, label, icon: Icon }) => (
-                  <Link
-                    key={href}
-                    href={href}
-                    aria-current={isActiveRoute(href) ? 'page' : undefined}
-                    className={`motion-nav-link focus-ring flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition ${
-                      isActiveRoute(href)
-                        ? `text-white ${activeNavBox ? '' : 'bg-[var(--brand-dark)]'}`
-                        : 'text-[color:var(--ink-soft)] hover:bg-stone-100 hover:text-[color:var(--ink)]'
-                    }`}
-                  >
-                    <Icon className="h-4 w-4" />
-                    <span>{label}</span>
-                  </Link>
-                ))}
-              </div>
-              <div className="h-8 w-px bg-stone-200" />
-              <div className="relative">
-                <button
-                  type="button"
-                  onClick={() => setIsBasketOpen((open) => !open)}
-                  aria-expanded={isBasketOpen}
-                  className="focus-ring flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-[color:var(--ink-soft)] transition-colors hover:bg-stone-100 hover:text-[color:var(--ink)]"
-                >
-                  <ShoppingBasket className="h-4 w-4" />
-                  <span>{isChinese ? '对比篮' : 'Basket'}</span>
-                  {basket.totalItems > 0 && (
-                    <span className="rounded-md bg-[var(--brand-soft)] px-1.5 py-0.5 text-xs font-semibold text-[color:var(--brand-dark)]">
-                      <StateSlot value={basket.totalItems} />
-                    </span>
-                  )}
-                </button>
+          <nav className="nav-desktop" aria-label={c('主导航', 'Main')}>
+            {NAV.map((item) => {
+              const active = isActive(item.href)
+              const Icon = item.icon
+              return (
+                <Link key={item.href} href={item.href} className="nav-link" aria-current={active ? 'page' : undefined}>
+                  {active && <motion.span layoutId="nav-pill" className="nav-pill" transition={{ duration: reduced ? 0 : motionTime.surface, ease: motionEase.travel }} />}
+                  <Icon />
+                  <span>{c(item.zh, item.en)}</span>
+                </Link>
+              )
+            })}
+          </nav>
 
-                <AnimatePresence>{isBasketOpen && <BasketPanel key="basket-panel" isChinese={isChinese} />}</AnimatePresence>
-              </div>
-              <div className="h-8 w-px bg-stone-200" />
-              <LanguageSelector />
-            </div>
-
-            <div className="flex items-center gap-2 lg:hidden">
-              <LanguageSelector />
+          <div className="header-actions">
+            <div className="relative" ref={basketRef}>
               <button
                 type="button"
-                onClick={() => setIsMobileMenuOpen((open) => !open)}
-                className="focus-ring rounded-lg border border-stone-200 bg-white/80 p-2 text-[color:var(--ink-soft)]"
-                aria-expanded={isMobileMenuOpen}
-                aria-label={isChinese ? '打开导航菜单' : 'Toggle navigation'}
+                className="btn btn-ghost"
+                aria-expanded={basketOpen}
+                aria-haspopup="dialog"
+                onClick={() => setBasketOpen((open) => !open)}
+                aria-label={c(`对比篮，${basket.totalItems} 项`, `Compare basket, ${basket.totalItems} items`)}
               >
-                {isMobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+                <Layers className="h-4 w-4" />
+                <span className="hidden sm:inline">{c('对比篮', 'Basket')}</span>
+                {basket.totalItems > 0 && <span className="count-badge"><StateSlot value={basket.totalItems} /></span>}
               </button>
+              <AnimatePresence>{basketOpen && <BasketPanel onClose={() => setBasketOpen(false)} />}</AnimatePresence>
             </div>
+            <LanguageSelector />
           </div>
         </div>
-      </nav>
-
-      <AnimatePresence>{isMobileMenuOpen && (
-        <motion.div key="mobile-menu" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : motionTime.feedback }} className="fixed inset-0 z-40 lg:hidden">
-          <button
-            type="button"
-            aria-label="Close menu"
-            className="absolute inset-0 bg-slate-900/20"
-            onClick={() => setIsMobileMenuOpen(false)}
-          />
-          <motion.div initial={reduced ? false : { y: -6 }} animate={{ y: 0 }} exit={{ y: reduced ? 0 : -6 }} transition={{ duration: reduced ? 0 : motionTime.content, ease: motionEase.arrive }} className="mobile-menu-panel absolute left-4 right-4 rounded-lg border border-stone-200 bg-[var(--paper-strong)] p-3 shadow-xl">
-            <div className="mb-2 flex items-center gap-2 px-2 py-2 text-sm font-semibold text-[color:var(--ink)]">
-              <BarChart3 className="h-4 w-4 text-[color:var(--brand)]" />
-              {isChinese ? '导航' : 'Navigation'}
-            </div>
-            <div className="grid gap-1">
-              {navItems.map(({ href, label, icon: Icon }) => (
-                <Link
-                  key={href}
-                  href={href}
-                  className={`flex items-center justify-between rounded-md px-3 py-3 text-sm font-medium ${
-                    isActiveRoute(href)
-                      ? 'bg-[var(--brand-dark)] text-white'
-                      : 'text-[color:var(--ink-soft)] hover:bg-stone-100'
-                  }`}
-                >
-                  <span className="flex items-center gap-3">
-                    <Icon className="h-4 w-4" />
-                    {label}
-                  </span>
-                </Link>
-              ))}
-              <Link
-                href="/trends"
-                className="mt-2 flex items-center justify-between rounded-md border border-stone-200 bg-white px-3 py-3 text-sm font-medium text-[color:var(--ink)]"
-              >
-                <span className="flex items-center gap-3">
-                  <ShoppingBasket className="h-4 w-4" />
-                  {isChinese ? '对比篮' : 'Compare Basket'}
-                </span>
-                <span className="rounded-md bg-[var(--brand-soft)] px-2 py-0.5 text-xs font-semibold text-[color:var(--brand-dark)]">
-                  {basket.totalItems}
-                </span>
-              </Link>
-            </div>
-          </motion.div>
-        </motion.div>
-      )}</AnimatePresence>
+      </header>
+      <TabBar />
     </>
   )
 }
 
-function BasketPanel({ isChinese }: { isChinese: boolean }) {
+function TabBar() {
+  const { c } = useCopy()
+  const isActive = useActive()
   const reduced = useReducedMotion()
   const basket = useCompareBasket()
+  return (
+    <nav className="tabbar" aria-label={c('快捷导航', 'Quick navigation')}>
+      {NAV.map((item) => {
+        const active = isActive(item.href)
+        const Icon = item.icon
+        return (
+          <Link key={item.href} href={item.href} className="tab" aria-current={active ? 'page' : undefined}>
+            <span className="tab-icon">
+              {active && <motion.span layoutId="tab-pill" className="tab-pill" transition={{ duration: reduced ? 0 : motionTime.surface, ease: motionEase.travel }} />}
+              <Icon className="h-5 w-5" strokeWidth={active ? 2.2 : 1.8} />
+              {item.href === '/trends' && basket.totalItems > 0 && <span className="count-badge">{basket.totalItems}</span>}
+            </span>
+            <span>{c(item.zh, item.en)}</span>
+          </Link>
+        )
+      })}
+    </nav>
+  )
+}
+
+function BasketPanel({ onClose }: { onClose: () => void }) {
+  const { c } = useCopy()
+  const reduced = useReducedMotion()
+  const basket = useCompareBasket()
+  const openProfile = useOpenProfile()
   const hasItems = basket.totalItems > 0
 
   return (
-    <motion.div initial={reduced ? false : { opacity: 0, y: -4, scale: 0.985 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: reduced ? 0 : -4 }} transition={{ duration: reduced ? 0 : motionTime.feedback, ease: motionEase.arrive }} className="absolute right-0 top-12 z-50 w-[360px] rounded-lg border border-stone-200 bg-[var(--paper-strong)] p-4 shadow-xl">
-      <div className="mb-3 flex items-start justify-between gap-3">
+    <motion.div
+      role="dialog"
+      aria-label={c('对比篮', 'Compare basket')}
+      initial={reduced ? false : { opacity: 0, y: -6, scale: 0.98 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, y: reduced ? 0 : -4 }}
+      transition={{ duration: reduced ? 0 : motionTime.feedback, ease: motionEase.arrive }}
+      className="popover right-0 top-[calc(100%+8px)] w-[min(360px,calc(100vw-32px))] origin-top-right p-2"
+    >
+      <div className="flex items-start justify-between gap-3 px-2 pb-2 pt-1">
         <div>
-          <h2 className="text-sm font-semibold text-[color:var(--ink)]">
-            {isChinese ? '对比篮' : 'Compare Basket'}
-          </h2>
-          <p className="mt-1 text-xs text-[color:var(--ink-soft)]">
-            {isChinese ? '最多各保存 6 个院校和专业组。' : 'Save up to 6 universities and 6 major groups.'}
-          </p>
+          <h2 className="text-sm font-semibold">{c('对比篮', 'Compare basket')}</h2>
+          <p className="hint">{c('院校、专业组各最多 6 个', 'Up to 6 universities and 6 groups')}</p>
         </div>
         {hasItems && (
-          <button
-            type="button"
-            onClick={basket.clearBasket}
-            className="focus-ring rounded-md p-1.5 text-slate-500 hover:bg-stone-100 hover:text-rose-700"
-            aria-label={isChinese ? '清空对比篮' : 'Clear basket'}
-          >
-            <Trash2 className="h-4 w-4" />
+          <button type="button" onClick={basket.clearBasket} className="btn btn-ghost btn-sm" aria-label={c('清空对比篮', 'Clear basket')}>
+            <Trash2 className="h-3.5 w-3.5" />{c('清空', 'Clear')}
           </button>
         )}
       </div>
 
       {hasItems ? (
-        <div className="grid gap-3">
-          <BasketSection
-            title={isChinese ? '院校' : 'Universities'}
-            items={basket.universities}
-            onRemove={basket.removeUniversity}
-          />
-          <BasketSection
-            title={isChinese ? '专业组' : 'Major Groups'}
-            items={basket.majorGroups}
-            onRemove={basket.removeMajorGroup}
-          />
-          <Link
-            href={basket.universities.length === 0 && basket.majorGroups.length > 0 ? '/trends#major-groups' : '/trends'}
-            className="focus-ring mt-1 flex items-center justify-center rounded-lg bg-[var(--brand-dark)] px-4 py-2 text-sm font-semibold text-white hover:bg-[var(--brand)]"
-          >
-            {isChinese ? '打开院校库对比' : 'Open comparison'}
+        <div className="grid gap-2">
+          <BasketSection title={c('院校', 'Universities')} items={basket.universities} onRemove={basket.removeUniversity} onOpen={(n) => { onClose(); openProfile(n) }} logo />
+          <BasketSection title={c('专业组', 'Major groups')} items={basket.majorGroups} onRemove={basket.removeMajorGroup} onOpen={(n) => { onClose(); openProfile(n.replace(/\(.*\)$/, ''), n) }} />
+          <Link href={basket.universities.length === 0 ? '/trends#major-groups' : '/trends'} className="btn btn-primary m-1">
+            {c('打开对比', 'Open comparison')}
           </Link>
         </div>
       ) : (
-        <div className="rounded-lg border border-dashed border-stone-300 bg-white/60 p-4 text-sm text-[color:var(--ink-soft)]">
-          {isChinese
-            ? '在查询结果或院校库里点击“加入对比”，这里会保存你的候选项。'
-            : 'Use “Add to compare” in lookup results or the library to save candidates here.'}
-        </div>
+        <p className="m-1 rounded-[var(--r)] border border-dashed border-line-strong bg-paper p-4 text-[13px] text-ink-2">
+          {c('在查询结果、院校档案或对比页点击“对比”，候选项会保存在这里。', 'Use “Compare” on results, profiles or the compare page to collect candidates here.')}
+        </p>
       )}
     </motion.div>
   )
 }
 
-function BasketSection({
-  title,
-  items,
-  onRemove,
-}: {
-  title: string
-  items: string[]
-  onRemove: (item: string) => void
-}) {
+function BasketSection({ title, items, onRemove, onOpen, logo }: { title: string; items: string[]; onRemove: (item: string) => void; onOpen: (item: string) => void; logo?: boolean }) {
+  const { c } = useCopy()
   if (items.length === 0) return null
-
   return (
     <div>
-      <div className="mb-1 text-xs font-semibold uppercase text-[color:var(--ink-soft)]">{title}</div>
-      <div className="grid gap-1">
+      <div className="px-2 pb-1 text-[11px] font-semibold text-ink-3">{title} · {items.length}</div>
+      <ul>
         {items.map((item) => (
-          <div
-            key={item}
-            className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-md bg-white/75 px-2.5 py-2 text-sm"
-          >
-            <span className="truncate font-medium text-[color:var(--ink)]">{item}</span>
-            <button
-              type="button"
-              onClick={() => onRemove(item)}
-              className="focus-ring rounded-md p-1 text-slate-400 hover:bg-stone-100 hover:text-rose-700"
-              aria-label={`Remove ${item}`}
-            >
+          <li key={item} className="flex items-center gap-2 rounded-[var(--r-sm)] px-2 hover:bg-sunk">
+            {logo && <UniLogo name={item} size={22} />}
+            <button type="button" className="min-h-[38px] flex-1 truncate text-left text-sm font-medium" onClick={() => onOpen(item)}>{item}</button>
+            <button type="button" onClick={() => onRemove(item)} className="icon-btn h-8 w-8" aria-label={`${c('移除', 'Remove')} ${item}`}>
               <X className="h-3.5 w-3.5" />
             </button>
-          </div>
+          </li>
         ))}
-      </div>
+      </ul>
     </div>
+  )
+}
+
+export function SiteFooter() {
+  const { c } = useCopy()
+  return (
+    <footer className="site-footer">
+      <div className="page-wrap site-footer-row">
+        <span className="brand">
+          <span className="brand-mark"><GraduationCap className="h-3.5 w-3.5" /></span>
+          <span className="brand-name">{c('上海高考志愿分析', 'Shanghai Gaokao')}</span>
+        </span>
+        <div>
+          <p>{c('数据来自上海本科普通批历年公开投档资料，可能存在错误或延迟，仅供参考，不构成填报建议。', 'Compiled from public Shanghai undergraduate-batch admission records. May contain errors; for reference only.')}</p>
+          <p>
+            {c('填报前请以', 'Always verify with the')}{' '}
+            <a href="https://www.shmeea.edu.cn/" target="_blank" rel="noreferrer">{c('上海市教育考试院', 'Shanghai Municipal Education Examinations Authority')}</a>
+            {c(' 公布的招生计划和高校招生章程为准。', ' and university brochures before applying.')}
+          </p>
+        </div>
+      </div>
+    </footer>
   )
 }

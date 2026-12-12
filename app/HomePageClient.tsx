@@ -1,527 +1,217 @@
 'use client'
 
-import { useState, useEffect, useMemo } from 'react'
-import { motion, useReducedMotion } from 'framer-motion'
-import { ArrowRight, BookOpenCheck, Building2, Check, GraduationCap, Plus, SearchCheck, ShieldCheck } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
-import { useLanguage } from '../contexts/LanguageContext'
+import { motion, useReducedMotion } from 'framer-motion'
+import { ArrowRight, BookOpenCheck, ChevronDown, ClipboardList, ChevronRight, LineChart, ListFilter, Search, SlidersHorizontal, Sparkles, X } from 'lucide-react'
+import { useCopy } from '../contexts/LanguageContext'
 import { useDisclaimer } from '../contexts/DisclaimerContext'
-import { useCompareBasket } from '../contexts/CompareBasketContext'
-import AdmissionChanceCalculator, {
-  AdmissionChanceResults,
-  AdmissionStats,
-  GroupedResults,
-} from '../components/AdmissionChanceCalculator'
-import { motionEase, motionTime } from '../lib/motion'
+import { useLookup } from '../contexts/LookupContext'
+import { useMatch } from '../lib/useMatch'
+import { ADMITTED_TIERS, TIER_COPY, displayScore, fmt, groupYearInfo } from '../lib/admission'
+import { useDetails } from '../lib/data'
+import ShareCardButton, { type CardSpec } from '../components/ShareCard'
+import { motionEase } from '../lib/motion'
 import DisclaimerBanner from '../components/DisclaimerBanner'
-import { getSvgPath } from '../lib/utils'
+import SubjectPicker from '../components/SubjectPicker'
+import UniLogo from '../components/ui/UniLogo'
+import TierIcon from '../components/ui/TierIcon'
+import { useOpenProfile } from '../components/UniversityProfile'
+import { MotionCollapse, StateSlot } from '../components/ui/Motion'
 
-interface UniversityData {
-  组名: string
-  院校名: string
-  组号: string
-  投档线: string | null
-  语文数学合计: number | null
-  外语: number | null
-  选考最高: number | null
-  选考次高: number | null
-  选考最低: number | null
-  加分: number | null
-  最低排名: number | null
-  年份: number
-}
+const POPULAR = ['复旦大学', '上海交大', '同济大学', '华东师大', '上海财大', '浙江大学', '南京大学', '上海大学']
+const BINS = 48
 
-interface HomePageClientProps {
-  data: UniversityData[]
-}
-
-function easeOutQuart(progress: number) {
-  return 1 - Math.pow(1 - progress, 4)
-}
-
-function scrollPageTopSmoothly(shouldReduceMotion: boolean | null, onComplete?: () => void) {
-  if (typeof window === 'undefined') return
-
-  const startY = window.scrollY
-  if (startY <= 1) {
-    onComplete?.()
-    return
-  }
-
-  if (shouldReduceMotion) {
-    window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
-    onComplete?.()
-    return
-  }
-
-  const duration = Math.min(340, Math.max(190, startY * 0.4))
-  const startedAt = window.performance.now()
-
-  const step = (now: number) => {
-    const progress = Math.min(1, (now - startedAt) / duration)
-    const nextY = startY * (1 - easeOutQuart(progress))
-    window.scrollTo({ top: nextY, left: 0, behavior: 'auto' })
-
-    if (progress < 1) {
-      window.requestAnimationFrame(step)
-    } else {
-      onComplete?.()
-    }
-  }
-
-  window.requestAnimationFrame(step)
-}
-
-function waitForViewportSettle(callback: () => void) {
-  if (typeof window === 'undefined') return
-
-  const viewport = window.visualViewport
-  if (!viewport) {
-    window.setTimeout(callback, 120)
-    return
-  }
-
-  let lastHeight = viewport.height
-  let stableFrames = 0
-  const startedAt = window.performance.now()
-
-  const check = () => {
-    const nextHeight = viewport.height
-    stableFrames = Math.abs(nextHeight - lastHeight) < 1 ? stableFrames + 1 : 0
-    lastHeight = nextHeight
-
-    if (stableFrames >= 3 || window.performance.now() - startedAt > 420) {
-      callback()
-      return
-    }
-
-    window.requestAnimationFrame(check)
-  }
-
-  window.requestAnimationFrame(check)
-}
-
-export default function HomePageClient({ data }: HomePageClientProps) {
-  const { t } = useLanguage()
+export default function HomePageClient() {
+  const { zh, c } = useCopy()
   const { hasAgreed, isLoading } = useDisclaimer()
-  const basket = useCompareBasket()
-  const [selectedYear, setSelectedYear] = useState<number>(2025)
-  const [rankingValue, setRankingValue] = useState('')
-  const [confirmedRanking, setConfirmedRanking] = useState<string | null>(null)
-  const [isQueryCompact, setIsQueryCompact] = useState(false)
-  const [resultPayload, setResultPayload] = useState<{
-    ranking: string
-    selectedYear: number
-    stats: AdmissionStats
-    groupedResults: GroupedResults
-  } | null>(null)
-  const isChinese = t('nav.title') === '上海高考志愿分析'
-  const shouldReduceMotion = useReducedMotion()
+  const { userRanking, setUserRanking, setSelectedYear, subjects, hydrated } = useLookup()
+  const { data, rank, year, counts, reachable, universities, totalGroups, options, subjectFilter } = useMatch()
+  const details = useDetails()
+  const openProfile = useOpenProfile()
+  const [showSubjects, setShowSubjects] = useState(false)
+  const inputRef = useRef<HTMLInputElement>(null)
+  const locked = !isLoading && !hasAgreed
+  const href = (filter?: string) => `/lookup?ranking=${rank ?? ''}&year=${year}${filter ? `&filter=${filter}` : ''}`
+  const hasResult = !!rank && !data.loading
+  const tiers = ADMITTED_TIERS.filter((t) => counts[t] > 0)
 
+  const buildCard = (): CardSpec => ({
+    zh,
+    badge: c('我的全市位次', 'My citywide rank'),
+    year: String(year),
+    hero: fmt(rank),
+    heroSub: c(`${year} 年参考 · 按往年最低投档位次估算${subjectFilter.active ? ' · 已按选科过滤' : ''}`, `${year} reference · by past cutoff ranks${subjectFilter.active ? ' · subject-filtered' : ''}`),
+    stat: { value: fmt(reachable), label: c(`个专业组可报 · ${fmt(universities)} 所院校`, `groups reachable · ${fmt(universities)} universities`), percent: totalGroups ? reachable / totalGroups : 0, percentLabel: c('可报占比', 'of all groups') },
+    tiers: ADMITTED_TIERS.map((t) => ({ tier: t, label: zh ? TIER_COPY[t].zh : TIER_COPY[t].en, count: counts[t] })),
+    listTitle: c('离你位次最近的专业组', 'Closest to your rank'),
+    rows: options
+      .filter((o) => o.tier !== 'notAdmitted' && o.tier !== 'possiblySafe')
+      .sort((a, b) => a.margin - b.margin)
+      .slice(0, 6)
+      .map((o) => {
+        const plan = groupYearInfo(details, o.group, year).plan
+        return {
+          title: `${o.university} ${o.groupNo}${c('组', '')}`,
+          sub: [`${c('投档线', 'Cutoff')} ${displayScore(o.cutoff)}`, plan ? c(`计划 ${plan} 人`, `${plan} seats`) : null].filter(Boolean).join(' · '),
+          value: fmt(o.rank),
+          note: `+${fmt(o.margin)}`,
+          tier: o.tier,
+        }
+      }),
+    footer: c('按往年最低投档位次估算，仅供参考，不构成志愿填报建议', 'Estimated from past cutoff ranks · for reference only'),
+    fileName: `gaokao-${year}-${rank}.png`,
+  })
+
+  // Desktop: type straight away. Skipped on touch screens so the keyboard doesn't pop up.
   useEffect(() => {
-    if (!rankingValue) {
-      setConfirmedRanking(null)
-    } else if (confirmedRanking && rankingValue !== confirmedRanking) {
-      setConfirmedRanking(null)
-    }
-  }, [rankingValue, confirmedRanking])
-
-  useEffect(() => {
-    document.title = t('nav.title')
-  }, [t])
-
-  const transition = shouldReduceMotion
-    ? { duration: 0 }
-    : { duration: motionTime.content, ease: motionEase.travel }
-
-  const years = useMemo(
-    () => Array.from(new Set(data.map((item) => item.年份))).sort((a, b) => b - a),
-    [data]
-  )
-
-  const stats = useMemo(() => {
-    const uniqueUniversities = Array.from(new Set(data.map((item) => item.院校名)))
-    const rankedRecords = data.filter((d) => d.最低排名)
-    const latestYear = years[0] || 2024
-    const latestRecords = data.filter((item) => item.年份 === latestYear)
-    return {
-      totalUniversities: uniqueUniversities.length,
-      totalRecords: data.length,
-      yearsCovered: years.length,
-      rankedRecords: rankedRecords.length,
-      latestYear,
-      latestRecords: latestRecords.length,
-    }
-  }, [data, years])
-
-  const logoPool = useMemo(
-    () => [
-      { name: '上海交大', englishName: 'Shanghai Jiao Tong University', file: 'SJTU.svg' },
-      { name: '同济大学', englishName: 'Tongji University', file: 'Tongji.svg' },
-      { name: '复旦大学', englishName: 'Fudan University', file: 'FDU.svg' },
-      { name: '浙江大学', englishName: 'Zhejiang University', file: 'ZJU.svg' },
-      { name: '南京大学', englishName: 'Nanjing University', file: 'NJU.svg' },
-      { name: '北京航大', englishName: 'Beihang University', file: 'Beihang.svg' },
-    ],
-    []
-  )
-
-  const toggleFeaturedUniversity = (name: string) => {
-    if (basket.hasUniversity(name)) {
-      basket.removeUniversity(name)
-    } else {
-      basket.addUniversity(name)
-    }
-  }
-
-  const handleYearChange = (year: number) => {
-    setSelectedYear(year)
-    if (confirmedRanking) {
-      setConfirmedRanking(null)
-    }
-  }
-
-  const handleConfirmRanking = (ranking: string) => {
-    const commitConfirm = () => {
-      setConfirmedRanking(ranking)
-      setIsQueryCompact(true)
-    }
-
-    if (typeof window === 'undefined' || !window.matchMedia('(max-width: 640px)').matches) {
-      commitConfirm()
-      return
-    }
-
-    if (document.activeElement instanceof HTMLElement) {
-      document.activeElement.blur()
-    }
-
-    if (shouldReduceMotion) {
-      scrollPageTopSmoothly(shouldReduceMotion)
-      commitConfirm()
-      return
-    }
-
-    waitForViewportSettle(() => scrollPageTopSmoothly(shouldReduceMotion, commitConfirm))
-  }
+    if (!locked && window.matchMedia('(pointer: fine)').matches) inputRef.current?.focus({ preventScroll: true })
+  }, [locked])
 
   return (
-    <div className="min-h-screen pb-14">
-      <main className="page-wrap pt-8 sm:pt-10">
-        <section className="mb-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_310px] lg:items-start lg:gap-7">
-          <div className="grid gap-6">
-            <motion.div
-              initial={false}
-              animate={{ opacity: 1, y: 0 }}
-              transition={transition}
-              className={`hero-workbench rounded-lg transition-[padding] duration-300 ${
-                isQueryCompact ? 'p-3 sm:p-4' : 'p-5 sm:p-6 lg:p-7'
-              }`}
-              style={{
-                transitionTimingFunction: 'cubic-bezier(0.25, 1, 0.5, 1)',
-              }}
-            >
-              <motion.div
-                initial={false}
-                animate={
-                  isQueryCompact
-                    ? { height: 0, opacity: 0, y: shouldReduceMotion ? 0 : -6, marginBottom: 0 }
-                    : { height: 'auto', opacity: 1, y: 0, marginBottom: 20 }
-                }
-                transition={transition}
-                className="overflow-hidden"
-                aria-hidden={isQueryCompact}
-              >
-                <div className="max-w-3xl">
-                  <div className="mb-3 inline-flex items-center gap-2 rounded-md bg-white/55 px-2.5 py-1 text-xs font-semibold text-[color:var(--brand-dark)]">
-                    <SearchCheck className="h-3.5 w-3.5" />
-                    {isChinese ? '第一步' : 'Step one'}
-                  </div>
-                  <h1 className="max-w-3xl text-4xl font-semibold leading-tight tracking-tight text-[color:var(--ink)] sm:text-5xl lg:text-[3.35rem]">
-                    {isChinese ? '输入你的位次' : 'Enter your rank'}
-                  </h1>
-                  <p className="mt-4 max-w-2xl text-base leading-7 text-[color:var(--ink-soft)] sm:text-lg">
-                    {isChinese
-                      ? '查看匹配院校与专业组。'
-                      : 'Compare historical cutoff ranks for university major groups.'}
-                  </p>
-                </div>
-                <DisclaimerBanner />
-              </motion.div>
-              <div className={!isLoading && !hasAgreed ? 'pointer-events-none opacity-50' : ''}>
-                <AdmissionChanceCalculator
-                  data={data}
-                  selectedYear={selectedYear}
-                  years={years}
-                  onYearChange={handleYearChange}
-                  embedded
-                  compact={isQueryCompact}
-                  onExpand={() => setIsQueryCompact(false)}
-                  onRankingChange={setRankingValue}
-                  showEmptyState={false}
-                  showResults={false}
-                  onResultsChange={setResultPayload}
-                  onConfirm={handleConfirmRanking}
-                />
+    <main className="page home">
+      <div className="page-wrap home-top">
+        <DisclaimerBanner className="mb-8" />
+
+        <h1 className="home-title">{c('你的位次，能报哪里', 'Where can your rank take you')}</h1>
+        <p className="home-lead">{c('基于上海本科普通批 2020–2025 年投档数据，按往年最低位次估算。', 'Estimated from Shanghai undergraduate-batch cutoff ranks, 2020–2025.')}</p>
+
+        <div className={`home-input ${locked ? 'is-locked' : ''}`}>
+          <Search className="h-5 w-5" aria-hidden="true" />
+          <input
+            ref={inputRef}
+            inputMode="numeric"
+            autoComplete="off"
+            enterKeyHint="search"
+            placeholder={c('输入全市位次', 'Your citywide rank')}
+            aria-label={c('全市位次', 'Citywide rank')}
+            value={hydrated ? userRanking : ''}
+            onChange={(e) => setUserRanking(e.target.value.replace(/[^\d]/g, '').slice(0, 7))}
+            disabled={locked}
+          />
+          {userRanking && (
+            <button type="button" className="icon-btn" aria-label={c('清除', 'Clear')} onClick={() => { setUserRanking(''); inputRef.current?.focus() }}>
+              <X className="h-4 w-4" />
+            </button>
+          )}
+          <label className="year-select">
+            <span className="sr-only">{c('参考年份', 'Reference year')}</span>
+            <select value={year} onChange={(e) => setSelectedYear(Number(e.target.value))} disabled={locked}>
+              {data.years.map((y) => <option key={y} value={y}>{y}</option>)}
+            </select>
+            <ChevronDown className="h-4 w-4" />
+          </label>
+        </div>
+
+        <Rail />
+
+        <div className="home-tools">
+          <button type="button" className="icon-chip" aria-expanded={showSubjects} aria-pressed={subjects.length > 0} onClick={() => setShowSubjects((s) => !s)}>
+            <SlidersHorizontal className="h-4 w-4" />{c('选科过滤', 'Subjects')}{subjects.length > 0 && <span className="num">{subjects.length}/3</span>}
+          </button>
+          {subjectFilter.active && <span className="hint">{c('已按选科过滤', 'Filtered by subjects')}</span>}
+        </div>
+        <MotionCollapse open={showSubjects}><div className="pt-3"><SubjectPicker /></div></MotionCollapse>
+
+        {hasResult ? (
+          <section className="mt-12" aria-live="polite">
+            <div className="result-head fade-up">
+              <p className="home-summary">
+                <b><StateSlot value={fmt(reachable)} /></b>{c('个专业组可报', 'groups reachable')}
+                <span> · {fmt(universities)} {c('所院校', 'universities')}</span>
+              </p>
+              <div className="result-actions">
+                <ShareCardButton build={buildCard} disabled={!reachable} className="btn btn-outline" label={c('分享', 'Share')} />
+                <Link href={href()} className="btn btn-primary">
+                  <ListFilter className="h-4 w-4" />{c('查看完整清单', 'Open full list')}<ArrowRight className="h-4 w-4" />
+                </Link>
               </div>
-            </motion.div>
+            </div>
 
-            {confirmedRanking && resultPayload && (
-              <section className="pb-8">
-                <AdmissionChanceResults
-                  ranking={resultPayload.ranking}
-                  selectedYear={resultPayload.selectedYear}
-                  stats={resultPayload.stats}
-                  groupedResults={resultPayload.groupedResults}
-                />
-              </section>
-            )}
-          </div>
+            <div className="tierbar mt-5 fade-up" style={{ ['--delay' as string]: '40ms' }} aria-hidden="true">
+              {tiers.map((t) => <span key={t} data-tier={t} style={{ flexGrow: counts[t] }} />)}
+            </div>
 
-          <aside className="grid gap-4">
-            {confirmedRanking && resultPayload ? (
-              <>
-                <section className="workbench-card rounded-lg p-5">
-                  <div className="mb-4">
-                    <p className="text-xs font-semibold uppercase text-[color:var(--brand)]">
-                      {isChinese ? '下一步' : 'Next'}
-                    </p>
-                    <h2 className="mt-1 text-base font-semibold text-[color:var(--ink)]">
-                      {isChinese ? '把结果变成清单' : 'Turn results into a list'}
-                    </h2>
-                    <p className="mt-2 text-sm leading-6 text-[color:var(--ink-soft)]">
-                      {isChinese
-                        ? `当前按 ${resultPayload.selectedYear} 年、位次 ${Number(resultPayload.ranking).toLocaleString()} 试算。`
-                        : `Using ${resultPayload.selectedYear}, rank ${Number(resultPayload.ranking).toLocaleString()}.`}
-                    </p>
-                  </div>
-
-                  <div className="grid gap-2">
-                    <Link
-                      href={`/lookup?ranking=${resultPayload.ranking}&year=${resultPayload.selectedYear}`}
-                      className="hover-lift flex items-center justify-between rounded-lg border border-stone-200 bg-white/75 p-3"
-                    >
-                      <span className="flex items-center gap-3">
-                        <BookOpenCheck className="h-5 w-5 text-[color:var(--brand)]" />
-                        <span>
-                          <span className="block text-sm font-semibold text-[color:var(--ink)]">
-                            {isChinese ? '完整清单' : 'Full list'}
-                          </span>
-                          <span className="block text-xs text-[color:var(--ink-soft)]">
-                            {isChinese ? '筛选院校和位次分类' : 'Filter options'}
-                          </span>
-                        </span>
-                      </span>
-                      <ArrowRight className="h-4 w-4 text-[color:var(--brand)]" />
-                    </Link>
-
-                    <Link
-                      href="/trends"
-                      className="hover-lift flex items-center justify-between rounded-lg border border-stone-200 bg-white/75 p-3"
-                    >
-                      <span className="flex items-center gap-3">
-                        <Building2 className="h-5 w-5 text-[color:var(--sage)]" />
-                        <span>
-                          <span className="block text-sm font-semibold text-[color:var(--ink)]">
-                            {isChinese ? '历年对比' : 'Compare years'}
-                          </span>
-                          <span className="block text-xs text-[color:var(--ink-soft)]">
-                            {isChinese ? '比较多年变化' : 'Compare years'}
-                          </span>
-                        </span>
-                      </span>
-                      <ArrowRight className="h-4 w-4 text-[color:var(--brand)]" />
-                    </Link>
-
-                    <Link
-                      href="/admission"
-                      className="hover-lift flex items-center justify-between rounded-lg border border-stone-200 bg-white/75 p-3"
-                    >
-                      <span className="flex items-center gap-3">
-                        <BookOpenCheck className="h-5 w-5 text-[color:var(--brand)]" />
-                        <span>
-                          <span className="block text-sm font-semibold text-[color:var(--ink)]">
-                            {isChinese ? '录取规则' : 'Admission guide'}
-                          </span>
-                          <span className="block text-xs text-[color:var(--ink-soft)]">
-                            {isChinese ? '看懂投档与调剂' : 'Understand filing'}
-                          </span>
-                        </span>
-                      </span>
-                      <ArrowRight className="h-4 w-4 text-[color:var(--brand)]" />
-                    </Link>
-                  </div>
-                </section>
-
-                <section className="rounded-lg border border-stone-200 bg-white/55 p-4">
-                  <div className="flex items-start gap-3">
-                    <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[color:var(--sage)]" />
-                    <p className="text-xs leading-5 text-[color:var(--ink-soft)]">
-                      {isChinese
-                        ? '分类按往年位次差计算。填报前仍需核对当年招生计划、专业要求和招生章程。'
-                        : 'Safety levels narrow the range; confirm official rules and current-year data.'}
-                    </p>
-                  </div>
-                </section>
-              </>
-            ) : (
-              <>
-                <section className="workbench-card rounded-lg p-5">
-                  <div className="mb-4 flex items-center gap-2">
-                    <ShieldCheck className="h-5 w-5 text-[color:var(--sage)]" />
-                    <h2 className="text-base font-semibold text-[color:var(--ink)]">
-                      {isChinese ? '使用步骤' : 'How to use'}
-                    </h2>
-                  </div>
-                  <ol className="grid gap-3 text-sm text-[color:var(--ink-soft)]">
-                    <li className="flex gap-3">
-                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[var(--brand-soft)] text-xs font-semibold text-[color:var(--brand-dark)]">
-                        1
-                      </span>
-                      {isChinese ? '输入位次并选择参考年份。' : 'Enter your rank and choose a reference year.'}
-                    </li>
-                    <li className="flex gap-3">
-                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[var(--brand-soft)] text-xs font-semibold text-[color:var(--brand-dark)]">
-                        2
-                      </span>
-                      {isChinese ? '按安全、稳妥、冲刺分组检查专业组。' : 'Review major groups by safety category.'}
-                    </li>
-                    <li className="flex gap-3">
-                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[var(--brand-soft)] text-xs font-semibold text-[color:var(--brand-dark)]">
-                        3
-                      </span>
-                      {isChinese ? '进入院校库核对多年趋势。' : 'Check multi-year trends in the library.'}
-                    </li>
-                  </ol>
-                </section>
-
-                <Link
-                  href="/admission"
-                  className="workbench-card group block rounded-lg p-5 transition hover:border-[color:var(--brand)] hover:bg-white focus-ring"
-                >
-                  <div className="mb-4 flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <BookOpenCheck className="h-5 w-5 text-[color:var(--brand)]" />
-                      <h2 className="text-base font-semibold text-[color:var(--ink)]">
-                        {isChinese ? '投档与录取规则' : 'Admission rules'}
-                      </h2>
-                    </div>
-                    <span className="flex h-8 w-8 items-center justify-center rounded-md border border-stone-200 bg-white text-[color:var(--brand)] transition group-hover:border-[color:var(--brand)] group-hover:bg-[var(--brand-soft)]">
-                      <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
+            <ul className="tier-list mt-5">
+              {tiers.map((t, i) => (
+                <li key={t} className="fade-up" style={{ ['--delay' as string]: `${80 + i * 60}ms` }}>
+                  <Link href={href(t)} data-tier={t} className="lift">
+                    <span className="tier-icon"><TierIcon tier={t} className="h-[18px] w-[18px]" /></span>
+                    <span className="tier-text">
+                      <span className="name">{zh ? TIER_COPY[t].zh : TIER_COPY[t].en}</span>
+                      <span className="desc">{zh ? TIER_COPY[t].zhDesc : TIER_COPY[t].enDesc}</span>
                     </span>
-                  </div>
-                  <p className="text-sm leading-6 text-[color:var(--ink-soft)]">
-                    {isChinese
-                      ? '查看投档顺序、专业调剂和退档后的处理办法。'
-                      : 'Explore major groups, parallel filing, adjustment, and call-up choices.'}
-                  </p>
-                </Link>
+                    <span className="count num">{fmt(counts[t])}</span>
+                    <span className="share" aria-hidden="true"><i style={{ width: `${reachable ? Math.max(2, (counts[t] / reachable) * 100) : 0}%` }} /></span>
+                    <ChevronRight className="h-4 w-4" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : (
+          <section className="mt-12" aria-labelledby="popular-title">
+            <h2 id="popular-title" className="section-title"><Sparkles />{c('热门院校', 'Popular universities')}</h2>
+            <div className="popular">
+              {POPULAR.map((name, i) => (
+                <button key={name} type="button" className="lift fade-up" style={{ ['--delay' as string]: `${i * 30}ms` }} onClick={() => openProfile(name)}>
+                  <UniLogo name={name} size={40} />
+                  <span>{name}</span>
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
 
-                <Link
-                  href="/trends"
-                  className="workbench-card group block rounded-lg p-5 transition hover:border-[color:var(--brand)] hover:bg-white focus-ring"
-                >
-                  <div className="mb-4 flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <Building2 className="h-5 w-5 text-[color:var(--brand)]" />
-                      <h2 className="text-base font-semibold text-[color:var(--ink)]">
-                        {t('nav.library')}
-                      </h2>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="rounded-md bg-stone-100 px-2 py-1 text-xs font-semibold text-[color:var(--ink-soft)]">
-                        {stats.latestYear}
-                      </span>
-                      <span className="flex h-8 w-8 items-center justify-center rounded-md border border-stone-200 bg-white text-[color:var(--brand)] transition group-hover:border-[color:var(--brand)] group-hover:bg-[var(--brand-soft)]">
-                        <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
-                      </span>
-                    </div>
-                  </div>
-                  <p className="text-sm leading-6 text-[color:var(--ink-soft)]">
-                    {t('library.subtitle')}
-                  </p>
-                  <div className="mt-4 grid grid-cols-2 gap-2">
-                    <Metric value={stats.latestRecords.toLocaleString()} label={t('dashboard.stats.records')} />
-                    <Metric value={stats.totalUniversities} label={t('dashboard.stats.universities')} />
-                  </div>
-                  <div className="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-[color:var(--brand)]">
-                    {isChinese ? '进入院校库' : 'Open library'}
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </div>
-                </Link>
+        <nav className="quick-links" aria-label={c('更多功能', 'More')}>
+          <QuickLink href="/lookup" icon={<ListFilter className="h-[18px] w-[18px]" />} title={c('位次查询', 'Lookup')} text={c('搜索、筛选与排序', 'Search, filter, sort')} />
+          <QuickLink href="/trends" icon={<LineChart className="h-[18px] w-[18px]" />} title={c('院校对比', 'Compare')} text={c('多校历年走势', 'Trends side by side')} />
+          <QuickLink href="/plan" icon={<ClipboardList className="h-[18px] w-[18px]" />} title={c('志愿表', 'Plan')} text={c('排序与风险检查', 'Order and risk check')} />
+          <QuickLink href="/admission" icon={<BookOpenCheck className="h-[18px] w-[18px]" />} title={c('录取规则', 'Rules')} text={c('投档顺序与调剂', 'Filing and adjustment')} />
+        </nav>
 
-                <section className="workbench-card rounded-lg p-5">
-                  <div className="mb-4">
-                    <div className="flex items-center gap-2">
-                      <GraduationCap className="h-5 w-5 text-[color:var(--brand)]" />
-                      <h2 className="text-base font-semibold text-[color:var(--ink)]">
-                        {isChinese ? '常看院校' : 'Featured Schools'}
-                      </h2>
-                    </div>
-                    <p className="mt-2 text-sm leading-6 text-[color:var(--ink-soft)]">
-                      {isChinese ? '可直接加入对比篮' : 'Add directly to compare'}
-                    </p>
-                  </div>
-                  <div className="grid gap-2">
-                    {logoPool.map((logo) => {
-                      const isAdded = basket.hasUniversity(logo.name)
-
-                      return (
-                        <div
-                          key={logo.file}
-                          className="grid grid-cols-[44px_minmax(0,1fr)_auto] items-center gap-3 rounded-lg border border-stone-200 bg-white/75 p-3"
-                        >
-                          <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-white">
-                            <img
-                              src={getSvgPath(logo.file)}
-                              alt={logo.englishName}
-                              className="h-9 w-9 object-contain"
-                            />
-                          </div>
-                          <div className="min-w-0">
-                            <div className="truncate text-sm font-semibold text-[color:var(--ink)]">
-                              {isChinese ? logo.name : logo.englishName}
-                            </div>
-                            <div className="truncate text-xs text-[color:var(--ink-soft)]">
-                              {isChinese ? logo.englishName : logo.name}
-                            </div>
-                          </div>
-                          <button
-                            type="button"
-                            aria-pressed={isAdded}
-                            onClick={() => toggleFeaturedUniversity(logo.name)}
-                            className={`focus-ring inline-flex h-8 items-center gap-1 rounded-md border px-2 text-xs font-semibold transition ${
-                              isAdded
-                                ? 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:border-emerald-300 hover:bg-emerald-100'
-                                : 'border-stone-200 text-[color:var(--brand)] hover:border-[var(--brand)]'
-                            }`}
-                          >
-                            {isAdded ? <Check className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
-                            {isAdded ? (isChinese ? '已加' : 'Added') : (isChinese ? '对比' : 'Add')}
-                          </button>
-                        </div>
-                      )
-                    })}
-                  </div>
-                </section>
-              </>
-            )}
-          </aside>
-        </section>
-
-      </main>
-
-
-    </div>
+        {data.error && <p role="alert" className="mt-6 text-sm text-[color:var(--reach)]">{c('数据加载失败，请刷新重试。', 'Failed to load data. Refresh to retry.')}</p>}
+      </div>
+    </main>
   )
 }
 
-function Metric({ value, label }: { value: string | number; label: string }) {
+function QuickLink({ href, icon, title, text }: { href: string; icon: React.ReactNode; title: string; text: string }) {
   return (
-    <div className="rounded-lg border border-stone-200 bg-white/70 p-3">
-      <div className="text-lg font-semibold text-[color:var(--ink)]">{value}</div>
-      <div className="mt-1 text-[11px] font-medium uppercase text-[color:var(--ink-soft)]">
-        {label}
+    <Link href={href} className="lift">
+      <span className="ql-icon">{icon}</span>
+      <span><b>{title}</b><small>{text}</small></span>
+      <ChevronRight className="h-4 w-4" />
+    </Link>
+  )
+}
+
+/** Where the rank sits among this year's group cutoff ranks. */
+function Rail() {
+  const reduced = useReducedMotion()
+  const { data, rank, year } = useMatch()
+  const { bins, max } = useMemo(() => {
+    const ranks = (data.byYear.get(year) || []).map((r) => r.最低排名).filter((r): r is number => !!r)
+    const maxRank = ranks.length ? Math.max(...ranks) : 0
+    const counts = Array.from({ length: BINS }, () => 0)
+    for (const r of ranks) counts[Math.min(BINS - 1, Math.floor(((r - 1) / Math.max(1, maxRank - 1)) * BINS))] += 1
+    const top = Math.max(...counts, 1)
+    return { bins: counts.map((n) => 0.14 + (n / top) * 0.86), max: maxRank }
+  }, [data.byYear, year])
+  if (!max) return <div className="rail"><div className="skeleton h-9" /></div>
+  const pos = rank ? Math.min(100, Math.max(0, ((rank - 1) / Math.max(1, max - 1)) * 100)) : null
+  // Keep the label bubble inside the column at either end.
+  const shift = pos === null ? '-50%' : pos < 6 ? '-12%' : pos > 94 ? '-88%' : '-50%'
+
+  return (
+    <div className="rail" aria-hidden="true">
+      <div className="rail-bars">
+        {bins.map((h, i) => <span key={i} className={rank && ((i + 1) / BINS) * max >= rank ? 'on' : ''} style={{ height: `${h * 100}%` }} />)}
+        {pos !== null && (
+          <motion.i className="rail-marker" initial={false} animate={{ left: `${pos}%` }} transition={{ duration: reduced ? 0 : 0.4, ease: motionEase.arrive }}>
+            <span style={{ translate: `${shift} 0` }}>{fmt(rank)}</span>
+          </motion.i>
+        )}
       </div>
     </div>
   )

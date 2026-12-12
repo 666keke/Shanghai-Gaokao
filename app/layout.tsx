@@ -1,48 +1,52 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import './globals.css'
-import Navigation from '../components/Navigation'
+import Navigation, { SiteFooter } from '../components/Navigation'
 import { LanguageProvider } from '../contexts/LanguageContext'
 import { DisclaimerProvider } from '../contexts/DisclaimerContext'
 import { CompareBasketProvider } from '../contexts/CompareBasketContext'
 import { MotionProvider, PageMotion } from '../components/ui/Motion'
 import { LookupProvider } from '../contexts/LookupContext'
+import { PlanProvider } from '../contexts/PlanContext'
+import { ProfileProvider } from '../components/UniversityProfile'
 import DynamicLayout from '../components/DynamicLayout'
 
 export const metadata: Metadata = {
-  description: 'Shanghai Gaokao admission records. Search by rank and compare historical cutoff scores.',
-  keywords: 'gaokao, university, admission, analytics, china, education',
-  authors: [{ name: 'Gaokao Analytics Team' }],
+  title: '上海高考志愿分析',
+  description: '上海高考本科普通批历年投档位次查询与院校对比：按位次匹配专业组、选科过滤、招生计划与组内专业。',
+  keywords: '上海高考, 志愿填报, 投档线, 位次, 专业组, gaokao, Shanghai',
   openGraph: {
-    title: 'Shanghai Gaokao admission data',
-    description: 'Compare historical admission ranks and cutoff scores for universities and major groups.',
+    title: '上海高考志愿分析',
+    description: 'Compare historical Shanghai admission ranks and cutoff scores for universities and major groups.',
     type: 'website',
   },
 }
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  themeColor: '#f8f6f1',
+}
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className="scroll-smooth">
+    <html lang="zh-CN">
       <body>
         <LanguageProvider>
           <DisclaimerProvider>
             <CompareBasketProvider>
               <LookupProvider>
-              <MotionProvider>
-              <DynamicLayout>
-                <div className="min-h-screen app-shell">
-                  <div className="relative min-h-screen">
-                    <div className="relative min-h-screen">
+                <PlanProvider>
+                <MotionProvider>
+                  <ProfileProvider>
+                    <DynamicLayout>
                       <Navigation />
                       <PageMotion>{children}</PageMotion>
-                    </div>
-                  </div>
-                </div>
-              </DynamicLayout>
-              </MotionProvider>
+                      <SiteFooter />
+                    </DynamicLayout>
+                  </ProfileProvider>
+                </MotionProvider>
+                </PlanProvider>
               </LookupProvider>
             </CompareBasketProvider>
           </DisclaimerProvider>
@@ -50,4 +54,4 @@ export default function RootLayout({
       </body>
     </html>
   )
-} 
+}

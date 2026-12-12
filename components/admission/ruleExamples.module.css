@@ -2,8 +2,9 @@
   margin-top: 24px;
   padding: 20px;
   border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--paper-strong);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
   font-size: 14px;
   line-height: 1.8;
 }
@@ -20,11 +21,11 @@
 .heading > span {
   margin-left: auto;
   font-size: 12px;
-  color: var(--ink-soft);
+  color: var(--ink-3);
 }
 .caption {
   margin-top: 8px;
-  color: var(--ink-soft);
+  color: var(--ink-3);
   font-size: 13px;
 }
 .choices {
@@ -41,7 +42,7 @@
   border-radius: 6px;
 }
 .order {
-  color: var(--ink-soft);
+  color: var(--ink-3);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
@@ -51,23 +52,24 @@
 .choice small {
   display: block;
   font-size: 12px;
-  color: var(--ink-soft);
+  color: var(--ink-3);
 }
 .outcome {
   margin-left: auto;
   font-size: 12px;
   white-space: nowrap;
-  color: var(--ink-soft);
+  color: var(--ink-3);
 }
 .matched {
-  background: color-mix(in oklch, var(--brand-soft) 45%, var(--paper-strong));
+  background: var(--brand-wash);
+  box-shadow: inset 3px 0 0 var(--brand);
 }
 .matched .outcome {
-  color: var(--brand-dark);
+  color: var(--brand-ink);
   font-weight: 600;
 }
 .skipped {
-  color: var(--ink-soft);
+  color: var(--ink-3);
 }
 .result {
   padding-top: 16px;
@@ -75,12 +77,12 @@
 }
 .result strong {
   font-weight: 600;
-  color: var(--brand-dark);
+  color: var(--brand-ink);
 }
 .result p {
   margin-top: 4px;
   font-size: 13px;
-  color: var(--ink-soft);
+  color: var(--ink-3);
 }
 .action {
   display: inline-flex;
@@ -91,8 +93,9 @@
   padding: 8px 14px;
   margin-top: 16px;
   border: 1px solid var(--line);
-  border-radius: 6px;
-  color: var(--brand-dark);
+  border-radius: var(--r);
+  background: var(--surface);
+  color: var(--brand-ink);
   transition: background-color 140ms ease-out;
 }
 .action:hover {
@@ -105,7 +108,7 @@
 .footnote {
   margin-top: 12px;
   font-size: 12px;
-  color: var(--ink-soft);
+  color: var(--ink-3);
 }
 .conditions {
   margin: 12px 0 16px;
@@ -143,7 +146,7 @@
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: var(--paper-strong);
+  background: var(--surface);
   transition: transform 200ms cubic-bezier(.25,.8,.25,1);
 }
 .conditions input:checked + .switch {
@@ -152,8 +155,9 @@
 .conditions input:checked + .switch::after {
   transform: translateX(14px);
 }
+
 .caution strong {
-  color: #80552a;
+  color: var(--reach);
 }
 @media (max-width: 639px) {
   .example { padding: 16px; }

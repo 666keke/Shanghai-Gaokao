@@ -1,7 +1,7 @@
 'use client'
 
-import { Children, useEffect, useId, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
-import { AnimatePresence, LayoutGroup, MotionConfig, motion, useReducedMotion } from 'framer-motion'
+import { Children, useEffect, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
+import { AnimatePresence, MotionConfig, motion, useReducedMotion } from 'framer-motion'
 import { usePathname } from 'next/navigation'
 import { motionEase, motionTime } from '../../lib/motion'
 
@@ -23,16 +23,6 @@ export function StateSlot({ value, children, className = '', style }: { value: s
       <motion.span key={value} className="motion-slot-value" initial={{ y: '85%', opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: '-85%', opacity: 0 }} transition={{ duration: motionTime.feedback, ease: motionEase.arrive }}>{children ?? value}</motion.span>
     </AnimatePresence>
   </span>
-}
-
-export function SelectionMarker({ id, surface = false }: { id: string; surface?: boolean }) {
-  const reduced = useReducedMotion()
-  return <motion.span aria-hidden="true" className={surface ? 'motion-selection-surface' : 'motion-selection-line'} layoutId={id} transition={{ duration: reduced ? 0 : motionTime.surface, ease: motionEase.travel }} />
-}
-
-export function MotionScope({ children }: { children: ReactNode }) {
-  const id = useId()
-  return <LayoutGroup id={id}>{children}</LayoutGroup>
 }
 
 export function MotionCollapse({ open, children, id, className = '', onRest }: { open: boolean; children: ReactNode; id?: string; className?: string; onRest?: () => void }) {

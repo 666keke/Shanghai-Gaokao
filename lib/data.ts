@@ -1,0 +1,94 @@
+'use client'
+
+import { useEffect, useMemo, useState } from 'react'
+import type { AdmissionRecord, Details } from './admission'
+import { assetPath } from './utils'
+
+// One fetch per file for the whole session, shared across routes.
+const pending = new Map<string, Promise<unknown>>()
+const loaded = new Map<string, unknown>()
+
+function load<T>(file: string): Promise<T> {
+  if (!pending.has(file)) {
+    const request = fetch(assetPath(file))
+      .then((res) => {
+        if (!res.ok) throw new Error(`${file}: ${res.status}`)
+        return res.json()
+      })
+      .then((json) => {
+        loaded.set(file, json)
+        return json
+      })
+      .catch((error) => {
+        pending.delete(file)
+        throw error
+      })
+    pending.set(file, request)
+  }
+  return pending.get(file) as Promise<T>
+}
+
+function useJson<T>(file: string) {
+  const [state, setState] = useState<{ data: T | null; error: boolean }>(() => ({
+    data: (loaded.get(file) as T) ?? null,
+    error: false,
+  }))
+  useEffect(() => {
+    if (state.data) return
+    let alive = true
+    load<T>(file).then(
+      (data) => alive && setState({ data, error: false }),
+      () => alive && setState({ data: null, error: true }),
+    )
+    return () => {
+      alive = false
+    }
+  }, [file, state.data])
+  return state
+}
+
+export interface AdmissionData {
+  records: AdmissionRecord[]
+  years: number[] // newest first
+  latestYear: number
+  byYear: Map<number, AdmissionRecord[]>
+  universities: string[]
+  loading: boolean
+  error: boolean
+}
+
+const indexCache = new WeakMap<AdmissionRecord[], Omit<AdmissionData, 'loading' | 'error'>>()
+
+function indexRecords(records: AdmissionRecord[]) {
+  let index = indexCache.get(records)
+  if (!index) {
+    const byYear = new Map<number, AdmissionRecord[]>()
+    const universities = new Set<string>()
+    for (const record of records) {
+      if (!byYear.has(record.年份)) byYear.set(record.年份, [])
+      byYear.get(record.年份)!.push(record)
+      universities.add(record.院校名)
+    }
+    const years = Array.from(byYear.keys()).sort((a, b) => b - a)
+    index = {
+      records,
+      years,
+      latestYear: years[0] ?? 2025,
+      byYear,
+      universities: Array.from(universities).sort((a, b) => a.localeCompare(b, 'zh-CN')),
+    }
+    indexCache.set(records, index)
+  }
+  return index
+}
+
+const EMPTY: AdmissionRecord[] = []
+
+export function useAdmissionData(): AdmissionData {
+  const { data, error } = useJson<AdmissionRecord[]>('/data.json')
+  return useMemo(() => ({ ...indexRecords(data ?? EMPTY), loading: !data && !error, error }), [data, error])
+}
+
+export function useDetails(): Details | null {
+  return useJson<Details>('/details.json').data
+}

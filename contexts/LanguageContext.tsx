@@ -717,4 +717,11 @@ export function useLanguage() {
     throw new Error('useLanguage must be used within a LanguageProvider')
   }
   return context
-} 
+}
+
+/** Inline bilingual copy: `const { zh, c } = useCopy(); c('查询', 'Lookup')`. */
+export function useCopy() {
+  const { language } = useLanguage()
+  const zh = language === 'zh'
+  return { zh, c: (zhText: string, enText: string) => (zh ? zhText : enText) }
+}
