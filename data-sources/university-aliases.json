@@ -1,0 +1,4370 @@
+{
+ "0": {
+  "short": "三亚学院",
+  "full": "三亚学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "1": {
+  "short": "三峡大学",
+  "full": "三峡大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "2": {
+  "short": "三峡科技",
+  "full": "三峡大学科技学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "3": {
+  "short": "上外贤达",
+  "full": "上海外国语大学贤达经济人文学院",
+  "aliases": [
+   "上外贤达经济人文"
+  ],
+  "parent": ""
+ },
+ "4": {
+  "short": "上工程",
+  "full": "上海工程技术大学",
+  "aliases": [
+   "工程大",
+   "上海工程技术"
+  ],
+  "parent": ""
+ },
+ "5": {
+  "short": "上师天华",
+  "full": "上海师范大学天华学院",
+  "aliases": [
+   "上师天华"
+  ],
+  "parent": ""
+ },
+ "6": {
+  "short": "上应大",
+  "full": "上海应用技术大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "7": {
+  "short": "上海中医",
+  "full": "上海中医药大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "8": {
+  "short": "上海交大",
+  "full": "上海交通大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "9": {
+  "short": "上海体大",
+  "full": "上海体育大学",
+  "aliases": [
+   "上海体育学院",
+   "上海体院"
+  ],
+  "parent": ""
+ },
+ "10": {
+  "short": "上海体院",
+  "full": "上海体育大学",
+  "aliases": [
+   "上海体育学院",
+   "上海体大"
+  ],
+  "parent": ""
+ },
+ "11": {
+  "short": "上海商院",
+  "full": "上海商学院",
+  "aliases": [
+   "上海商"
+  ],
+  "parent": ""
+ },
+ "12": {
+  "short": "上海外大",
+  "full": "上海外国语大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "13": {
+  "short": "上海大学",
+  "full": "上海大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "14": {
+  "short": "上海师大",
+  "full": "上海师范大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "15": {
+  "short": "上海戏剧",
+  "full": "上海戏剧学院",
+  "aliases": [
+   "上戏"
+  ],
+  "parent": ""
+ },
+ "16": {
+  "short": "上海政法",
+  "full": "上海政法学院",
+  "aliases": [
+   "上海政法"
+  ],
+  "parent": ""
+ },
+ "17": {
+  "short": "上海杉达",
+  "full": "上海杉达学院",
+  "aliases": [
+   "杉达"
+  ],
+  "parent": ""
+ },
+ "18": {
+  "short": "上海海事",
+  "full": "上海海事大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "19": {
+  "short": "上海海大",
+  "full": "上海海洋大学",
+  "aliases": [
+   "上海海洋",
+   "上海海大"
+  ],
+  "parent": ""
+ },
+ "20": {
+  "short": "上海理工",
+  "full": "上海理工大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "21": {
+  "short": "上海电力",
+  "full": "上海电力大学",
+  "aliases": [
+   "上海电力学院"
+  ],
+  "parent": ""
+ },
+ "22": {
+  "short": "上海电机",
+  "full": "上海电机学院",
+  "aliases": [
+   "上海电机"
+  ],
+  "parent": ""
+ },
+ "23": {
+  "short": "上海经贸",
+  "full": "上海对外经贸大学",
+  "aliases": [
+   "上经贸大",
+   "上海对外经贸"
+  ],
+  "parent": ""
+ },
+ "24": {
+  "short": "上海视觉",
+  "full": "上海视觉艺术学院",
+  "aliases": [
+   "上海视觉艺术"
+  ],
+  "parent": ""
+ },
+ "25": {
+  "short": "上海财大",
+  "full": "上海财经大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "26": {
+  "short": "上海音乐",
+  "full": "上海音乐学院",
+  "aliases": [
+   "上音"
+  ],
+  "parent": ""
+ },
+ "27": {
+  "short": "上经贸大",
+  "full": "上海对外经贸大学",
+  "aliases": [
+   "上海经贸",
+   "上海对外经贸"
+  ],
+  "parent": ""
+ },
+ "28": {
+  "short": "上财浙院",
+  "full": "上海财经大学浙江学院",
+  "aliases": [
+   "上财浙江学院"
+  ],
+  "parent": ""
+ },
+ "29": {
+  "short": "上饶师院",
+  "full": "上饶师范学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "30": {
+  "short": "东北农大",
+  "full": "东北农业大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "31": {
+  "short": "东北大学",
+  "full": "东北大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "32": {
+  "short": "东北师大",
+  "full": "东北师范大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "33": {
+  "short": "东北林大",
+  "full": "东北林业大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "34": {
+  "short": "东北电力",
+  "full": "东北电力大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "35": {
+  "short": "东北石油",
+  "full": "东北石油大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "36": {
+  "short": "东北财大",
+  "full": "东北财经大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "37": {
+  "short": "东华大学",
+  "full": "东华大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "38": {
+  "short": "东华理工",
+  "full": "东华理工大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "39": {
+  "short": "东华长江",
+  "full": "东华理工大学长江学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "40": {
+  "short": "东南大学",
+  "full": "东南大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "41": {
+  "short": "东南成贤",
+  "full": "东南大学成贤学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "42": {
+  "short": "东大秦岛",
+  "full": "东北大学秦皇岛分校",
+  "aliases": [
+   "东北大学秦皇岛"
+  ],
+  "parent": "东北大学"
+ },
+ "43": {
+  "short": "东湖学院",
+  "full": "武汉东湖学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "44": {
+  "short": "中侨大学",
+  "full": "上海中侨职业技术大学",
+  "aliases": [
+   "中侨"
+  ],
+  "parent": ""
+ },
+ "45": {
+  "short": "中侨职大",
+  "full": "上海中侨职业技术大学",
+  "aliases": [
+   "中侨"
+  ],
+  "parent": ""
+ },
+ "46": {
+  "short": "中北大学",
+  "full": "中北大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "47": {
+  "short": "中华女子",
+  "full": "中华女子学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "48": {
+  "short": "中南大学",
+  "full": "中南大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "49": {
+  "short": "中南民族",
+  "full": "中南民族大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "50": {
+  "short": "中南财政",
+  "full": "中南财经政法大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "51": {
+  "short": "中原工院",
+  "full": "中原工学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "52": {
+  "short": "中国人大",
+  "full": "中国人民大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "53": {
+  "short": "中国传媒",
+  "full": "中国传媒大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "54": {
+  "short": "中国公安",
+  "full": "中国人民公安大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "55": {
+  "short": "中国农大",
+  "full": "中国农业大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "56": {
+  "short": "中国劳关",
+  "full": "中国劳动关系学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "57": {
+  "short": "中国医大",
+  "full": "中国医科大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "58": {
+  "short": "中国戏曲",
+  "full": "中国戏曲学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "59": {
+  "short": "中国政法",
+  "full": "中国政法大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "60": {
+  "short": "中国民航",
+  "full": "中国民航大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "61": {
+  "short": "中国海洋",
+  "full": "中国海洋大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "62": {
+  "short": "中国矿大",
+  "full": "中国矿业大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "63": {
+  "short": "中国科大",
+  "full": "中国科学技术大学",
+  "aliases": [
+   "中科大",
+   "中国科大"
+  ],
+  "parent": ""
+ },
+ "64": {
+  "short": "中国美院",
+  "full": "中国美术学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "65": {
+  "short": "中国药大",
+  "full": "中国药科大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "66": {
+  "short": "中国警察",
+  "full": "中国人民警察大学",
+  "aliases": [
+   "中国刑警学院"
+  ],
+  "parent": ""
+ },
+ "67": {
+  "short": "中国计量",
+  "full": "中国计量大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "68": {
+  "short": "中国音乐",
+  "full": "中国音乐学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "69": {
+  "short": "中央戏剧",
+  "full": "中央戏剧学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "70": {
+  "short": "中央民族",
+  "full": "中央民族大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "71": {
+  "short": "中央美院",
+  "full": "中央美术学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "72": {
+  "short": "中央财大",
+  "full": "中央财经大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "73": {
+  "short": "中山大学",
+  "full": "中山大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "74": {
+  "short": "中油北克",
+  "full": "中国石油大学（北京）克拉玛依校区",
+  "aliases": [
+   "中石大克拉玛依"
+  ],
+  "parent": "中国石油大学（北京）"
+ },
+ "75": {
+  "short": "中油胜利",
+  "full": "中国石油大学胜利学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "76": {
+  "short": "中计现代",
+  "full": "中国计量大学现代科技学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "77": {
+  "short": "丽江文旅",
+  "full": "丽江文化旅游学院",
+  "aliases": [
+   "丽江旅游文化"
+  ],
+  "parent": ""
+ },
+ "78": {
+  "short": "九江学院",
+  "full": "九江学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "79": {
+  "short": "二外中瑞",
+  "full": "北京第二外国语学院中瑞酒店管理学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "80": {
+  "short": "二工大",
+  "full": "上海第二工业大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "81": {
+  "short": "云南农大",
+  "full": "云南农业大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "82": {
+  "short": "云南大学",
+  "full": "云南大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "83": {
+  "short": "云南师大",
+  "full": "云南师范大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "84": {
+  "short": "云南民大",
+  "full": "云南民族大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "85": {
+  "short": "云南警官",
+  "full": "云南警官学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "86": {
+  "short": "云南财大",
+  "full": "云南财经大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "87": {
+  "short": "云大旅游",
+  "full": "云南大学旅游文化学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "88": {
+  "short": "云大滇池",
+  "full": "云南大学滇池学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "89": {
+  "short": "井冈山大",
+  "full": "井冈山大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "90": {
+  "short": "交大医学",
+  "full": "上海交通大学医学院",
+  "aliases": [
+   "交大医学院"
+  ],
+  "parent": "上海交通大学"
+ },
+ "91": {
+  "short": "京中东方",
+  "full": "北京中医药大学东方学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "92": {
+  "short": "京交海滨",
+  "full": "北京交通大学海滨学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "93": {
+  "short": "京工耿丹",
+  "full": "北京工业大学耿丹学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "94": {
+  "short": "京科天津",
+  "full": "北京科技大学天津学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "95": {
+  "short": "人大苏州",
+  "full": "中国人民大学（苏州校区）",
+  "aliases": [
+   "人大苏州校区"
+  ],
+  "parent": "中国人民大学"
+ },
+ "96": {
+  "short": "仰恩大学",
+  "full": "仰恩大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "97": {
+  "short": "伊犁师大",
+  "full": "伊犁师范大学",
+  "aliases": [
+   "伊犁师范"
+  ],
+  "parent": ""
+ },
+ "98": {
+  "short": "佳木斯大",
+  "full": "佳木斯大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "99": {
+  "short": "保定理工",
+  "full": "保定理工学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "100": {
+  "short": "健康医学",
+  "full": "上海健康医学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "101": {
+  "short": "兰州交大",
+  "full": "兰州交通大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "102": {
+  "short": "兰州大学",
+  "full": "兰州大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "103": {
+  "short": "兰州环职",
+  "full": "兰州资源环境职业技术大学",
+  "aliases": [
+   "兰州资源环境职业技术"
+  ],
+  "parent": ""
+ },
+ "104": {
+  "short": "兰州理工",
+  "full": "兰州理工大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "105": {
+  "short": "兰州财大",
+  "full": "兰州财经大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "106": {
+  "short": "兴伟学院",
+  "full": "上海兴伟学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "107": {
+  "short": "冀外国语",
+  "full": "河北外国语学院",
+  "aliases": [
+   "河北外国语"
+  ],
+  "parent": ""
+ },
+ "108": {
+  "short": "冀油职大",
+  "full": "河北石油职业技术大学",
+  "aliases": [
+   "河北石油职业技术"
+  ],
+  "parent": ""
+ },
+ "109": {
+  "short": "内江师院",
+  "full": "内江师范学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "110": {
+  "short": "内蒙大学",
+  "full": "内蒙古大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "111": {
+  "short": "北交威海",
+  "full": "北京交通大学（威海）",
+  "aliases": [
+   "北交威海校区"
+  ],
+  "parent": "北京交通大学"
+ },
+ "112": {
+  "short": "北京中医",
+  "full": "北京中医药大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "113": {
+  "short": "北京二外",
+  "full": "北京第二外国语学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "114": {
+  "short": "北京交大",
+  "full": "北京交通大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "115": {
+  "short": "北京体育",
+  "full": "北京体育大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "116": {
+  "short": "北京化工",
+  "full": "北京化工大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "117": {
+  "short": "北京协和",
+  "full": "北京协和医学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "118": {
+  "short": "北京印刷",
+  "full": "北京印刷学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "119": {
+  "short": "北京城市",
+  "full": "北京城市学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "120": {
+  "short": "北京工业",
+  "full": "北京工业大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "121": {
+  "short": "北京工商",
+  "full": "北京工商大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "122": {
+  "short": "北京建筑",
+  "full": "北京建筑大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "123": {
+  "short": "北京服装",
+  "full": "北京服装学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "124": {
+  "short": "北京林大",
+  "full": "北京林业大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "125": {
+  "short": "北京物资",
+  "full": "北京物资学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "126": {
+  "short": "北京理工",
+  "full": "北京理工大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "127": {
+  "short": "北京电影",
+  "full": "北京电影学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "128": {
+  "short": "北京科大",
+  "full": "北京科技大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "129": {
+  "short": "北京联大",
+  "full": "北京联合大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "130": {
+  "short": "北京航大",
+  "full": "北京航空航天大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "131": {
+  "short": "北京语言",
+  "full": "北京语言大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "132": {
+  "short": "北京邮电",
+  "full": "北京邮电大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "133": {
+  "short": "北华大学",
+  "full": "北华大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "134": {
+  "short": "北华航工",
+  "full": "北华航天工业学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "135": {
+  "short": "北外大",
+  "full": "北京外国语大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "136": {
+  "short": "北师大",
+  "full": "北京师范大学",
+  "aliases": [
+   "北京师范",
+   "北师大"
+  ],
+  "parent": ""
+ },
+ "137": {
+  "short": "北师浸会",
+  "full": "北师香港浸会大学",
+  "aliases": [
+   "北京师范大学-香港浸会大学联合国际学院",
+   "UIC"
+  ],
+  "parent": ""
+ },
+ "138": {
+  "short": "北方民族",
+  "full": "北方民族大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "139": {
+  "short": "北海艺术",
+  "full": "北海艺术设计学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "140": {
+  "short": "北邮世纪",
+  "full": "北京邮电大学世纪学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "141": {
+  "short": "北邮宏福",
+  "full": "北京邮电大学宏福校区",
+  "aliases": [
+   "北邮宏福校区"
+  ],
+  "parent": "北京邮电大学"
+ },
+ "142": {
+  "short": "北部湾大",
+  "full": "北部湾大学",
+  "aliases": [
+   "钦州学院"
+  ],
+  "parent": ""
+ },
+ "143": {
+  "short": "华东交大",
+  "full": "华东交通大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "144": {
+  "short": "华东师大",
+  "full": "华东师范大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "145": {
+  "short": "华东政法",
+  "full": "华东政法大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "146": {
+  "short": "华东理工",
+  "full": "华东理工大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "147": {
+  "short": "华中农大",
+  "full": "华中农业大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "148": {
+  "short": "华中师大",
+  "full": "华中师范大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "149": {
+  "short": "华中科大",
+  "full": "华中科技大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "150": {
+  "short": "华交理工",
+  "full": "华东交通大学理工学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "151": {
+  "short": "华侨大学",
+  "full": "华侨大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "152": {
+  "short": "华北水电",
+  "full": "华北水利水电大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "153": {
+  "short": "华北理工",
+  "full": "华北理工大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "154": {
+  "short": "华南农大",
+  "full": "华南农业大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "155": {
+  "short": "华南师大",
+  "full": "华南师范大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "156": {
+  "short": "华南理工",
+  "full": "华南理工大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "157": {
+  "short": "华电保定",
+  "full": "华北电力大学（保定）",
+  "aliases": [
+   "华电保定"
+  ],
+  "parent": "华北电力大学"
+ },
+ "158": {
+  "short": "华电北京",
+  "full": "华北电力大学",
+  "aliases": [
+   "华电"
+  ],
+  "parent": ""
+ },
+ "159": {
+  "short": "华电科技",
+  "full": "华北电力大学科技学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "160": {
+  "short": "南京中医",
+  "full": "南京中医药大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "161": {
+  "short": "南京传媒",
+  "full": "南京传媒学院",
+  "aliases": [
+   "南传"
+  ],
+  "parent": ""
+ },
+ "162": {
+  "short": "南京信息",
+  "full": "南京信息工程大学",
+  "aliases": [
+   "南信大",
+   "南京信息"
+  ],
+  "parent": ""
+ },
+ "163": {
+  "short": "南京农大",
+  "full": "南京农业大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "164": {
+  "short": "南京医大",
+  "full": "南京医科大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "165": {
+  "short": "南京大学",
+  "full": "南京大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "166": {
+  "short": "南京审计",
+  "full": "南京审计大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "167": {
+  "short": "南京工大",
+  "full": "南京工业大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "168": {
+  "short": "南京工程",
+  "full": "南京工程学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "169": {
+  "short": "南京师大",
+  "full": "南京师范大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "170": {
+  "short": "南京晓庄",
+  "full": "南京晓庄学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "171": {
+  "short": "南京林大",
+  "full": "南京林业大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "172": {
+  "short": "南京特师",
+  "full": "南京特殊教育师范学院",
+  "aliases": [
+   "南京特教"
+  ],
+  "parent": ""
+ },
+ "173": {
+  "short": "南京特教",
+  "full": "南京特殊教育师范学院",
+  "aliases": [
+   "南京特师"
+  ],
+  "parent": ""
+ },
+ "174": {
+  "short": "南京理工",
+  "full": "南京理工大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "175": {
+  "short": "南京航大",
+  "full": "南京航空航天大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "176": {
+  "short": "南京艺术",
+  "full": "南京艺术学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "177": {
+  "short": "南京财大",
+  "full": "南京财经大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "178": {
+  "short": "南京邮电",
+  "full": "南京邮电大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "179": {
+  "short": "南信滨江",
+  "full": "南京信息工程大学滨江学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "180": {
+  "short": "南医康达",
+  "full": "南京医科大学康达学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "181": {
+  "short": "南华大学",
+  "full": "南华大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "182": {
+  "short": "南宁师大",
+  "full": "南宁师范大学",
+  "aliases": [
+   "南宁师范"
+  ],
+  "parent": ""
+ },
+ "183": {
+  "short": "南审金审",
+  "full": "南京审计大学金审学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "184": {
+  "short": "南工浦江",
+  "full": "南京工业大学浦江学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "185": {
+  "short": "南师泰州",
+  "full": "南京师范大学泰州学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "186": {
+  "short": "南开大学",
+  "full": "南开大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "187": {
+  "short": "南方医科",
+  "full": "南方医科大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "188": {
+  "short": "南昌交院",
+  "full": "南昌交通学院",
+  "aliases": [
+   "南昌交通"
+  ],
+  "parent": ""
+ },
+ "189": {
+  "short": "南昌医学",
+  "full": "南昌医学院",
+  "aliases": [
+   "南昌医学"
+  ],
+  "parent": ""
+ },
+ "190": {
+  "short": "南昌大学",
+  "full": "南昌大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "191": {
+  "short": "南昌工程",
+  "full": "南昌工程学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "192": {
+  "short": "南昌工院",
+  "full": "南昌工学院",
+  "aliases": [
+   "南昌工学院"
+  ],
+  "parent": ""
+ },
+ "193": {
+  "short": "南昌师院",
+  "full": "南昌师范学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "194": {
+  "short": "南昌理工",
+  "full": "南昌理工学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "195": {
+  "short": "南昌航大",
+  "full": "南昌航空大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "196": {
+  "short": "南湖学院",
+  "full": "嘉兴南湖学院",
+  "aliases": [
+   "嘉兴学院南湖学院"
+  ],
+  "parent": ""
+ },
+ "197": {
+  "short": "南理紫金",
+  "full": "南京理工大学紫金学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "198": {
+  "short": "南航科技",
+  "full": "南昌航空大学科技学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "199": {
+  "short": "南航金城",
+  "full": "南京航空航天大学金城学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "200": {
+  "short": "南通大学",
+  "full": "南通大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "201": {
+  "short": "南通杏林",
+  "full": "南通大学杏林学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "202": {
+  "short": "南通理工",
+  "full": "南通理工学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "203": {
+  "short": "南邮通达",
+  "full": "南京邮电大学通达学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "204": {
+  "short": "南阳师范",
+  "full": "南阳师范学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "205": {
+  "short": "厦大嘉庚",
+  "full": "厦门大学嘉庚学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "206": {
+  "short": "厦门医学",
+  "full": "厦门医学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "207": {
+  "short": "厦门大学",
+  "full": "厦门大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "208": {
+  "short": "厦门理工",
+  "full": "厦门理工学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "209": {
+  "short": "合肥城院",
+  "full": "合肥城市学院",
+  "aliases": [
+   "合肥城市"
+  ],
+  "parent": ""
+ },
+ "210": {
+  "short": "合肥工大",
+  "full": "合肥工业大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "211": {
+  "short": "吉利学院",
+  "full": "吉利学院",
+  "aliases": [
+   "北京吉利学院"
+  ],
+  "parent": ""
+ },
+ "212": {
+  "short": "吉大珠海",
+  "full": "吉林大学珠海学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "213": {
+  "short": "吉林大学",
+  "full": "吉林大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "214": {
+  "short": "吉林工商",
+  "full": "吉林工商学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "215": {
+  "short": "吉林师大",
+  "full": "吉林师范大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "216": {
+  "short": "吉林艺术",
+  "full": "吉林艺术学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "217": {
+  "short": "吉林财大",
+  "full": "吉林财经大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "218": {
+  "short": "同济大学",
+  "full": "同济大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "219": {
+  "short": "同济浙院",
+  "full": "同济大学浙江学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "220": {
+  "short": "吕梁学院",
+  "full": "吕梁学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "221": {
+  "short": "哈医大",
+  "full": "哈尔滨医科大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "222": {
+  "short": "哈商大",
+  "full": "哈尔滨商业大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "223": {
+  "short": "哈工大",
+  "full": "哈尔滨工业大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "224": {
+  "short": "哈工威海",
+  "full": "哈尔滨工业大学（威海）",
+  "aliases": [
+   "哈工大威海"
+  ],
+  "parent": "哈尔滨工业大学"
+ },
+ "225": {
+  "short": "哈工深圳",
+  "full": "哈尔滨工业大学（深圳）",
+  "aliases": [
+   "哈工大深圳"
+  ],
+  "parent": "哈尔滨工业大学"
+ },
+ "226": {
+  "short": "哈工程",
+  "full": "哈尔滨工程大学",
+  "aliases": [
+   "哈工程",
+   "哈尔滨工程"
+  ],
+  "parent": ""
+ },
+ "227": {
+  "short": "哈师大",
+  "full": "哈尔滨师范大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "228": {
+  "short": "哈理工",
+  "full": "哈尔滨理工大学",
+  "aliases": [
+   "哈理工",
+   "哈尔滨理工"
+  ],
+  "parent": ""
+ },
+ "229": {
+  "short": "哈金融",
+  "full": "哈尔滨金融学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "230": {
+  "short": "商丘师范",
+  "full": "商丘师范学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "231": {
+  "short": "喀什大学",
+  "full": "喀什大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "232": {
+  "short": "嘉兴大学",
+  "full": "嘉兴大学",
+  "aliases": [
+   "嘉兴学院"
+  ],
+  "parent": ""
+ },
+ "233": {
+  "short": "嘉兴学院",
+  "full": "嘉兴大学",
+  "aliases": [
+   "嘉兴学院"
+  ],
+  "parent": ""
+ },
+ "234": {
+  "short": "四川传媒",
+  "full": "四川传媒学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "235": {
+  "short": "四川农大",
+  "full": "四川农业大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "236": {
+  "short": "四川大学",
+  "full": "四川大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "237": {
+  "short": "四川师大",
+  "full": "四川师范大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "238": {
+  "short": "四川美院",
+  "full": "四川美术学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "239": {
+  "short": "四川轻化",
+  "full": "四川轻化工大学",
+  "aliases": [
+   "四川轻化工"
+  ],
+  "parent": ""
+ },
+ "240": {
+  "short": "四川音乐",
+  "full": "四川音乐学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "241": {
+  "short": "地大北京",
+  "full": "中国地质大学（北京）",
+  "aliases": [],
+  "parent": ""
+ },
+ "242": {
+  "short": "地大武汉",
+  "full": "中国地质大学（武汉）",
+  "aliases": [],
+  "parent": ""
+ },
+ "243": {
+  "short": "塔里木",
+  "full": "塔里木大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "244": {
+  "short": "复旦医学",
+  "full": "复旦大学上海医学院",
+  "aliases": [
+   "复旦医学院",
+   "上医"
+  ],
+  "parent": "复旦大学"
+ },
+ "245": {
+  "short": "复旦大学",
+  "full": "复旦大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "246": {
+  "short": "外经贸大",
+  "full": "对外经济贸易大学",
+  "aliases": [
+   "对外经贸大学",
+   "贸大"
+  ],
+  "parent": ""
+ },
+ "247": {
+  "short": "大同大学",
+  "full": "山西大同大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "248": {
+  "short": "大理大学",
+  "full": "大理大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "249": {
+  "short": "大连东软",
+  "full": "大连东软信息学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "250": {
+  "short": "大连交大",
+  "full": "大连交通大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "251": {
+  "short": "大连医科",
+  "full": "大连医科大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "252": {
+  "short": "大连大学",
+  "full": "大连大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "253": {
+  "short": "大连民族",
+  "full": "大连民族大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "254": {
+  "short": "大连海事",
+  "full": "大连海事大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "255": {
+  "short": "大连海洋",
+  "full": "大连海洋大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "256": {
+  "short": "大连理工",
+  "full": "大连理工大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "257": {
+  "short": "大连财经",
+  "full": "大连财经学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "258": {
+  "short": "天津中医",
+  "full": "天津中医药大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "259": {
+  "short": "天津医大",
+  "full": "天津医科大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "260": {
+  "short": "天津商大",
+  "full": "天津商业大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "261": {
+  "short": "天津城建",
+  "full": "天津城建大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "262": {
+  "short": "天津外大",
+  "full": "天津外国语大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "263": {
+  "short": "天津大学",
+  "full": "天津大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "264": {
+  "short": "天津工大",
+  "full": "天津工业大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "265": {
+  "short": "天津理工",
+  "full": "天津理工大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "266": {
+  "short": "天津科大",
+  "full": "天津科技大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "267": {
+  "short": "天津美院",
+  "full": "天津美术学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "268": {
+  "short": "天津职师",
+  "full": "天津职业技术师范大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "269": {
+  "short": "天津财大",
+  "full": "天津财经大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "270": {
+  "short": "太原理工",
+  "full": "太原理工大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "271": {
+  "short": "太原科大",
+  "full": "太原科技大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "272": {
+  "short": "太湖学院",
+  "full": "无锡太湖学院",
+  "aliases": [
+   "太湖学院"
+  ],
+  "parent": ""
+ },
+ "273": {
+  "short": "太理科技",
+  "full": "太原理工大学现代科技学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "274": {
+  "short": "宁夏医大",
+  "full": "宁夏医科大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "275": {
+  "short": "宁夏大学",
+  "full": "宁夏大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "276": {
+  "short": "宁波大学",
+  "full": "宁波大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "277": {
+  "short": "安医临床",
+  "full": "安徽医科大学临床医学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "278": {
+  "short": "安徽中医",
+  "full": "安徽中医药大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "279": {
+  "short": "安徽农大",
+  "full": "安徽农业大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "280": {
+  "short": "安徽医大",
+  "full": "安徽医科大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "281": {
+  "short": "安徽城建",
+  "full": "安徽建筑大学城市建设学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "282": {
+  "short": "安徽大学",
+  "full": "安徽大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "283": {
+  "short": "安徽工大",
+  "full": "安徽工业大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "284": {
+  "short": "安徽工程",
+  "full": "安徽工程大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "285": {
+  "short": "安徽师大",
+  "full": "安徽师范大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "286": {
+  "short": "安徽建筑",
+  "full": "安徽建筑大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "287": {
+  "short": "安徽理工",
+  "full": "安徽理工大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "288": {
+  "short": "安徽科技",
+  "full": "安徽科技学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "289": {
+  "short": "安徽财大",
+  "full": "安徽财经大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "290": {
+  "short": "安阳工院",
+  "full": "安阳工学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "291": {
+  "short": "宜春学院",
+  "full": "宜春学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "292": {
+  "short": "宝鸡文理",
+  "full": "宝鸡文理学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "293": {
+  "short": "宿迁学院",
+  "full": "宿迁学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "294": {
+  "short": "山一大",
+  "full": "山东第一医科大学",
+  "aliases": [
+   "山东第一医科"
+  ],
+  "parent": ""
+ },
+ "295": {
+  "short": "山东中医",
+  "full": "山东中医药大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "296": {
+  "short": "山东二医",
+  "full": "山东第二医科大学",
+  "aliases": [
+   "山东第二医科"
+  ],
+  "parent": ""
+ },
+ "297": {
+  "short": "山东交通",
+  "full": "山东交通学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "298": {
+  "short": "山东大学",
+  "full": "山东大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "299": {
+  "short": "山东工商",
+  "full": "山东工商学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "300": {
+  "short": "山东师大",
+  "full": "山东师范大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "301": {
+  "short": "山东建筑",
+  "full": "山东建筑大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "302": {
+  "short": "山东理工",
+  "full": "山东理工大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "303": {
+  "short": "山东石化",
+  "full": "山东石油化工学院",
+  "aliases": [
+   "山东石油化工"
+  ],
+  "parent": ""
+ },
+ "304": {
+  "short": "山东科大",
+  "full": "山东科技大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "305": {
+  "short": "山东航空",
+  "full": "山东航空学院",
+  "aliases": [
+   "山东航空"
+  ],
+  "parent": ""
+ },
+ "306": {
+  "short": "山大威海",
+  "full": "山东大学（威海）",
+  "aliases": [
+   "山大威海校区"
+  ],
+  "parent": "山东大学"
+ },
+ "307": {
+  "short": "山西中医",
+  "full": "山西中医药大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "308": {
+  "short": "山西传媒",
+  "full": "山西传媒学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "309": {
+  "short": "山西农大",
+  "full": "山西农业大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "310": {
+  "short": "山西医大",
+  "full": "山西医科大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "311": {
+  "short": "山西大学",
+  "full": "山西大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "312": {
+  "short": "山西工程",
+  "full": "山西工程技术学院",
+  "aliases": [
+   "山西工程技术"
+  ],
+  "parent": ""
+ },
+ "313": {
+  "short": "山西工院",
+  "full": "山西工学院",
+  "aliases": [
+   "山西工业"
+  ],
+  "parent": ""
+ },
+ "314": {
+  "short": "山西财大",
+  "full": "山西财经大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "315": {
+  "short": "岭南师院",
+  "full": "岭南师范学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "316": {
+  "short": "岳阳学院",
+  "full": "岳阳学院",
+  "aliases": [
+   "湖南理工学院南湖学院"
+  ],
+  "parent": ""
+ },
+ "317": {
+  "short": "川外国语",
+  "full": "四川外国语大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "318": {
+  "short": "川外翻译",
+  "full": "四川外国语大学重庆南方翻译学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "319": {
+  "short": "川大锦江",
+  "full": "四川大学锦江学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "320": {
+  "short": "川工科院",
+  "full": "四川工业科技学院",
+  "aliases": [
+   "四川工业科技"
+  ],
+  "parent": ""
+ },
+ "321": {
+  "short": "川工职大",
+  "full": "四川工程职业技术大学",
+  "aliases": [
+   "四川工程职业技术"
+  ],
+  "parent": ""
+ },
+ "322": {
+  "short": "工程大",
+  "full": "上海工程技术大学",
+  "aliases": [
+   "上工程",
+   "上海工程技术"
+  ],
+  "parent": ""
+ },
+ "323": {
+  "short": "常州大学",
+  "full": "常州大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "324": {
+  "short": "常州工院",
+  "full": "常州工学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "325": {
+  "short": "常熟理工",
+  "full": "常熟理工学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "326": {
+  "short": "平顶学院",
+  "full": "平顶山学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "327": {
+  "short": "广东医科",
+  "full": "广东医科大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "328": {
+  "short": "广东海洋",
+  "full": "广东海洋大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "329": {
+  "short": "广东药科",
+  "full": "广东药科大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "330": {
+  "short": "广东财大",
+  "full": "广东财经大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "331": {
+  "short": "广东轻大",
+  "full": "广东轻工职业技术大学",
+  "aliases": [
+   "广东轻工职业技术"
+  ],
+  "parent": ""
+ },
+ "332": {
+  "short": "广东金融",
+  "full": "广东金融学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "333": {
+  "short": "广以理工",
+  "full": "广东以色列理工学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "334": {
+  "short": "广州中医",
+  "full": "广州中医药大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "335": {
+  "short": "广州体院",
+  "full": "广州体育学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "336": {
+  "short": "广州医大",
+  "full": "广州医科大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "337": {
+  "short": "广州商院",
+  "full": "广州商学院",
+  "aliases": [
+   "广州商"
+  ],
+  "parent": ""
+ },
+ "338": {
+  "short": "广州大学",
+  "full": "广州大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "339": {
+  "short": "广技师大",
+  "full": "广东技术师范大学",
+  "aliases": [
+   "广东技术师范"
+  ],
+  "parent": ""
+ },
+ "340": {
+  "short": "广西大学",
+  "full": "广西大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "341": {
+  "short": "广西师大",
+  "full": "广西师范大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "342": {
+  "short": "延安大学",
+  "full": "延安大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "343": {
+  "short": "延边大学",
+  "full": "延边大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "344": {
+  "short": "建桥学院",
+  "full": "上海建桥学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "345": {
+  "short": "徐州医大",
+  "full": "徐州医科大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "346": {
+  "short": "徐州工程",
+  "full": "徐州工程学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "347": {
+  "short": "忻州师院",
+  "full": "忻州师范学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "348": {
+  "short": "惠州学院",
+  "full": "惠州学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "349": {
+  "short": "成都东软",
+  "full": "成都东软学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "350": {
+  "short": "成都中医",
+  "full": "成都中医药大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "351": {
+  "short": "成都信息",
+  "full": "成都信息工程大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "352": {
+  "short": "成都医学",
+  "full": "成都医学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "353": {
+  "short": "成都大学",
+  "full": "成都大学",
+  "aliases": [
+   "成都大学"
+  ],
+  "parent": ""
+ },
+ "354": {
+  "short": "成都理工",
+  "full": "成都理工大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "355": {
+  "short": "扬州大学",
+  "full": "扬州大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "356": {
+  "short": "承德医学",
+  "full": "承德医学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "357": {
+  "short": "攀枝花",
+  "full": "攀枝花学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "358": {
+  "short": "文华学院",
+  "full": "文华学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "359": {
+  "short": "新乡医学",
+  "full": "新乡医学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "360": {
+  "short": "新乡学院",
+  "full": "新乡学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "361": {
+  "short": "新余学院",
+  "full": "新余学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "362": {
+  "short": "新疆农大",
+  "full": "新疆农业大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "363": {
+  "short": "新疆大学",
+  "full": "新疆大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "364": {
+  "short": "新疆工程",
+  "full": "新疆工程学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "365": {
+  "short": "新疆政法",
+  "full": "新疆政法学院",
+  "aliases": [
+   "新疆政法"
+  ],
+  "parent": ""
+ },
+ "366": {
+  "short": "新疆理工",
+  "full": "新疆理工学院",
+  "aliases": [
+   "新疆理工"
+  ],
+  "parent": ""
+ },
+ "367": {
+  "short": "新疆科技",
+  "full": "新疆科技学院",
+  "aliases": [
+   "新疆科技"
+  ],
+  "parent": ""
+ },
+ "368": {
+  "short": "新疆财大",
+  "full": "新疆财经大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "369": {
+  "short": "无锡学院",
+  "full": "无锡学院",
+  "aliases": [
+   "无锡太湖学院"
+  ],
+  "parent": ""
+ },
+ "370": {
+  "short": "昆医海源",
+  "full": "昆明医科大学海源学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "371": {
+  "short": "昆明医大",
+  "full": "昆明医科大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "372": {
+  "short": "昆明理工",
+  "full": "昆明理工大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "373": {
+  "short": "昆理津桥",
+  "full": "昆明理工大学津桥学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "374": {
+  "short": "昌吉学院",
+  "full": "昌吉学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "375": {
+  "short": "昌大科技",
+  "full": "南昌大学科学技术学院",
+  "aliases": [
+   "南昌大学科技学院"
+  ],
+  "parent": ""
+ },
+ "376": {
+  "short": "普洱学院",
+  "full": "普洱学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "377": {
+  "short": "景德陶瓷",
+  "full": "景德镇陶瓷大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "378": {
+  "short": "景艺职大",
+  "full": "景德镇艺术职业大学",
+  "aliases": [
+   "景德镇艺术职业"
+  ],
+  "parent": ""
+ },
+ "379": {
+  "short": "景陶科艺",
+  "full": "景德镇陶瓷大学科技艺术学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "380": {
+  "short": "暨南大学",
+  "full": "暨南大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "381": {
+  "short": "曲阜师大",
+  "full": "曲阜师范大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "382": {
+  "short": "杭州师大",
+  "full": "杭州师范大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "383": {
+  "short": "杭州电子",
+  "full": "杭州电子科技大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "384": {
+  "short": "柳州职大",
+  "full": "柳州职业技术大学",
+  "aliases": [
+   "柳州职业技术"
+  ],
+  "parent": ""
+ },
+ "385": {
+  "short": "桂林医大",
+  "full": "桂林医科大学",
+  "aliases": [
+   "桂林医学院"
+  ],
+  "parent": ""
+ },
+ "386": {
+  "short": "桂林医学",
+  "full": "桂林医学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "387": {
+  "short": "桂林理工",
+  "full": "桂林理工大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "388": {
+  "short": "桂林电子",
+  "full": "桂林电子科技大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "389": {
+  "short": "桂航工院",
+  "full": "桂林航天工业学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "390": {
+  "short": "梧州学院",
+  "full": "梧州学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "391": {
+  "short": "武昌理工",
+  "full": "武昌理工学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "392": {
+  "short": "武昌首义",
+  "full": "武昌首义学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "393": {
+  "short": "武汉华夏",
+  "full": "武汉华夏理工学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "394": {
+  "short": "武汉城院",
+  "full": "武汉城市学院",
+  "aliases": [
+   "武汉城市学院"
+  ],
+  "parent": ""
+ },
+ "395": {
+  "short": "武汉大学",
+  "full": "武汉大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "396": {
+  "short": "武汉工程",
+  "full": "武汉工程大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "397": {
+  "short": "武汉文理",
+  "full": "武汉文理学院",
+  "aliases": [
+   "武汉文理"
+  ],
+  "parent": ""
+ },
+ "398": {
+  "short": "武汉晴川",
+  "full": "武汉晴川学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "399": {
+  "short": "武汉理工",
+  "full": "武汉理工大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "400": {
+  "short": "武汉科大",
+  "full": "武汉科技大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "401": {
+  "short": "武汉轻工",
+  "full": "武汉轻工大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "402": {
+  "short": "武科城院",
+  "full": "武汉城市学院",
+  "aliases": [
+   "武汉科技大学城市学院"
+  ],
+  "parent": ""
+ },
+ "403": {
+  "short": "武纺外贸",
+  "full": "武汉纺织大学外经贸学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "404": {
+  "short": "民航飞院",
+  "full": "中国民用航空飞行学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "405": {
+  "short": "汕头大学",
+  "full": "汕头大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "406": {
+  "short": "江中科技",
+  "full": "江西中医药大学科技学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "407": {
+  "short": "江南大学",
+  "full": "江南大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "408": {
+  "short": "江大京江",
+  "full": "江苏大学京江学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "409": {
+  "short": "江师科技",
+  "full": "江西师范大学科学技术学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "410": {
+  "short": "江汉大学",
+  "full": "江汉大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "411": {
+  "short": "江科苏理",
+  "full": "江苏科技大学苏州理工学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "412": {
+  "short": "江苏大学",
+  "full": "江苏大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "413": {
+  "short": "江苏海大",
+  "full": "江苏海洋大学",
+  "aliases": [
+   "江苏海洋"
+  ],
+  "parent": ""
+ },
+ "414": {
+  "short": "江苏理工",
+  "full": "江苏理工学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "415": {
+  "short": "江苏科大",
+  "full": "江苏科技大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "416": {
+  "short": "江苏警官",
+  "full": "江苏警官学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "417": {
+  "short": "江西中医",
+  "full": "江西中医药大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "418": {
+  "short": "江西农大",
+  "full": "江西农业大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "419": {
+  "short": "江西工程",
+  "full": "江西工程学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "420": {
+  "short": "江西师大",
+  "full": "江西师范大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "421": {
+  "short": "江西服装",
+  "full": "江西服装学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "422": {
+  "short": "江西水电",
+  "full": "江西水利电力大学",
+  "aliases": [
+   "南昌工程学院"
+  ],
+  "parent": ""
+ },
+ "423": {
+  "short": "江西理工",
+  "full": "江西理工大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "424": {
+  "short": "江西科师",
+  "full": "江西科技师范大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "425": {
+  "short": "江西科技",
+  "full": "江西科技学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "426": {
+  "short": "江西财大",
+  "full": "江西财经大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "427": {
+  "short": "江财经管",
+  "full": "江西财经大学现代经济管理学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "428": {
+  "short": "沈阳农大",
+  "full": "沈阳农业大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "429": {
+  "short": "沈阳化工",
+  "full": "沈阳化工大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "430": {
+  "short": "沈阳工大",
+  "full": "沈阳工业大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "431": {
+  "short": "沈阳工程",
+  "full": "沈阳工程学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "432": {
+  "short": "沈阳建筑",
+  "full": "沈阳建筑大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "433": {
+  "short": "沈阳理工",
+  "full": "沈阳理工大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "434": {
+  "short": "沈阳航空",
+  "full": "沈阳航空航天大学",
+  "aliases": [
+   "沈航",
+   "沈阳航空"
+  ],
+  "parent": ""
+ },
+ "435": {
+  "short": "沈阳药大",
+  "full": "沈阳药科大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "436": {
+  "short": "沧州交院",
+  "full": "沧州交通学院",
+  "aliases": [
+   "沧州交通"
+  ],
+  "parent": ""
+ },
+ "437": {
+  "short": "河北传媒",
+  "full": "河北传媒学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "438": {
+  "short": "河北医科",
+  "full": "河北医科大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "439": {
+  "short": "河北地质",
+  "full": "河北地质大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "440": {
+  "short": "河北工大",
+  "full": "河北工业大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "441": {
+  "short": "河北工程",
+  "full": "河北工程大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "442": {
+  "short": "河北建工",
+  "full": "河北建筑工程学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "443": {
+  "short": "河北环境",
+  "full": "河北环境工程学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "444": {
+  "short": "河南中医",
+  "full": "河南中医药大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "445": {
+  "short": "河南农大",
+  "full": "河南农业大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "446": {
+  "short": "河南医药",
+  "full": "河南中医药大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "447": {
+  "short": "河南城建",
+  "full": "河南城建学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "448": {
+  "short": "河南大学",
+  "full": "河南大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "449": {
+  "short": "河南工大",
+  "full": "河南工业大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "450": {
+  "short": "河南工院",
+  "full": "河南工程学院",
+  "aliases": [
+   "河南工程"
+  ],
+  "parent": ""
+ },
+ "451": {
+  "short": "河南师大",
+  "full": "河南师范大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "452": {
+  "short": "河南理工",
+  "full": "河南理工大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "453": {
+  "short": "河南科大",
+  "full": "河南科技大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "454": {
+  "short": "河南财政",
+  "full": "河南财经政法大学",
+  "aliases": [
+   "河南财经政法"
+  ],
+  "parent": ""
+ },
+ "455": {
+  "short": "河南财金",
+  "full": "河南财政金融学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "456": {
+  "short": "河池学院",
+  "full": "河池学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "457": {
+  "short": "河海大学",
+  "full": "河海大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "458": {
+  "short": "泉州师范",
+  "full": "泉州师范学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "459": {
+  "short": "洛阳理工",
+  "full": "洛阳理工学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "460": {
+  "short": "津医临床",
+  "full": "天津医科大学临床医学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "461": {
+  "short": "津商宝德",
+  "full": "天津商业大学宝德学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "462": {
+  "short": "津理中环",
+  "full": "天津理工大学中环信息学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "463": {
+  "short": "津财珠江",
+  "full": "天津财经大学珠江学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "464": {
+  "short": "济南大学",
+  "full": "济南大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "465": {
+  "short": "济宁医学",
+  "full": "济宁医学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "466": {
+  "short": "济宁学院",
+  "full": "济宁学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "467": {
+  "short": "浙大医学",
+  "full": "浙江大学医学院",
+  "aliases": [
+   "浙大医学院"
+  ],
+  "parent": "浙江大学"
+ },
+ "468": {
+  "short": "浙江中医",
+  "full": "浙江中医药大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "469": {
+  "short": "浙江传媒",
+  "full": "浙江传媒学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "470": {
+  "short": "浙江农林",
+  "full": "浙江农林大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "471": {
+  "short": "浙江大学",
+  "full": "浙江大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "472": {
+  "short": "浙江工商",
+  "full": "浙江工商大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "473": {
+  "short": "浙江工大",
+  "full": "浙江工业大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "474": {
+  "short": "浙江师大",
+  "full": "浙江师范大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "475": {
+  "short": "浙江海洋",
+  "full": "浙江海洋大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "476": {
+  "short": "浙江理工",
+  "full": "浙江理工大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "477": {
+  "short": "浙江财大",
+  "full": "浙江财经大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "478": {
+  "short": "海关学院",
+  "full": "上海海关学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "479": {
+  "short": "海医大",
+  "full": "上海中医药大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "480": {
+  "short": "海南医大",
+  "full": "海南医科大学",
+  "aliases": [
+   "海南医学院"
+  ],
+  "parent": ""
+ },
+ "481": {
+  "short": "海南医学",
+  "full": "海南医学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "482": {
+  "short": "海南大学",
+  "full": "海南大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "483": {
+  "short": "海南师大",
+  "full": "海南师范大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "484": {
+  "short": "海南比科",
+  "full": "海南比勒费尔德应用科学大学",
+  "aliases": [
+   "海南比科大"
+  ],
+  "parent": ""
+ },
+ "485": {
+  "short": "淮北师大",
+  "full": "淮北师范大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "486": {
+  "short": "淮南师院",
+  "full": "淮南师范学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "487": {
+  "short": "淮阴师范",
+  "full": "淮阴师范学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "488": {
+  "short": "深圳大学",
+  "full": "深圳大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "489": {
+  "short": "温医仁济",
+  "full": "温州医科大学仁济学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "490": {
+  "short": "温州医大",
+  "full": "温州医科大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "491": {
+  "short": "温州大学",
+  "full": "温州大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "492": {
+  "short": "温州肯恩",
+  "full": "温州肯恩大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "493": {
+  "short": "渭南师范",
+  "full": "渭南师范学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "494": {
+  "short": "港城莞",
+  "full": "香港城市大学（东莞）",
+  "aliases": [
+   "港城大东莞"
+  ],
+  "parent": ""
+ },
+ "495": {
+  "short": "湖北中医",
+  "full": "湖北中医药大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "496": {
+  "short": "湖北医药",
+  "full": "湖北医药学院",
+  "aliases": [
+   "湖北医药"
+  ],
+  "parent": ""
+ },
+ "497": {
+  "short": "湖北大学",
+  "full": "湖北大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "498": {
+  "short": "湖北汽院",
+  "full": "湖北汽车工业学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "499": {
+  "short": "湖南中医",
+  "full": "湖南中医药大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "500": {
+  "short": "湖南农大",
+  "full": "湖南农业大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "501": {
+  "short": "湖南城市",
+  "full": "湖南城市学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "502": {
+  "short": "湖南大学",
+  "full": "湖南大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "503": {
+  "short": "湖南工商",
+  "full": "湖南工商大学",
+  "aliases": [
+   "湖南工商"
+  ],
+  "parent": ""
+ },
+ "504": {
+  "short": "湖南工大",
+  "full": "湖南工业大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "505": {
+  "short": "湖南工学",
+  "full": "湖南工学院",
+  "aliases": [
+   "湖南工学院"
+  ],
+  "parent": ""
+ },
+ "506": {
+  "short": "湖南工程",
+  "full": "湖南工程学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "507": {
+  "short": "湖南师大",
+  "full": "湖南师范大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "508": {
+  "short": "湖南文理",
+  "full": "湖南文理学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "509": {
+  "short": "湖南理工",
+  "full": "湖南理工学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "510": {
+  "short": "湖南科大",
+  "full": "湖南科技大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "511": {
+  "short": "湖南科技",
+  "full": "湖南科技大学",
+  "aliases": [
+   "湖南科技"
+  ],
+  "parent": ""
+ },
+ "512": {
+  "short": "湖南财经",
+  "full": "湖南财政经济学院",
+  "aliases": [
+   "湖南财政经济"
+  ],
+  "parent": ""
+ },
+ "513": {
+  "short": "湖州学院",
+  "full": "湖州学院",
+  "aliases": [
+   "湖州师范学院求真学院"
+  ],
+  "parent": ""
+ },
+ "514": {
+  "short": "湖州师范",
+  "full": "湖州师范学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "515": {
+  "short": "湖师求真",
+  "full": "湖州师范学院求真学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "516": {
+  "short": "湘南学院",
+  "full": "湘南学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "517": {
+  "short": "湘潭大学",
+  "full": "湘潭大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "518": {
+  "short": "湘理南湖",
+  "full": "湖南理工学院南湖学院",
+  "aliases": [
+   "湖南理工南湖"
+  ],
+  "parent": ""
+ },
+ "519": {
+  "short": "滁州学院",
+  "full": "滁州学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "520": {
+  "short": "滇池学院",
+  "full": "滇池学院",
+  "aliases": [
+   "云南大学滇池学院"
+  ],
+  "parent": ""
+ },
+ "521": {
+  "short": "滨州医学",
+  "full": "滨州医学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "522": {
+  "short": "滨州学院",
+  "full": "滨州学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "523": {
+  "short": "潍坊医学",
+  "full": "潍坊医学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "524": {
+  "short": "潍坊学院",
+  "full": "潍坊学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "525": {
+  "short": "烟台大学",
+  "full": "烟台大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "526": {
+  "short": "燕山大学",
+  "full": "燕山大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "527": {
+  "short": "珠海科院",
+  "full": "珠海科技学院",
+  "aliases": [
+   "吉林大学珠海学院"
+  ],
+  "parent": ""
+ },
+ "528": {
+  "short": "理大城市",
+  "full": "大连理工大学城市学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "529": {
+  "short": "理工盘锦",
+  "full": "大连理工大学盘锦校区",
+  "aliases": [
+   "大工盘锦"
+  ],
+  "parent": "大连理工大学"
+ },
+ "530": {
+  "short": "甘肃政法",
+  "full": "甘肃政法大学",
+  "aliases": [
+   "甘肃政法学院"
+  ],
+  "parent": ""
+ },
+ "531": {
+  "short": "电子科大",
+  "full": "电子科技大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "532": {
+  "short": "电科成院",
+  "full": "电子科技大学成都学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "533": {
+  "short": "电科沙河",
+  "full": "电子科技大学沙河校区",
+  "aliases": [
+   "电子科大沙河"
+  ],
+  "parent": "电子科技大学"
+ },
+ "534": {
+  "short": "盐城工院",
+  "full": "盐城工学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "535": {
+  "short": "盐城师范",
+  "full": "盐城师范学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "536": {
+  "short": "石河子",
+  "full": "石河子大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "537": {
+  "short": "石油北京",
+  "full": "中国石油大学（北京）",
+  "aliases": [],
+  "parent": ""
+ },
+ "538": {
+  "short": "石油华东",
+  "full": "中国石油大学（华东）",
+  "aliases": [],
+  "parent": ""
+ },
+ "539": {
+  "short": "石铁四方",
+  "full": "石家庄铁道大学四方学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "540": {
+  "short": "石铁大",
+  "full": "石家庄铁道大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "541": {
+  "short": "矿大北京",
+  "full": "中国矿业大学（北京）",
+  "aliases": [],
+  "parent": ""
+ },
+ "542": {
+  "short": "福州外贸",
+  "full": "福州外语外贸学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "543": {
+  "short": "福州大学",
+  "full": "福州大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "544": {
+  "short": "福建农林",
+  "full": "福建农林大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "545": {
+  "short": "福建医大",
+  "full": "福建医科大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "546": {
+  "short": "福建工程",
+  "full": "福建理工大学",
+  "aliases": [
+   "福建工程"
+  ],
+  "parent": ""
+ },
+ "547": {
+  "short": "福建理工",
+  "full": "福建理工大学",
+  "aliases": [
+   "福建工程"
+  ],
+  "parent": ""
+ },
+ "548": {
+  "short": "立信金融",
+  "full": "上海立信会计金融学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "549": {
+  "short": "立达学院",
+  "full": "上海立达学院",
+  "aliases": [
+   "上海立达职业技术学院"
+  ],
+  "parent": ""
+ },
+ "550": {
+  "short": "聊城东昌",
+  "full": "聊城大学东昌学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "551": {
+  "short": "苏大应用",
+  "full": "苏州大学应用技术学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "552": {
+  "short": "苏大文正",
+  "full": "苏州大学文正学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "553": {
+  "short": "苏州城院",
+  "full": "苏州城市学院",
+  "aliases": [
+   "苏州大学文正学院"
+  ],
+  "parent": ""
+ },
+ "554": {
+  "short": "苏州大学",
+  "full": "苏州大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "555": {
+  "short": "苏州工院",
+  "full": "苏州工学院",
+  "aliases": [
+   "苏州工业"
+  ],
+  "parent": ""
+ },
+ "556": {
+  "short": "苏州科大",
+  "full": "苏州科技大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "557": {
+  "short": "苏科天平",
+  "full": "苏州科技大学天平学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "558": {
+  "short": "衡水学院",
+  "full": "衡水学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "559": {
+  "short": "衡阳师范",
+  "full": "衡阳师范学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "560": {
+  "short": "衢州学院",
+  "full": "衢州学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "561": {
+  "short": "西交城市",
+  "full": "西安交通大学城市学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "562": {
+  "short": "西北农林",
+  "full": "西北农林科技大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "563": {
+  "short": "西北大学",
+  "full": "西北大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "564": {
+  "short": "西北工大",
+  "full": "西北工业大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "565": {
+  "short": "西北师大",
+  "full": "西北师范大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "566": {
+  "short": "西北政法",
+  "full": "西北政法大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "567": {
+  "short": "西北民族",
+  "full": "西北民族大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "568": {
+  "short": "西华大学",
+  "full": "西华大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "569": {
+  "short": "西华师大",
+  "full": "西华师范大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "570": {
+  "short": "西南交大",
+  "full": "西南交通大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "571": {
+  "short": "西南医大",
+  "full": "西南医科大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "572": {
+  "short": "西南大学",
+  "full": "西南大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "573": {
+  "short": "西南政法",
+  "full": "西南政法大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "574": {
+  "short": "西南民族",
+  "full": "西南民族大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "575": {
+  "short": "西南石油",
+  "full": "西南石油大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "576": {
+  "short": "西南科大",
+  "full": "西南科技大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "577": {
+  "short": "西南财大",
+  "full": "西南财经大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "578": {
+  "short": "西安交大",
+  "full": "西安交通大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "579": {
+  "short": "西安培华",
+  "full": "西安培华学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "580": {
+  "short": "西安外大",
+  "full": "西安外国语大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "581": {
+  "short": "西安工大",
+  "full": "西安工业大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "582": {
+  "short": "西安建科",
+  "full": "西安建筑科技大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "583": {
+  "short": "西安思源",
+  "full": "西安思源学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "584": {
+  "short": "西安理工",
+  "full": "西安理工大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "585": {
+  "short": "西安电子",
+  "full": "西安电子科技大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "586": {
+  "short": "西安石油",
+  "full": "西安石油大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "587": {
+  "short": "西安科大",
+  "full": "西安科技大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "588": {
+  "short": "西安财大",
+  "full": "西安财经大学",
+  "aliases": [
+   "西安财经"
+  ],
+  "parent": ""
+ },
+ "589": {
+  "short": "西安邮电",
+  "full": "西安邮电大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "590": {
+  "short": "西建华清",
+  "full": "西安建筑科技大学华清学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "591": {
+  "short": "西浦大学",
+  "full": "西交利物浦大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "592": {
+  "short": "西电科大",
+  "full": "西安电子科技大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "593": {
+  "short": "西藏大学",
+  "full": "西藏大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "594": {
+  "short": "西财天府",
+  "full": "西南财经大学天府学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "595": {
+  "short": "西财行知",
+  "full": "西安财经学院行知学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "596": {
+  "short": "诺丁汉",
+  "full": "宁波诺丁汉大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "597": {
+  "short": "贵州中医",
+  "full": "贵州中医药大学",
+  "aliases": [
+   "贵州中医药"
+  ],
+  "parent": ""
+ },
+ "598": {
+  "short": "贵州大学",
+  "full": "贵州大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "599": {
+  "short": "贵州师院",
+  "full": "贵州师范学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "600": {
+  "short": "贵州财大",
+  "full": "贵州财经大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "601": {
+  "short": "赣东学院",
+  "full": "赣东学院",
+  "aliases": [
+   "东华理工大学长江学院"
+  ],
+  "parent": ""
+ },
+ "602": {
+  "short": "赣农商院",
+  "full": "江西农业大学南昌商学院",
+  "aliases": [
+   "江西农大南昌商学院"
+  ],
+  "parent": ""
+ },
+ "603": {
+  "short": "赣南医大",
+  "full": "赣南医科大学",
+  "aliases": [
+   "赣南医学院"
+  ],
+  "parent": ""
+ },
+ "604": {
+  "short": "赣南医学",
+  "full": "赣南医科大学",
+  "aliases": [
+   "赣南医学院"
+  ],
+  "parent": ""
+ },
+ "605": {
+  "short": "赣南师大",
+  "full": "赣南师范大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "606": {
+  "short": "赣南科院",
+  "full": "赣南师范大学科技学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "607": {
+  "short": "赣师科技",
+  "full": "赣南师范大学科技学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "608": {
+  "short": "赣应科院",
+  "full": "江西应用科技学院",
+  "aliases": [
+   "江西应用科技"
+  ],
+  "parent": ""
+ },
+ "609": {
+  "short": "赣理应科",
+  "full": "江西理工大学应用科学学院",
+  "aliases": [
+   "江西理工应用科学"
+  ],
+  "parent": ""
+ },
+ "610": {
+  "short": "越秀外院",
+  "full": "浙江越秀外国语学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "611": {
+  "short": "辽宁中医",
+  "full": "辽宁中医药大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "612": {
+  "short": "辽宁何氏",
+  "full": "辽宁何氏医学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "613": {
+  "short": "辽宁外贸",
+  "full": "辽宁对外经贸学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "614": {
+  "short": "辽宁大学",
+  "full": "辽宁大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "615": {
+  "short": "辽宁工程",
+  "full": "辽宁工程技术大学",
+  "aliases": [
+   "辽宁工程技术"
+  ],
+  "parent": ""
+ },
+ "616": {
+  "short": "辽宁师大",
+  "full": "辽宁师范大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "617": {
+  "short": "辽宁石化",
+  "full": "辽宁石油化工大学",
+  "aliases": [
+   "辽宁石油化工"
+  ],
+  "parent": ""
+ },
+ "618": {
+  "short": "辽宁科大",
+  "full": "辽宁科技大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "619": {
+  "short": "运城职大",
+  "full": "运城职业技术大学",
+  "aliases": [
+   "运城职业技术"
+  ],
+  "parent": ""
+ },
+ "620": {
+  "short": "邵阳学院",
+  "full": "邵阳学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "621": {
+  "short": "郑州大学",
+  "full": "郑州大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "622": {
+  "short": "郑州航空",
+  "full": "郑州航空工业管理学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "623": {
+  "short": "郑州轻工",
+  "full": "郑州轻工业大学",
+  "aliases": [
+   "郑州轻工业学院"
+  ],
+  "parent": ""
+ },
+ "624": {
+  "short": "鄂医药护",
+  "full": "湖北医药学院药护学院",
+  "aliases": [
+   "湖北医药药护"
+  ],
+  "parent": ""
+ },
+ "625": {
+  "short": "重大城科",
+  "full": "重庆城市科技学院",
+  "aliases": [
+   "重庆城市科技学院"
+  ],
+  "parent": ""
+ },
+ "626": {
+  "short": "重师涉外",
+  "full": "重庆师范大学涉外商贸学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "627": {
+  "short": "重庆交大",
+  "full": "重庆交通大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "628": {
+  "short": "重庆医大",
+  "full": "重庆医科大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "629": {
+  "short": "重庆城科",
+  "full": "重庆城市科技学院",
+  "aliases": [
+   "重庆大学城市科技学院"
+  ],
+  "parent": ""
+ },
+ "630": {
+  "short": "重庆外事",
+  "full": "重庆外语外事学院",
+  "aliases": [
+   "重庆外语外事"
+  ],
+  "parent": ""
+ },
+ "631": {
+  "short": "重庆外贸",
+  "full": "重庆对外经贸学院",
+  "aliases": [
+   "重庆师范大学涉外商贸学院"
+  ],
+  "parent": ""
+ },
+ "632": {
+  "short": "重庆大学",
+  "full": "重庆大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "633": {
+  "short": "重庆工商",
+  "full": "重庆工商大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "634": {
+  "short": "重庆师大",
+  "full": "重庆师范大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "635": {
+  "short": "重庆理工",
+  "full": "重庆理工大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "636": {
+  "short": "重庆科大",
+  "full": "重庆医科大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "637": {
+  "short": "重庆科院",
+  "full": "重庆科技大学",
+  "aliases": [
+   "重庆科技学院"
+  ],
+  "parent": ""
+ },
+ "638": {
+  "short": "重庆移通",
+  "full": "重庆移通学院",
+  "aliases": [
+   "重庆邮电大学移通学院"
+  ],
+  "parent": ""
+ },
+ "639": {
+  "short": "重庆邮电",
+  "full": "重庆邮电大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "640": {
+  "short": "重邮移通",
+  "full": "重庆移通学院",
+  "aliases": [
+   "重庆移通学院"
+  ],
+  "parent": ""
+ },
+ "641": {
+  "short": "金陵科技",
+  "full": "金陵科技学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "642": {
+  "short": "锦州医大",
+  "full": "锦州医科大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "643": {
+  "short": "长安大学",
+  "full": "长安大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "644": {
+  "short": "长春中医",
+  "full": "长春中医药大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "645": {
+  "short": "长春工大",
+  "full": "长春工业大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "646": {
+  "short": "长春工程",
+  "full": "长春工程学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "647": {
+  "short": "长春建筑",
+  "full": "长春建筑学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "648": {
+  "short": "长春理工",
+  "full": "长春理工大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "649": {
+  "short": "长春财经",
+  "full": "长春财经学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "650": {
+  "short": "长江大学",
+  "full": "长江大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "651": {
+  "short": "长沙医学",
+  "full": "长沙医学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "652": {
+  "short": "长沙学院",
+  "full": "长沙学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "653": {
+  "short": "长沙理工",
+  "full": "长沙理工大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "654": {
+  "short": "闽农金山",
+  "full": "福建农林大学金山学院",
+  "aliases": [
+   "福建农林金山"
+  ],
+  "parent": ""
+ },
+ "655": {
+  "short": "陕西师大",
+  "full": "陕西师范大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "656": {
+  "short": "陕西理工",
+  "full": "陕西理工大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "657": {
+  "short": "陕西科大",
+  "full": "陕西科技大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "658": {
+  "short": "集美大学",
+  "full": "集美大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "659": {
+  "short": "集美诚毅",
+  "full": "集美大学诚毅学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "660": {
+  "short": "青岛农大",
+  "full": "青岛农业大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "661": {
+  "short": "青岛大学",
+  "full": "青岛大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "662": {
+  "short": "青岛恒星",
+  "full": "青岛恒星科技学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "663": {
+  "short": "青岛理工",
+  "full": "青岛理工大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "664": {
+  "short": "青岛科大",
+  "full": "青岛科技大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "665": {
+  "short": "青海大学",
+  "full": "青海大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "666": {
+  "short": "青海理工",
+  "full": "青海理工学院",
+  "aliases": [
+   "青海理工"
+  ],
+  "parent": ""
+ },
+ "667": {
+  "short": "韶关学院",
+  "full": "韶关学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "668": {
+  "short": "首师科德",
+  "full": "首都师范大学科德学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "669": {
+  "short": "首都体院",
+  "full": "首都体育学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "670": {
+  "short": "首都师大",
+  "full": "首都师范大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "671": {
+  "short": "首都经贸",
+  "full": "首都经济贸易大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "672": {
+  "short": "鲁东大学",
+  "full": "鲁东大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "673": {
+  "short": "黑外国语",
+  "full": "黑龙江外国语学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "674": {
+  "short": "黑科大",
+  "full": "黑龙江科技大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "675": {
+  "short": "黑龙江大",
+  "full": "黑龙江大学",
+  "aliases": [
+   "黑大"
+  ],
+  "parent": ""
+ },
+ "676": {
+  "short": "齐医学院",
+  "full": "齐齐哈尔医学院",
+  "aliases": [
+   "齐医"
+  ],
+  "parent": ""
+ },
+ "677": {
+  "short": "齐鲁医药",
+  "full": "齐鲁医药学院",
+  "aliases": [],
+  "parent": ""
+ },
+ "678": {
+  "short": "齐鲁工大",
+  "full": "齐鲁工业大学",
+  "aliases": [],
+  "parent": ""
+ },
+ "679": {
+  "short": "齐齐哈尔",
+  "full": "齐齐哈尔大学",
+  "aliases": [
+   "齐大"
+  ],
+  "parent": ""
+ }
+}
