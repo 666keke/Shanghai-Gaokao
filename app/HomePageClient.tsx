@@ -143,7 +143,7 @@ export default function HomePageClient() {
                     <span className="tier-icon"><TierIcon tier={t} className="h-[18px] w-[18px]" /></span>
                     <span className="tier-text">
                       <span className="name">{zh ? TIER_COPY[t].zh : TIER_COPY[t].en}</span>
-                      <span className="desc">{zh ? TIER_COPY[t].zhDesc : TIER_COPY[t].enDesc}</span>
+                      <span className="desc" title={zh ? TIER_COPY[t].zhDesc : TIER_COPY[t].enDesc}>{zh ? TIER_COPY[t].zhDesc : TIER_COPY[t].enDesc}</span>
                     </span>
                     <span className="count num">{fmt(counts[t])}</span>
                     <span className="share" aria-hidden="true"><i style={{ width: `${reachable ? Math.max(2, (counts[t] / reachable) * 100) : 0}%` }} /></span>

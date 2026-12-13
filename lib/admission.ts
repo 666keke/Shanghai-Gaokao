@@ -22,7 +22,7 @@ export const ADMITTED_TIERS: AdmittedTier[] = ['possiblySafe', 'safe', 'moderate
 export const ALL_TIERS: Tier[] = [...ADMITTED_TIERS, 'notAdmitted']
 
 export const TIER_COPY: Record<Tier, { zh: string; en: string; zhDesc: string; enDesc: string }> = {
-  possiblySafe: { zh: '待核实', en: 'Verify', zhDesc: '只公布“580分及以上”，近 3 年也没有确切位次可参考', enDesc: 'Cutoff published only as 580+, with no exact rank in the last 3 years to go by' },
+  possiblySafe: { zh: '待核实', en: 'Verify', zhDesc: '580+，位次差未知', enDesc: 'Only 580+ published; margin unknown' },
   safe: { zh: '安全', en: 'Safe', zhDesc: '位次差大于 1,000 名', enDesc: 'Rank margin above 1,000' },
   moderate: { zh: '稳妥', en: 'Moderate', zhDesc: '位次差 500–1,000 名', enDesc: 'Rank margin 500–1,000' },
   risky: { zh: '冲刺', en: 'Reach', zhDesc: '位次差 0–500 名', enDesc: 'Rank margin 0–500' },
