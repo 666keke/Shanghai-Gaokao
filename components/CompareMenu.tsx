@@ -7,9 +7,13 @@ import { createPortal } from 'react-dom'
 import { Building2, Check, Layers, LineChart } from 'lucide-react'
 import { useCompareBasket } from '../contexts/CompareBasketContext'
 import { useLanguage } from '../contexts/LanguageContext'
+import { groupLabel } from '../contexts/PlanContext'
+import { useToast } from '../contexts/ToastContext'
 
+/** Row action on lookup results: add the group or its whole university to 院校对比. */
 export default function CompareMenu({ universityName, groupName }: { universityName: string; groupName: string }) {
   const basket = useCompareBasket()
+  const notify = useToast()
   const { t } = useLanguage()
   const isChinese = t('nav.title') === '上海高考志愿分析'
   const reduced = useReducedMotion()
@@ -25,6 +29,30 @@ export default function CompareMenu({ universityName, groupName }: { universityN
   const close = (restoreFocus = false) => {
     setOpen(false)
     if (restoreFocus) trigger.current?.focus()
+  }
+
+  // Each change confirms itself with an undoable toast whose "View" opens the compare page in
+  // the matching mode, so the selection never has to be managed anywhere but there.
+  const toggleGroup = () => {
+    const label = groupLabel(groupName, isChinese)
+    if (groupAdded) {
+      basket.removeMajorGroup(groupName)
+      notify({ tone: 'removed', icon: LineChart, title: isChinese ? '已移出专业组对比' : 'Removed from group comparison', detail: label, undo: () => basket.addMajorGroup(groupName) })
+    } else if (basket.addMajorGroup(groupName)) {
+      const n = basket.majorGroups.length + 1
+      notify({ tone: 'added', icon: LineChart, title: isChinese ? `已加入专业组对比 · ${n}/6` : `Added to group comparison · ${n}/6`, detail: label, undo: () => basket.removeMajorGroup(groupName), href: '/trends#major-groups' })
+    }
+    close(true)
+  }
+  const toggleUniversity = () => {
+    if (universityAdded) {
+      basket.removeUniversity(universityName)
+      notify({ tone: 'removed', icon: LineChart, title: isChinese ? '已移出院校对比' : 'Removed from comparison', detail: universityName, undo: () => basket.addUniversity(universityName) })
+    } else if (basket.addUniversity(universityName)) {
+      const n = basket.universities.length + 1
+      notify({ tone: 'added', icon: LineChart, title: isChinese ? `已加入院校对比 · ${n}/6` : `Added to comparison · ${n}/6`, detail: universityName, undo: () => basket.removeUniversity(universityName), href: '/trends' })
+    }
+    close(true)
   }
 
   useEffect(() => {
@@ -80,10 +108,10 @@ export default function CompareMenu({ universityName, groupName }: { universityN
           }
         }}>
         <p className="compare-popup-title">{universityName}</p>
-        <button type="button" role="menuitemcheckbox" aria-checked={groupAdded} onClick={() => { groupAdded ? basket.removeMajorGroup(groupName) : basket.addMajorGroup(groupName); close(true) }}>
+        <button type="button" role="menuitemcheckbox" aria-checked={groupAdded} onClick={toggleGroup}>
           <Layers className="h-4 w-4" /><span>{isChinese ? '对比专业组' : 'Compare group'}</span>{groupAdded && <Check className="h-4 w-4" />}
         </button>
-        <button type="button" role="menuitemcheckbox" aria-checked={universityAdded} onClick={() => { universityAdded ? basket.removeUniversity(universityName) : basket.addUniversity(universityName); close(true) }}>
+        <button type="button" role="menuitemcheckbox" aria-checked={universityAdded} onClick={toggleUniversity}>
           <Building2 className="h-4 w-4" /><span>{isChinese ? '对比整所院校' : 'Compare university'}</span>{universityAdded && <Check className="h-4 w-4" />}
         </button>
       </motion.div>}</AnimatePresence>, document.body

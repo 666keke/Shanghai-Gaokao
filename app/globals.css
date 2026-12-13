@@ -57,7 +57,7 @@
 
     --header-h: 60px;
     --tabbar-h: 0px;
-    /* Layers, bottom to top. The header sits above the tab bar so its popovers clear it. */
+    /* Layers, bottom to top. The header sits above the tab bar so its menus clear it. */
     --z-sticky: 30;
     --z-tabbar: 55;
     --z-header: 56;
@@ -310,7 +310,6 @@
   }
   .count-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 11px; font-weight: 650; font-variant-numeric: tabular-nums; }
 
-  .popover { position: absolute; z-index: 60; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-lg); }
 
   .tabbar { position: fixed; inset: auto 0 0 0; z-index: var(--z-tabbar); display: grid; grid-template-columns: repeat(5, 1fr); height: var(--tabbar-h); padding-bottom: env(safe-area-inset-bottom); background: rgb(255 255 255 / 0.86); backdrop-filter: saturate(1.6) blur(16px); -webkit-backdrop-filter: saturate(1.6) blur(16px); border-top: 1px solid var(--line); }
   @media (min-width: 1024px) { .tabbar { display: none; } }
@@ -477,7 +476,6 @@
   .compare-trigger[aria-pressed='true'] { color: var(--ink); }
   .compare-trigger[aria-expanded='true'] { background: var(--sunk); color: var(--ink); box-shadow: var(--ring); }
   .compare-trigger-dot { position: absolute; top: 6px; right: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 2px var(--surface); }
-
   .plan-btn { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 34px; height: 34px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); box-shadow: var(--shadow-xs); transition: background-color 180ms var(--ease), border-color 180ms var(--ease), color 180ms var(--ease), box-shadow 180ms var(--ease), transform 120ms var(--ease); -webkit-tap-highlight-color: transparent; overflow: hidden; }
   .plan-btn:hover { border-color: var(--ink-3); color: var(--ink); }
   .plan-btn:active { transform: scale(0.92); }

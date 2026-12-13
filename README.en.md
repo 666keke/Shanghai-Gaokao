@@ -10,7 +10,7 @@ Live site: [https://666keke.github.io/Shanghai-Gaokao/](https://666keke.github.i
 
 ## Purpose
 
-Choosing applications is not only about finding one cutoff score. Candidates need to understand where their rank sits, which options look safer, which choices need a closer check, and how a university or major group has changed over several years. This project brings rank input, range discovery, lookup, trend analysis, and a comparison basket into one workflow.
+Choosing applications is not only about finding one cutoff score. Candidates need to understand where their rank sits, which options look safer, which choices need a closer check, and how a university or major group has changed over several years. This project brings rank input, range discovery, lookup, trend comparison, and an application plan into one workflow.
 
 ## Features
 
@@ -19,7 +19,7 @@ Choosing applications is not only about finding one cutoff score. Candidates nee
 - **Risk grouping**: Groups major options into levels such as possibly safe, safe, stable, and reach.
 - **Rank lookup**: Use `/lookup/` to filter admission records by rank, year, university, or major group.
 - **University library**: Use `/trends/` to inspect universities and major groups across years.
-- **Comparison basket**: Add universities or specific major groups while browsing, and tap again to remove them.
+- **Compare**: Use the chart button on lookup results to add a group or its whole university to `/trends/` (up to 6 each), or search there directly; university profiles have a one-tap “Compare trend”.
 - **Major-group triage**: Hide groups you do not want to consider; charts update to reflect the visible set.
 - **Mobile-friendly comparison tables**: Compact card layouts reduce the need for heavy horizontal scrolling.
 - **Subject filter**: Pick your three elective subjects to hide groups whose subject requirements you don't meet.
@@ -45,8 +45,8 @@ Choosing applications is not only about finding one cutoff score. Candidates nee
 1. Enter your citywide Gaokao rank on the home page.
 2. Select a reference year and inspect the overall range and risk groups.
 3. Open rank lookup to filter out obviously unsuitable records.
-4. Add universities or specific major groups to the comparison basket.
-5. Review multi-year trends in the university library.
+4. Compare multi-year trends for the universities or major groups you like.
+5. Add suitable groups to your plan in one tap and order them reach → safe.
 6. Cross-check the final shortlist against the current-year official catalog, subject requirements, admission plan, and university brochure.
 
 ## Data Scope

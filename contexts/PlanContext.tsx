@@ -1,11 +1,9 @@
 'use client'
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
-import Link from 'next/link'
-import { usePathname } from 'next/navigation'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { AlertCircle, ArrowRight, ClipboardCheck, ClipboardX, Undo2 } from 'lucide-react'
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { ClipboardCheck, ClipboardX } from 'lucide-react'
 import { useLanguage } from './LanguageContext'
+import { useToast } from './ToastContext'
 
 /** One 院校专业组志愿 row, as on the official 本科普通批次 form. */
 export interface PlanSlot {
@@ -100,22 +98,11 @@ export function groupLabel(group: string, zh: boolean) {
   return zh ? `${m[1]} ${m[2]}${/^\d+$/.test(m[2]) ? '组' : ''}` : `${m[1]} · ${m[2]}`
 }
 
-interface Notice {
-  id: number
-  tone: 'added' | 'removed' | 'full'
-  title: string
-  detail?: string
-  undo?: () => void
-}
-
 export function PlanProvider({ children }: { children: ReactNode }) {
   const { language } = useLanguage()
-  const pathname = usePathname()
-  const reduced = useReducedMotion()
+  const notify = useToast()
   const [slots, setSlotsState] = useState<PlanSlot[]>([])
   const [hydrated, setHydrated] = useState(false)
-  const [notice, setNotice] = useState<Notice | null>(null)
-  const [paused, setPaused] = useState(false)
 
   useEffect(() => {
     try {
@@ -135,15 +122,7 @@ export function PlanProvider({ children }: { children: ReactNode }) {
     }
   }, [slots, hydrated])
 
-  // Actionable notices stay a little longer, and never time out under the pointer.
-  useEffect(() => {
-    if (!notice || paused) return
-    const timer = window.setTimeout(() => setNotice(null), notice.undo ? 4200 : 2600)
-    return () => window.clearTimeout(timer)
-  }, [notice, paused])
-
   const zh = language === 'zh'
-  const notify = useCallback((n: Omit<Notice, 'id'>) => { setPaused(false); setNotice({ ...n, id: Date.now() }) }, [])
 
   const value = useMemo<PlanState>(() => {
     const has = (group: string) => slots.some((s) => s.group === group)
@@ -159,18 +138,20 @@ export function PlanProvider({ children }: { children: ReactNode }) {
       const slot = slots[index]
       if (!slot) return
       setSlotsState((cur) => cur.filter((s) => s.id !== slot.id))
-      notify({ tone: 'removed', title: zh ? '已移出志愿表' : 'Removed from plan', detail: groupLabel(slot.group, zh), undo: restore(slot, index) })
+      notify({ tone: 'removed', icon: ClipboardX, title: zh ? '已移出志愿表' : 'Removed from plan', detail: groupLabel(slot.group, zh), undo: restore(slot, index) })
     }
     const add = (group: string, custom?: CustomGroup): AddResult => {
       if (has(group)) return 'exists'
       if (slots.length >= MAX_SLOTS) {
-        notify({ tone: 'full', title: zh ? `志愿表已满 ${MAX_SLOTS} 个` : `Plan is full (${MAX_SLOTS})`, detail: zh ? '先移除一个，再加入新的专业组' : 'Remove one before adding another' })
+        notify({ tone: 'full', title: zh ? `志愿表已满 ${MAX_SLOTS} 个` : `Plan is full (${MAX_SLOTS})`, detail: zh ? '先移除一个，再加入新的专业组' : 'Remove one before adding another', href: '/plan' })
         return 'full'
       }
       const slot: PlanSlot = { id: newId(), group, majors: [], adjust: true, code: '', ...(custom ? { custom } : {}) }
       setSlotsState((cur) => [...cur, slot])
       notify({
         tone: 'added',
+        icon: ClipboardCheck,
+        href: '/plan',
         title: zh ? `已加入第 ${slots.length + 1} 志愿` : `Added as choice ${slots.length + 1}`,
         detail: groupLabel(group, zh),
         undo: () => setSlotsState((cur) => cur.filter((s) => s.id !== slot.id)),
@@ -206,52 +187,9 @@ export function PlanProvider({ children }: { children: ReactNode }) {
     }
   }, [slots, hydrated, notify, zh])
 
-  const onPlanPage = /\/plan\/?$/.test(pathname || '')
-  const Icon = notice?.tone === 'added' ? ClipboardCheck : notice?.tone === 'full' ? AlertCircle : ClipboardX
-
   return (
     <PlanContext.Provider value={value}>
       {children}
-      <div className="toast-region" aria-live="polite">
-        <AnimatePresence>
-          {notice && (
-            <motion.div
-              key={notice.id}
-              role="status"
-              className="toast plan-toast"
-              data-tone={notice.tone}
-              initial={reduced ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.96 }}
-              animate={{ opacity: 1, y: 0, scale: 1, zIndex: 1 }}
-              exit={reduced ? { opacity: 0, zIndex: 0 } : { opacity: 0, y: 8, scale: 0.98, zIndex: 0, transition: { duration: 0.14 } }}
-              transition={{ duration: reduced ? 0 : 0.22, ease: [0.22, 1, 0.36, 1] }}
-              onPointerEnter={() => setPaused(true)}
-              onPointerLeave={() => setPaused(false)}
-              onFocus={() => setPaused(true)}
-              onBlur={() => setPaused(false)}
-            >
-              <span className="plan-toast-icon"><Icon className="h-4 w-4" /></span>
-              <span className="plan-toast-copy">
-                <b>{notice.title}</b>
-                {notice.detail && <span>{notice.detail}</span>}
-              </span>
-              {(notice.undo || (notice.tone !== 'removed' && !onPlanPage)) && (
-                <span className="plan-toast-actions">
-                  {notice.undo && (
-                    <button type="button" onClick={() => { notice.undo?.(); setNotice(null) }}>
-                      <Undo2 className="h-3.5 w-3.5" />{zh ? '撤销' : 'Undo'}
-                    </button>
-                  )}
-                  {notice.tone !== 'removed' && !onPlanPage && (
-                    <Link href="/plan" onClick={() => setNotice(null)}>
-                      {zh ? '查看' : 'View'}<ArrowRight className="h-3.5 w-3.5" />
-                    </Link>
-                  )}
-                </span>
-              )}
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
     </PlanContext.Provider>
   )
 }

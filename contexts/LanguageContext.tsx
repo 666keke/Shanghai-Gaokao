@@ -77,8 +77,8 @@ const translations = {
     'common.clearSearch': '清除搜索',
 
     // Compare Basket
-    'basket.universitiesFull': '对比篮已满，最多保存 {count} 所院校。先移除一个再添加。',
-    'basket.majorGroupsFull': '专业组分析已满，最多保存 {count} 个专业组。先移除一个再添加。',
+    'basket.universitiesFull': '院校对比最多 {count} 所院校，先移除一所再添加。',
+    'basket.majorGroupsFull': '专业组对比最多 {count} 个，先移除一个再添加。',
     
     // Dashboard
     'dashboard.title': '上海高考录取数据',
@@ -396,8 +396,8 @@ const translations = {
     'common.clearSearch': 'Clear search',
 
     // Compare Basket
-    'basket.universitiesFull': 'Compare basket is full. Save up to {count} universities. Remove one before adding another.',
-    'basket.majorGroupsFull': 'Major group analysis is full. Save up to {count} major groups. Remove one before adding another.',
+    'basket.universitiesFull': 'Compare up to {count} universities. Remove one before adding another.',
+    'basket.majorGroupsFull': 'Compare up to {count} major groups. Remove one before adding another.',
     
     // Dashboard
     'dashboard.title': 'Shanghai admission data',

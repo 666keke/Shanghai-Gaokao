@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
-import { Check, Plus, X } from 'lucide-react'
+import Link from 'next/link'
+import { LineChart as TrendIcon, X } from 'lucide-react'
 import PlanButton from './plan/PlanButton'
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { useAdmissionData, useDetails } from '../lib/data'
@@ -63,7 +64,6 @@ export default function ProfileBody({ target }: { target: ProfileTarget }) {
   const axis = niceRankAxis(trendValues.map((t) => t.avg!), 3)
   const delta = trendValues.length >= 2 ? trendValues[trendValues.length - 1].avg! - trendValues[0].avg! : null
   const trendText = delta === null ? '—' : delta < -300 ? c('位次上升', 'Rising') : delta > 300 ? c('位次下降', 'Falling') : c('基本持平', 'Stable')
-  const inBasket = basket.hasUniversity(university)
 
   useEffect(() => {
     if (!focusGroup) return
@@ -160,15 +160,12 @@ export default function ProfileBody({ target }: { target: ProfileTarget }) {
       </div>
       <div className="sheet-foot">
         <span className="hint">{zh ? '数据仅供参考，以官方公布为准' : 'For reference only; verify with official sources'}</span>
-        <button
-          type="button"
-          className="btn btn-outline"
-          aria-pressed={inBasket}
-          onClick={() => (inBasket ? basket.removeUniversity(university) : basket.addUniversity(university))}
-        >
-          {inBasket ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
-          {inBasket ? c('已加入对比', 'In comparison') : c('加入对比', 'Add to compare')}
-        </button>
+        {/* Open this university on the compare page (added to its selection if there is room). */}
+        <Dialog.Close asChild>
+          <Link href="/trends" className="btn btn-outline" onClick={() => { if (!basket.hasUniversity(university)) basket.addUniversity(university) }}>
+            <TrendIcon className="h-4 w-4" />{c('查看走势', 'Compare trend')}
+          </Link>
+        </Dialog.Close>
       </div>
     </>
   )

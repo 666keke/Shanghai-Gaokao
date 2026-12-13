@@ -4,8 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import * as Dialog from '@radix-ui/react-dialog'
 import { keepToasts } from '../../lib/utils'
-import Link from 'next/link'
-import { Building2, Check, Layers, LineChart, ListFilter, Plus, Search, Table2, X } from 'lucide-react'
+import { Building2, Check, Layers, LineChart, Plus, Search, Table2, X } from 'lucide-react'
 import { useCopy } from '../../contexts/LanguageContext'
 import { useDisclaimer } from '../../contexts/DisclaimerContext'
 import { useCompareBasket } from '../../contexts/CompareBasketContext'
@@ -158,12 +157,11 @@ export default function ComparePage() {
           <EmptyState
             icon={mode === 'university' ? <Building2 /> : <Layers />}
             title={mode === 'university' ? c('还没有选择院校', 'No universities yet') : c('还没有选择专业组', 'No major groups yet')}
-            actions={<>
-              <Link href="/lookup" className="btn btn-outline"><ListFilter className="h-4 w-4" />{c('去位次查询', 'Open lookup')}</Link>
-              <button type="button" className="btn btn-primary" disabled={!hasAgreed || isLoading} onClick={() => setPickerOpen(true)}><Plus className="h-4 w-4" />{c('搜索添加', 'Search & add')}</button>
-            </>}
+            actions={<button type="button" className="btn btn-primary" disabled={!hasAgreed || isLoading} onClick={() => setPickerOpen(true)}><Plus className="h-4 w-4" />{c('搜索添加', 'Search & add')}</button>}
           >
-            {c('搜索全称或简称添加，或在位次查询结果里点“对比”，最多 6 项。', 'Search by full name or abbreviation, or use “Compare” on lookup results. Up to 6.')}
+            {mode === 'university'
+              ? c('搜索全称或简称添加，或在位次查询结果里点图表按钮，最多 6 所。', 'Search by name, or use the chart button on lookup results; up to 6.')
+              : c('搜索院校添加专业组，或在位次查询结果里点图表按钮，最多 6 个。', 'Search by university, or use the chart button on lookup results; up to 6.')}
           </EmptyState>
         ) : (
           <>

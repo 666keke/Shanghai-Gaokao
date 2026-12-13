@@ -1,8 +1,8 @@
 'use client'
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
 import { useLanguage } from './LanguageContext'
+import { useToast } from './ToastContext'
 
 interface CompareBasketContextType {
   universities: string[]
@@ -23,6 +23,8 @@ interface CompareBasketContextType {
 
 const CompareBasketContext = createContext<CompareBasketContextType | undefined>(undefined)
 
+// The 院校对比 page's saved selection (up to 6 universities and 6 groups). The storage key keeps
+// its old name so selections saved before the basket UI was removed carry over.
 const STORAGE_KEY = 'gaokao_compare_basket'
 const MAX_ITEMS = 6
 
@@ -32,11 +34,11 @@ export function CompareBasketProvider({ children }: { children: React.ReactNode 
   const [majorGroups, setMajorGroups] = useState<string[]>([])
   const [hasHydrated, setHasHydrated] = useState(false)
   const [hasSavedBasket, setHasSavedBasket] = useState(false)
-  const [limitNotice, setLimitNotice] = useState<{ id: number; message: string } | null>(null)
+  const notify = useToast()
 
   const showLimitNotice = useCallback((message: string) => {
-    setLimitNotice({ id: Date.now(), message })
-  }, [])
+    notify({ tone: 'full', title: message, href: '/trends' })
+  }, [notify])
 
   const showUniversityLimitNotice = useCallback(() => {
     showLimitNotice(t('basket.universitiesFull', { count: MAX_ITEMS }))
@@ -71,12 +73,6 @@ export function CompareBasketProvider({ children }: { children: React.ReactNode 
     if (typeof window === 'undefined' || !hasHydrated) return
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ universities, majorGroups }))
   }, [universities, majorGroups, hasHydrated])
-
-  useEffect(() => {
-    if (!limitNotice) return
-    const timer = window.setTimeout(() => setLimitNotice(null), 2400)
-    return () => window.clearTimeout(timer)
-  }, [limitNotice])
 
   const value = useMemo<CompareBasketContextType>(
     () => ({
@@ -131,23 +127,6 @@ export function CompareBasketProvider({ children }: { children: React.ReactNode 
   return (
     <CompareBasketContext.Provider value={value}>
       {children}
-      <AnimatePresence>
-        {limitNotice && (
-          <div className="pointer-events-none fixed inset-x-4 top-[64px] z-[var(--z-toast)] flex justify-center">
-            <motion.div
-              key={limitNotice.id}
-              initial={{ opacity: 0, y: -12, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -12, scale: 0.98 }}
-              transition={{ duration: 0.18, ease: 'easeOut' }}
-              className="toast"
-              role="status"
-            >
-              {limitNotice.message}
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
     </CompareBasketContext.Provider>
   )
 }

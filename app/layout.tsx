@@ -4,6 +4,7 @@ import Navigation, { SiteFooter } from '../components/Navigation'
 import { LanguageProvider } from '../contexts/LanguageContext'
 import { DisclaimerProvider } from '../contexts/DisclaimerContext'
 import { CompareBasketProvider } from '../contexts/CompareBasketContext'
+import { ToastProvider } from '../contexts/ToastContext'
 import { MotionProvider, PageMotion } from '../components/ui/Motion'
 import { LookupProvider } from '../contexts/LookupContext'
 import { PlanProvider } from '../contexts/PlanContext'
@@ -33,6 +34,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="zh-CN">
       <body>
         <LanguageProvider>
+          <ToastProvider>
           <DisclaimerProvider>
             <CompareBasketProvider>
               <LookupProvider>
@@ -50,6 +52,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </LookupProvider>
             </CompareBasketProvider>
           </DisclaimerProvider>
+          </ToastProvider>
         </LanguageProvider>
       </body>
     </html>
