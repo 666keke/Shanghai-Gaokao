@@ -128,7 +128,7 @@ export default function ProfileBody({ target }: { target: ProfileTarget }) {
           {groups.map((g) => {
             const current = g.byYear[viewYear]
             const yearInfo = groupYearInfo(details, g.name, viewYear)
-            const { majors, candidate } = groupMajors(details, g.name, viewYear, latestYear)
+            const { majors, candidate, fromYear } = groupMajors(details, g.name, viewYear, latestYear)
             const tier = rank && current ? classify(current, rank) : null
             const meta = [
               yearInfo.plan ? c(`计划 ${yearInfo.plan} 人`, `Plan ${yearInfo.plan}`) : null,
@@ -141,6 +141,7 @@ export default function ProfileBody({ target }: { target: ProfileTarget }) {
                   <h5>{g.no}{c(' 组', ' group')}</h5>
                   {tier && <TierBadge tier={tier} />}
                   {candidate && majors.length > 0 && <span className="tag" title={c('专业清单为候选，未经官方逐组确认', 'Candidate list, not officially confirmed')}>{c('候选', 'Candidate')}</span>}
+                  {fromYear !== viewYear && majors.length > 0 && <span className="tag" title={c(`${viewYear} 年专业目录尚未收录`, `${viewYear} catalogue not collected yet`)}>{c(`${fromYear} 年专业`, `${fromYear} majors`)}</span>}
                   <span className="meta num">{current ? `${viewYear} · ${fmt(current.最低排名)}` : `${viewYear} ${c('无记录', 'no record')}`}</span>
                   <PlanButton group={g.name} variant="button" />
                 </div>

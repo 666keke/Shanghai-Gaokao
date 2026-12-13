@@ -4,11 +4,27 @@
 // stores a university table plus one short array per record (trailing nulls dropped), and
 // lib/data.ts expands it back into identical AdmissionRecord objects (组名 = 院校名(组号)).
 // Runs before `dev` and `build`; it verifies the round trip before writing.
+//
+// Universities that changed short name (data-sources/university-renames.json) are written under
+// their current name, so the site shows one continuous history; data.json keeps the official names.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
-const source = JSON.parse(readFileSync(`${root}public/data.json`, 'utf8'))
+const official = JSON.parse(readFileSync(`${root}public/data.json`, 'utf8'))
+const renames = Object.fromEntries(
+  Object.entries(JSON.parse(readFileSync(`${root}data-sources/university-renames.json`, 'utf8'))).filter(([k]) => !k.startsWith('_')),
+)
+const source = official.map((r) => {
+  const uni = renames[r.院校名]
+  return uni ? { ...r, 院校名: uni, 组名: `${uni}(${r.组号})` } : r
+})
+const seen = new Set()
+for (const r of source) {
+  const key = `${r.组名}|${r.年份}`
+  if (seen.has(key)) throw new Error(`Rename collision: ${key}`)
+  seen.add(key)
+}
 
 // Order matters: lib/data.ts reads the same positions.
 const NUMERIC = ['语文数学合计', '外语', '选考最高', '选考次高', '选考最低', '加分', '最低排名']
@@ -52,4 +68,5 @@ if (back.length !== source.length || back.some((r, i) => canonical(r) !== canoni
 
 const text = JSON.stringify(compact)
 writeFileSync(`${root}public/data.min.json`, text)
-console.log(`compact-data: ${source.length} records, ${(readFileSync(`${root}public/data.json`).length / 1024).toFixed(0)} KB → ${(text.length / 1024).toFixed(0)} KB`)
+const renamed = official.filter((r) => renames[r.院校名]).length
+console.log(`compact-data: ${source.length} records (${renamed} under renamed universities), ${(readFileSync(`${root}public/data.json`).length / 1024).toFixed(0)} KB → ${(text.length / 1024).toFixed(0)} KB`)

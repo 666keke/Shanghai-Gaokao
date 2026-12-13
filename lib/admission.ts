@@ -163,6 +163,8 @@ export interface GroupDetail {
 export interface Details {
   reqs: string[]
   planNotes: Record<string, string>
+  /** The year a group's current major list (`m`) describes; older years live in `h`. */
+  majorsYear?: number
   logo: { cols: number; rows: number; cell: number }
   unis: Record<string, UniversityDetail>
   groups: Record<string, GroupDetail>
@@ -184,11 +186,18 @@ export function groupYearInfo(details: Details | null, group: string, year: numb
   }
 }
 
-export function groupMajors(details: Details | null, group: string, year: number, latestYear: number) {
+/**
+ * A group's majors for a year. `m` belongs to `details.majorsYear`; older years live in `h`.
+ * For years after it (published lists not collected yet) the latest known list is returned with
+ * `fromYear` set, so the UI can label it as a reference rather than that year's catalogue.
+ */
+export function groupMajors(details: Details | null, group: string, year: number, latestYear: number): { majors: string[]; candidate: boolean; fromYear: number } {
   const entry = details?.groups[group]
-  if (!entry) return { majors: [] as string[], candidate: false }
-  if (year === latestYear) return { majors: entry.m || [], candidate: false }
-  return { majors: entry.h?.[String(year)] || [], candidate: entry.s?.[String(year)] === 'candidate' }
+  const majorsYear = details?.majorsYear ?? latestYear
+  if (!entry) return { majors: [], candidate: false, fromYear: year }
+  if (year === majorsYear) return { majors: entry.m || [], candidate: false, fromYear: year }
+  if (year > majorsYear && entry.m?.length) return { majors: entry.m, candidate: false, fromYear: majorsYear }
+  return { majors: entry.h?.[String(year)] || [], candidate: entry.s?.[String(year)] === 'candidate', fromYear: year }
 }
 
 const reqYearCache = new WeakMap<Details, Map<number, boolean>>()

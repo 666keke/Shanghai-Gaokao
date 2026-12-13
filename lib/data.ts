@@ -74,7 +74,7 @@ function indexRecords(records: AdmissionRecord[]) {
     index = {
       records,
       years,
-      latestYear: years[0] ?? 2025,
+      latestYear: years[0] ?? new Date().getFullYear() - 1,
       byYear,
       universities: Array.from(universities).sort((a, b) => a.localeCompare(b, 'zh-CN')),
     }
@@ -119,6 +119,12 @@ export function whenDataSettled(): Promise<void> | null {
 export function useAdmissionData(): AdmissionData {
   const { data, error } = useJson<AdmissionRecord[]>('/data.min.json', expandRecords)
   return useMemo(() => ({ ...indexRecords(data ?? EMPTY), loading: !data && !error, error }), [data, error])
+}
+
+/** The year to show: the chosen one if the data has it, else the newest (0 means "newest"). */
+export function useResolvedYear(selectedYear: number): number {
+  const { years, latestYear } = useAdmissionData()
+  return years.length && !years.includes(selectedYear) ? latestYear : selectedYear
 }
 
 export function useDetails(): Details | null {

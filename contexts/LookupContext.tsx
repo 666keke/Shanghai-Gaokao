@@ -30,7 +30,8 @@ const STORAGE_KEY = 'gaokao_query_v1'
 export function LookupProvider({ children }: { children: ReactNode }) {
   const [hydrated, setHydrated] = useState(false)
   const [userRanking, setUserRanking] = useState('')
-  const [selectedYear, setSelectedYear] = useState(2025)
+  // 0 = the newest year in the data (resolved by useResolvedYear), so new data years apply by default.
+  const [selectedYear, setSelectedYear] = useState(0)
   const [subjects, setSubjects] = useState<string[]>([])
   const [safetyFilter, setSafetyFilter] = useState<SafetyFilter>('all')
   const [searchTerm, setSearchTerm] = useState('')
@@ -38,10 +39,12 @@ export function LookupProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') as { rank?: string; year?: number; subjects?: string[] } | null
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') as { v?: number; rank?: string; year?: number; subjects?: string[] } | null
       if (saved) {
         if (typeof saved.rank === 'string' && /^\d{0,7}$/.test(saved.rank)) setUserRanking(saved.rank)
-        if (typeof saved.year === 'number' && saved.year >= 2020 && saved.year <= 2100) setSelectedYear(saved.year)
+        // Older saves always stored the then-default 2025; treat that as "newest" so 2026+ data shows.
+        const legacyDefault = !saved.v && saved.year === 2025
+        if (typeof saved.year === 'number' && saved.year >= 2020 && saved.year <= 2100 && !legacyDefault) setSelectedYear(saved.year)
         if (Array.isArray(saved.subjects)) setSubjects(saved.subjects.filter((s) => SUBJECT_KEYS.includes(s)).slice(0, 3))
       }
     } catch {
@@ -53,7 +56,7 @@ export function LookupProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!hydrated) return
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ rank: userRanking, year: selectedYear, subjects }))
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ v: 2, rank: userRanking, year: selectedYear, subjects }))
     } catch {
       /* ignore */
     }

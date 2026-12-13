@@ -284,7 +284,9 @@ function ResultRow({ option: o, year, onOpen }: { option: MatchOption; year: num
       <button type="button" className="plain-main" onClick={onOpen}>
         <span className="title">{o.university} <span className="text-ink-3">{o.groupNo}{c('组', '')}</span></span>
         <span className="sub sub-mobile">{sub}</span>
-        <span className="sub sub-req">{req ? c(`限选 ${req}`, `Requires ${req}`) : c('不限选科', 'No subject requirement')}</span>
+        <span className="sub sub-req">
+          {req ? c(`限选 ${req}`, `Requires ${req}`) : info.req ? c('不限选科', 'No subject requirement') : <span className="text-ink-3/70">{c('限选未收录', 'Requirement not collected')}</span>}
+        </span>
       </button>
       <span className="col-cutoff num">{displayScore(o.cutoff)}</span>
       <span className="col-plan num">{info.plan ?? '—'}</span>

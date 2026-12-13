@@ -2,7 +2,7 @@
 
 [简体中文](./README.md)
 
-A web-based admission analysis workbench for Shanghai Gaokao candidates and families. It uses 2020-2024 Shanghai general undergraduate batch admission data to help users start from their citywide rank, inspect reachable major-group ranges, compare risk levels, and review multi-year trends.
+A web-based admission analysis workbench for Shanghai Gaokao candidates and families. It uses 2020–2026 Shanghai general undergraduate batch admission data to help users start from their citywide rank, inspect reachable major-group ranges, compare risk levels, and review multi-year trends.
 
 Live site: [https://666keke.github.io/Shanghai-Gaokao/](https://666keke.github.io/Shanghai-Gaokao/)
 
@@ -75,7 +75,7 @@ Important caveats:
 - University names, major-group numbers, and admission scopes may change each year. Always verify with current official documents before submitting applications.
 - The home-page distribution visualization is based on historical admission cutoff ranks, not the full examinee population.
 
-Supplementary data in `public/details.json` (plans, subject requirements, majors, full names, aliases, intros, logo positions) is generated from `data-sources/` with `python3 scripts/build_details.py`; logos come from the sprite `data-sources/univ_logos.webp`, split into `public/logos/<position>.webp` by `python3 scripts/split_logos.py`. The admission data is served as `public/data.min.json`, generated from `public/data.json` by `scripts/compact-data.mjs` before every `dev`/`build`.
+Supplementary data in `public/details.json` (plans, subject requirements, majors, full names, aliases, intros, logo positions) is generated from `data-sources/` with `python3 scripts/build_details.py`; logos come from the sprite `data-sources/univ_logos.webp`, split into `public/logos/<position>.webp` by `python3 scripts/split_logos.py`. The admission data is served as `public/data.min.json`, generated from `public/data.json` by `scripts/compact-data.mjs` before every `dev`/`build` (renamed universities are merged under their current name per `data-sources/university-renames.json`). See `data-sources/DATA-AUDIT.md` for the data audit, 2026 sources and known gaps.
 
 ## Tech Stack
 

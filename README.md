@@ -2,7 +2,7 @@
 
 [English](./README.en.md)
 
-一个面向上海高考考生和家长的志愿分析工作台。它基于 2020-2024 年上海本科普通批投档数据，帮助用户从自己的全市位次出发，快速看到可选专业组范围、风险层级和多年趋势。
+一个面向上海高考考生和家长的志愿分析工作台。它基于 2020–2026 年上海本科普通批投档数据，帮助用户从自己的全市位次出发，快速看到可选专业组范围、风险层级和多年趋势。
 
 在线访问：[https://666keke.github.io/Shanghai-Gaokao/](https://666keke.github.io/Shanghai-Gaokao/)
 
@@ -22,7 +22,7 @@
 - **院校对比**：在位次查询结果里点图表按钮，把专业组或整所院校加入 `/trends/` 院校对比（各最多 6 个），也可在对比页直接搜索添加；院校档案里可一键“查看走势”。
 - **专业组取舍**：在院校分析里可隐藏暂时不看的专业组，图表会随之更新。
 - **移动端表格优化**：对比表在手机上使用更紧凑的卡片组织，减少横向滚动成本。
-- **选科过滤**：选满 3 门选考科目后，按专业组限选要求过滤匹配结果（2024 年限选数据不完整时自动提示）。
+- **选科过滤**：选满 3 门选考科目后，按专业组限选要求过滤匹配结果（2024、2026 年限选数据不完整，未公布限选的组按可报处理）。
 - **招生计划与组内专业**：结果行显示计划人数与限选科目；院校档案列出每个专业组的专业清单（往年候选清单会标注）。
 - **院校档案**：点击任意院校，查看校徽、概况、平均位次走势、全校在沪计划和各专业组逐年数据。
 - **简称搜索**：支持全称、简称与常用叫法（如“上交”“华师大”），优先显示最匹配的结果。
@@ -75,7 +75,7 @@
 - 院校名称、专业组编号和招生范围每年都可能调整，正式填报前必须以当年官方文件为准。
 - 首页的分布图基于历史投档最低排名分布，不是全体考生人数分布。
 
-补充数据 `public/details.json`（招生计划、限选科目、组内专业、院校全称/简称/简介、校徽位置）由 `python3 scripts/build_details.py` 从 `data-sources/` 生成；校徽精灵图 `data-sources/univ_logos.webp` 由 `python3 scripts/split_logos.py` 拆分为 `public/logos/<位置>.webp`。网站读取的录取数据为 `public/data.min.json`，由 `scripts/compact-data.mjs` 在每次 `dev`/`build` 前从 `public/data.json` 生成。
+补充数据 `public/details.json`（招生计划、限选科目、组内专业、院校全称/简称/简介、校徽位置）由 `python3 scripts/build_details.py` 从 `data-sources/` 生成；校徽精灵图 `data-sources/univ_logos.webp` 由 `python3 scripts/split_logos.py` 拆分为 `public/logos/<位置>.webp`。网站读取的录取数据为 `public/data.min.json`，由 `scripts/compact-data.mjs` 在每次 `dev`/`build` 前从 `public/data.json` 生成（更名院校按 `data-sources/university-renames.json` 合并到现名）。数据核查记录、2026 年数据来源与仍缺失的数据见 `data-sources/DATA-AUDIT.md`。
 
 ## 技术栈
 

@@ -8,13 +8,14 @@ import { useCopy } from '../../contexts/LanguageContext'
 import { useLookup } from '../../contexts/LookupContext'
 import type { PlanSlot } from '../../contexts/PlanContext'
 import { buildShareDict, encodePlan } from '../../lib/planShare'
-import { useAdmissionData, useDetails } from '../../lib/data'
+import { useAdmissionData, useDetails, useResolvedYear } from '../../lib/data'
 import { fmt, parseRank, subjectLabel } from '../../lib/admission'
 
 /** Build a link that carries the whole plan, so anyone can open it without an account or server. */
 export default function SharePlanLink({ slots }: { slots: PlanSlot[] }) {
   const { zh, c } = useCopy()
-  const { userRanking, selectedYear, subjects } = useLookup()
+  const { userRanking, selectedYear: chosen, subjects } = useLookup()
+  const selectedYear = useResolvedYear(chosen)
   const [open, setOpen] = useState(false)
   const [withQuery, setWithQuery] = useState(true)
   const [url, setUrl] = useState('')

@@ -74,7 +74,11 @@ export default function HomePageClient() {
         <DisclaimerBanner className="mb-8" />
 
         <h1 className="home-title">{c('你的位次，能报哪里', 'Where can your rank take you')}</h1>
-        <p className="home-lead">{c('基于上海本科普通批 2020–2025 年投档数据，按往年最低位次估算。', 'Estimated from Shanghai undergraduate-batch cutoff ranks, 2020–2025.')}</p>
+        <p className="home-lead">{(() => {
+          // Year range follows the data (newest first in data.years).
+          const span = data.years.length ? `${data.years[data.years.length - 1]}–${data.years[0]}` : '2020–2026'
+          return c(`基于上海本科普通批 ${span} 年投档数据，按往年最低位次估算。`, `Estimated from Shanghai undergraduate-batch cutoff ranks, ${span}.`)
+        })()}</p>
 
         <div className={`home-input ${locked ? 'is-locked' : ''}`}>
           <Search className="h-5 w-5" aria-hidden="true" />

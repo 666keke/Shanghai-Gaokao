@@ -124,6 +124,7 @@ export default function SlotEditor({ slot: current, index, info, onClose }: { sl
                         <p className="major-tray-label">
                           {c(`组内专业 · ${pool.length} 个`, `Majors in this group · ${pool.length}`)}
                           {info?.majorsCandidate && <span className="tag">{c('候选清单', 'Candidate list')}</span>}
+                          {info?.majorsReferenceYear && <span className="tag">{c(`${info.majorsReferenceYear} 年专业，仅供参考`, `${info.majorsReferenceYear} list, for reference`)}</span>}
                           {full && <span className="ml-auto">{c('已填满 4 个，点已选专业可取消', 'All 4 filled; tap one to remove')}</span>}
                         </p>
                         <div className="major-pool">

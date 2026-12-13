@@ -2,13 +2,14 @@
 
 import { useState } from 'react'
 import { SUBJECTS, subjectLabel, yearHasRequirements } from '../lib/admission'
-import { useDetails } from '../lib/data'
+import { useDetails, useResolvedYear } from '../lib/data'
 import { useCopy } from '../contexts/LanguageContext'
 import { useLookup } from '../contexts/LookupContext'
 
 /** True when three subjects are picked and the year publishes group requirements. */
 export function useSubjectFilter() {
-  const { subjects, selectedYear } = useLookup()
+  const { subjects, selectedYear: chosen } = useLookup()
+  const selectedYear = useResolvedYear(chosen)
   const details = useDetails()
   const hasData = yearHasRequirements(details, selectedYear)
   return { active: subjects.length === 3 && hasData, hasData, subjects, details }
@@ -16,7 +17,8 @@ export function useSubjectFilter() {
 
 export default function SubjectPicker({ compact = false }: { compact?: boolean }) {
   const { zh, c } = useCopy()
-  const { subjects, setSubjects, selectedYear } = useLookup()
+  const { subjects, setSubjects, selectedYear: chosen } = useLookup()
+  const selectedYear = useResolvedYear(chosen)
   const { active, hasData, details } = useSubjectFilter()
   const [limitHit, setLimitHit] = useState(false)
 

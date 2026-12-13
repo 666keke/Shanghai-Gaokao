@@ -17,6 +17,8 @@ export interface SlotInfo {
   reqOk: boolean | null
   availableMajors: string[]
   majorsCandidate: boolean
+  /** Set when the major list is an earlier year's (that year's catalogue is not collected yet). */
+  majorsReferenceYear: number | null
   flags: { level: Level; text: string }[]
 }
 
@@ -79,7 +81,7 @@ export function diagnosePlan({
     const req = y.req && y.req !== '不限科目' ? y.req : null
     // A custom group's requirement is the user's own entry, so it can be checked even without year data.
     const reqOk = req && (custom ? subjects.length === 3 : subjectsKnown) ? meetsRequirement(req, subjects) : null
-    const { majors, candidate } = custom ? { majors: [] as string[], candidate: false } : groupMajors(details, slot.group, year, latestYear)
+    const { majors, candidate, fromYear } = custom ? { majors: [] as string[], candidate: false, fromYear: year } : groupMajors(details, slot.group, year, latestYear)
     const flags: SlotInfo['flags'] = []
 
     if (custom) {
@@ -94,7 +96,7 @@ export function diagnosePlan({
     if (y.plan !== null && y.plan <= 2) flags.push({ level: 'tip', text: c(`计划仅 ${y.plan} 人，位次波动可能较大`, `Only ${y.plan} seats; cutoffs swing more`) })
 
     counts[tier ?? 'none'] += 1
-    info[slot.id] = { record, refRank, custom: !!custom, tier, margin, plan: y.plan, req, reqOk, availableMajors: majors, majorsCandidate: candidate, flags }
+    info[slot.id] = { record, refRank, custom: !!custom, tier, margin, plan: y.plan, req, reqOk, availableMajors: majors, majorsCandidate: candidate, majorsReferenceYear: fromYear !== year ? fromYear : null, flags }
   })
 
   const filled = slots.length
