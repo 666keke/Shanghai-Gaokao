@@ -10,7 +10,8 @@ re-keys everything by 院校名 / 组名 so the web app can join on names.
 
 The index-keyed sources were built from the 2020–2025 rows, so those joins use only
 rows up to SOURCE_LAST_YEAR; later years (2026 onwards) are appended without shifting
-any index. Later-year details come from name-keyed files instead (see YEAR_REQUIREMENTS).
+any index. Later-year details come from name-keyed files instead (catalogue-2026.json, with the
+vacancy-table requirements in group-requirements-2026.json as a fallback).
 
 Run:  python3 scripts/build_details.py
 """
@@ -26,7 +27,10 @@ TARGET = ROOT / "public" / "details.json"
 
 # Last year covered by the index-keyed minitool sources, and the year group-majors.json describes.
 SOURCE_LAST_YEAR = 2025
-MAJORS_YEAR = 2025
+SOURCE_MAJORS_YEAR = 2025
+# The year of each group's current major list ("m"); older lists live in "h".
+MAJORS_YEAR = 2026
+CATALOGUE = {"2026": "catalogue-2026.json"}
 
 # Name-keyed subject requirements for years after the minitool sources: {year: file}.
 YEAR_REQUIREMENTS = {"2026": "group-requirements-2026.json"}
@@ -47,7 +51,7 @@ PLAN_NOTES = {
     "2023": "2023 组级计划按官方组代码与专业代码顺序重建（1181/1362 组）；标有「据专业表重建」的组为重建结果。",
     "2024": "2024 仅部分院校有公开组级计划（115/1353 组有计划，183 组有限选）；专业清单为行序校验候选（316 组）。",
     "2025": "2025 计划与限选由官方组代码对齐（1538/1538 组）。",
-    "2026": "2026 收录考试院投档线与位次；组级计划未公开，限选仅含两轮征求志愿缺额表中的组（80/1843 组），其余组限选未收录。",
+    "2026": "2026 计划、限选与组内专业取自《2026 年上海市普通高等学校招生专业目录》（1843/1843 组），每所院校各组计划之和均与目录院校总计划一致。",
 }
 
 # Colloquial nicknames families actually type; added on top of the source aliases.
@@ -180,15 +184,35 @@ def main() -> None:
             group(idx).setdefault("p", {})[str(year)] = record
 
     by_name = {name: i for i, name in enumerate(group_names)}
-    for year, file in YEAR_REQUIREMENTS.items():
-        for name, req in (load(file) or {}).items():
+
+    def req_id(req):
+        if req not in req_index:
+            req_index[req] = len(reqs)
+            reqs.append(req)
+        return req_index[req]
+
+    # Catalogue years: plan and requirement per group (name-keyed); the official vacancy tables
+    # fill requirements the catalogue OCR could not read.
+    vacancy = {"2026": load("group-requirements-2026.json") or {}}
+    catalogue_majors = {}
+    for year, file in CATALOGUE.items():
+        doc = load(file) or {}
+        for name, info in doc.get("groups", {}).items():
             if name not in by_name:
                 continue
-            if req not in req_index:
-                req_index[req] = len(reqs)
-                reqs.append(req)
-            # Plan count unknown (0) until a group-level plan is published.
-            group(by_name[name]).setdefault("p", {})[year] = [0, req_index[req]]
+            req = info.get("req") or vacancy.get(year, {}).get(name) or ""
+            if not info.get("plan") and not req:
+                continue
+            group(by_name[name]).setdefault("p", {})[year] = [int(info.get("plan") or 0), req_id(req)]
+            if info.get("majors") and int(year) == MAJORS_YEAR:
+                catalogue_majors[name] = info["majors"]
+        for uni, total in doc.get("schools", {}).items():
+            if uni in uni_out and total:
+                uni_out[uni].setdefault("p", {})[year] = total
+    for year, reqs_by_name in vacancy.items():
+        for name, req in reqs_by_name.items():
+            if name in by_name and year not in group(by_name[name]).get("p", {}):
+                group(by_name[name]).setdefault("p", {})[year] = [0, req_id(req)]
 
     for key, value in majors.items():
         if value and int(key) < len(group_names):
@@ -201,6 +225,15 @@ def main() -> None:
         for key, value in by_group.items():
             if value and int(key) < len(group_names):
                 group(int(key)).setdefault("s", {})[year] = value
+
+    # The source "current" lists describe SOURCE_MAJORS_YEAR; file them as history and use the
+    # catalogue's lists as the current ones.
+    if MAJORS_YEAR != SOURCE_MAJORS_YEAR:
+        for entry in group_out.values():
+            if "m" in entry:
+                entry.setdefault("h", {})[str(SOURCE_MAJORS_YEAR)] = entry.pop("m")
+        for name, majors_list in catalogue_majors.items():
+            group(by_name[name])["m"] = majors_list
 
     merge_renamed(uni_out, group_out)
     refresh_intro_stats(uni_out, rows)

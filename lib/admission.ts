@@ -188,16 +188,20 @@ export function groupYearInfo(details: Details | null, group: string, year: numb
 
 /**
  * A group's majors for a year. `m` belongs to `details.majorsYear`; older years live in `h`.
- * For years after it (published lists not collected yet) the latest known list is returned with
+ * When a year has no list (not collected), the most recent earlier list is returned with
  * `fromYear` set, so the UI can label it as a reference rather than that year's catalogue.
  */
 export function groupMajors(details: Details | null, group: string, year: number, latestYear: number): { majors: string[]; candidate: boolean; fromYear: number } {
   const entry = details?.groups[group]
   const majorsYear = details?.majorsYear ?? latestYear
   if (!entry) return { majors: [], candidate: false, fromYear: year }
-  if (year === majorsYear) return { majors: entry.m || [], candidate: false, fromYear: year }
-  if (year > majorsYear && entry.m?.length) return { majors: entry.m, candidate: false, fromYear: majorsYear }
-  return { majors: entry.h?.[String(year)] || [], candidate: entry.s?.[String(year)] === 'candidate', fromYear: year }
+  if (year === majorsYear && entry.m?.length) return { majors: entry.m, candidate: false, fromYear: year }
+  const own = entry.h?.[String(year)]
+  if (own?.length) return { majors: own, candidate: entry.s?.[String(year)] === 'candidate', fromYear: year }
+  // Nothing for this year: fall back to the newest earlier list (labelled by the caller).
+  const earlier = Object.keys(entry.h || {}).map(Number).filter((y) => y < year).sort((a, b) => b - a)[0]
+  if (earlier && year >= majorsYear - 1) return { majors: entry.h![String(earlier)], candidate: entry.s?.[String(earlier)] === 'candidate', fromYear: earlier }
+  return { majors: [], candidate: false, fromYear: year }
 }
 
 const reqYearCache = new WeakMap<Details, Map<number, boolean>>()
