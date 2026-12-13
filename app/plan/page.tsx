@@ -17,6 +17,7 @@ import { useAdmissionData, useDetails } from '../../lib/data'
 import { TIER_COPY, displayScore, fmt, parseRank, requirementLabel, subjectLabel, type Tier } from '../../lib/admission'
 import { diagnosePlan, sortByMargin, type Diagnosis, type Level, type SlotInfo } from '../../lib/plan'
 import PageHeader from '../../components/ui/PageHeader'
+import EmptyState from '../../components/ui/EmptyState'
 import TierBadge from '../../components/ui/TierBadge'
 import DisclaimerBanner from '../../components/DisclaimerBanner'
 import SubjectPicker from '../../components/SubjectPicker'
@@ -211,17 +212,16 @@ export default function PlanPage() {
         {!plan.hydrated || data.loading ? (
           <div className="grid gap-2">{Array.from({ length: 4 }, (_, i) => <div key={i} className="skeleton h-24" />)}</div>
         ) : plan.slots.length === 0 ? (
-          <div className="empty card">
-            <span className="empty-icon"><ClipboardList className="h-6 w-6" /></span>
-            <div className="max-w-sm">
-              <p className="font-semibold text-ink">{c('还没有志愿', 'No choices yet')}</p>
-              <p className="mt-1 text-[13px]">{c('从位次查询结果点“＋”加入，或直接搜索添加。系统会检查冲稳保梯度、排序和选科要求。', 'Add groups from lookup results or search here. The plan is checked for tier mix, order and subject requirements.')}</p>
-            </div>
-            <div className="flex flex-wrap justify-center gap-2">
+          <EmptyState
+            icon={<ClipboardList />}
+            title={c('还没有添加志愿', 'No choices yet')}
+            actions={<>
               <Link href={rank ? `/lookup?ranking=${rank}&year=${year}` : '/lookup'} className="btn btn-outline"><ListFilter className="h-4 w-4" />{c('去位次查询', 'Open lookup')}</Link>
               <button type="button" className="btn btn-primary" disabled={locked || data.loading} onClick={() => setPickerOpen(true)}><Plus className="h-4 w-4" />{c('搜索添加', 'Search & add')}</button>
-            </div>
-          </div>
+            </>}
+          >
+            {c('从位次查询结果点“＋”加入或直接搜索，自动检查冲稳保、排序和选科。', 'Add from lookup results or search here; tier mix, order and subjects are checked.')}
+          </EmptyState>
         ) : (
           <Reorder.Group axis="y" values={plan.slots} onReorder={plan.setSlots} className="slot-list" as="ol">
             {plan.slots.map((slot, i) => (

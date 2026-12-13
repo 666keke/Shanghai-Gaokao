@@ -5,21 +5,10 @@ import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YA
 import { useReducedMotion } from 'framer-motion'
 import { ArrowDownRight, ArrowUpRight, Minus } from 'lucide-react'
 import { useCopy } from '../contexts/LanguageContext'
-import { SERIES_COLORS, fmt, type AdmissionRecord } from '../lib/admission'
-import { niceRankAxis, shortRank } from '../lib/chart'
+import { SERIES_COLORS, fmt } from '../lib/admission'
+import { averageRankByYear, niceRankAxis, shortRank } from '../lib/chart'
 
-type Mode = 'university' | 'majorGroup'
-type Row = Pick<AdmissionRecord, '院校名' | '组名' | '年份' | '最低排名'>
-
-/** University mode: mean of its groups' cutoff ranks; group mode: the group's cutoff rank. */
-export function averageRankByYear(data: Row[], item: string, mode: Mode, yearsAsc: number[]) {
-  return yearsAsc.map((year) => {
-    const ranks = data
-      .filter((r) => r.年份 === year && r.最低排名 && (mode === 'university' ? r.院校名 === item : r.组名 === item))
-      .map((r) => r.最低排名!)
-    return { year, value: ranks.length ? Math.round(ranks.reduce((s, v) => s + v, 0) / ranks.length) : null }
-  })
-}
+import type { TrendMode as Mode, TrendRow as Row } from '../lib/chart'
 
 function ChartTooltip({ active, payload, label }: TooltipProps<number, string>) {
   if (!active || !payload?.length) return null

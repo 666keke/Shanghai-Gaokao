@@ -75,7 +75,7 @@ Important caveats:
 - University names, major-group numbers, and admission scopes may change each year. Always verify with current official documents before submitting applications.
 - The home-page distribution visualization is based on historical admission cutoff ranks, not the full examinee population.
 
-Supplementary data in `public/details.json` (plans, subject requirements, majors, full names, aliases, intros, logo positions) is generated from `data-sources/` with `python3 scripts/build_details.py`; logos live in the sprite `public/univ_logos.webp`.
+Supplementary data in `public/details.json` (plans, subject requirements, majors, full names, aliases, intros, logo positions) is generated from `data-sources/` with `python3 scripts/build_details.py`; logos come from the sprite `data-sources/univ_logos.webp`, split into `public/logos/<position>.webp` by `python3 scripts/split_logos.py`. The admission data is served as `public/data.min.json`, generated from `public/data.json` by `scripts/compact-data.mjs` before every `dev`/`build`.
 
 ## Tech Stack
 

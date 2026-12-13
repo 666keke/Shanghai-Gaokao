@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
+import { keepToasts } from '../../lib/utils'
 import { ArrowLeft, Check, PencilLine, Plus, Search, X } from 'lucide-react'
 import { useCopy } from '../../contexts/LanguageContext'
 import { MAX_SLOTS, customGroupKey, usePlan } from '../../contexts/PlanContext'
@@ -37,7 +38,7 @@ export default function GroupPicker({ open, onOpenChange, records, rank, year }:
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Overlay className="overlay" />
-        <Dialog.Content className="sheet">
+        <Dialog.Content onInteractOutside={keepToasts} className="sheet">
           <div className="sheet-grip" aria-hidden="true" />
           <div className="sheet-head">
             <div className="flex min-w-0 items-center gap-1">
@@ -67,6 +68,7 @@ export default function GroupPicker({ open, onOpenChange, records, rank, year }:
                 onChange={setFilter}
                 options={(['all', 'risky', 'moderate', 'safe'] as Filter[]).map((f) => ({
                   value: f,
+                  tone: f === 'all' ? undefined : f,
                   label: f === 'all' ? c('全部', 'All') : <span className="seg-label" data-tier={f}><span className="seg-icon"><TierIcon tier={f as Tier} /></span>{zh ? TIER_COPY[f as Tier].zh : TIER_COPY[f as Tier].en}</span>,
                 }))}
               />
@@ -167,14 +169,16 @@ function CustomGroupForm({ initialName, records, rank, onDone }: { initialName: 
               ))}
             </div>
             {subjects.length > 1 && (
-              <div className="seg mt-3" role="radiogroup" aria-label={c('要求方式', 'Requirement type')}>
-                {[true, false].map((v) => (
-                  <button key={String(v)} type="button" role="radio" aria-checked={all === v} className="seg-item" onClick={() => setAll(v)}>
-                    {all === v && <span className="seg-thumb" />}
-                    <span className="seg-text">{v ? c('须全部选考', 'All required') : c('选考其一即可', 'Any one')}</span>
-                  </button>
-                ))}
-              </div>
+              <Segmented<'all' | 'any'>
+                className="mt-3"
+                label={c('要求方式', 'Requirement type')}
+                value={all ? 'all' : 'any'}
+                onChange={(v) => setAll(v === 'all')}
+                options={[
+                  { value: 'all', label: c('须全部选考', 'All required') },
+                  { value: 'any', label: c('选考其一即可', 'Any one') },
+                ]}
+              />
             )}
           </div>
         </>

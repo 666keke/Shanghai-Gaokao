@@ -75,7 +75,7 @@
 - 院校名称、专业组编号和招生范围每年都可能调整，正式填报前必须以当年官方文件为准。
 - 首页的分布图基于历史投档最低排名分布，不是全体考生人数分布。
 
-补充数据 `public/details.json`（招生计划、限选科目、组内专业、院校全称/简称/简介、校徽位置）由 `python3 scripts/build_details.py` 从 `data-sources/` 生成；校徽精灵图为 `public/univ_logos.webp`。
+补充数据 `public/details.json`（招生计划、限选科目、组内专业、院校全称/简称/简介、校徽位置）由 `python3 scripts/build_details.py` 从 `data-sources/` 生成；校徽精灵图 `data-sources/univ_logos.webp` 由 `python3 scripts/split_logos.py` 拆分为 `public/logos/<位置>.webp`。网站读取的录取数据为 `public/data.min.json`，由 `scripts/compact-data.mjs` 在每次 `dev`/`build` 前从 `public/data.json` 生成。
 
 ## 技术栈
 

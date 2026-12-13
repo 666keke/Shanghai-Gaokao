@@ -1,3 +1,5 @@
+import type { AdmissionRecord } from './admission'
+
 /** Round axis bounds and evenly spaced ticks (1/2/2.5/5 × 10ⁿ) for rank charts. */
 export function niceRankAxis(values: number[], targetTicks = 4): { domain: [number, number]; ticks: number[] } {
   const finite = values.filter((v) => Number.isFinite(v))
@@ -24,3 +26,17 @@ export function shortRank(value: number, zh: boolean) {
   if (zh) return `${(value / 10000).toFixed(value % 10000 === 0 ? 0 : 1)}万`
   return `${Math.round(value / 1000)}k`
 }
+
+export type TrendMode = 'university' | 'majorGroup'
+export type TrendRow = Pick<AdmissionRecord, '院校名' | '组名' | '年份' | '最低排名'>
+
+/** University mode: mean of its groups' cutoff ranks; group mode: the group's cutoff rank. */
+export function averageRankByYear(data: TrendRow[], item: string, mode: TrendMode, yearsAsc: number[]) {
+  return yearsAsc.map((year) => {
+    const ranks = data
+      .filter((r) => r.年份 === year && r.最低排名 && (mode === 'university' ? r.院校名 === item : r.组名 === item))
+      .map((r) => r.最低排名!)
+    return { year, value: ranks.length ? Math.round(ranks.reduce((s, v) => s + v, 0) / ranks.length) : null }
+  })
+}
+

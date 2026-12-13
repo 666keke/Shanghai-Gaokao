@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
+import { keepToasts } from '../lib/utils'
 import { Download, Share2, X } from 'lucide-react'
 import { useCopy } from '../contexts/LanguageContext'
 import type { Tier } from '../lib/admission'
@@ -612,7 +613,7 @@ export default function ShareCardButton({
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="overlay" />
-        <Dialog.Content className="sheet" aria-describedby={undefined}>
+        <Dialog.Content onInteractOutside={keepToasts} className="sheet" aria-describedby={undefined}>
           <div className="sheet-grip" aria-hidden="true" />
           <div className="sheet-head">
             <Dialog.Title>{c('分享卡片', 'Share card')}</Dialog.Title>

@@ -1,38 +1,38 @@
 'use client'
 
-import type { CSSProperties } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { useDetails } from '../../lib/data'
 import { assetPath } from '../../lib/utils'
 
-const SPRITE = assetPath('/univ_logos.webp')
+const BASE = assetPath('/logos/')
 
-/** University logo from the shared sprite, or a monogram when none exists. */
+/**
+ * University logo (one ~2 KB file each, lazy-loaded), or a monogram when there is none or it
+ * fails to load. The monogram also shows underneath while the image arrives.
+ */
 export default function UniLogo({ name, size = 32 }: { name: string; size?: number }) {
   const details = useDetails()
   const position = details?.unis[name]?.l
-  const box: CSSProperties = { width: size, height: size }
-
-  if (details && position !== undefined) {
-    const { cols, rows } = details.logo
-    const col = position % cols
-    const row = Math.floor(position / cols)
-    return (
-      <span
-        aria-hidden="true"
-        className="uni-logo"
-        style={{
-          ...box,
-          backgroundImage: `url(${SPRITE})`,
-          backgroundSize: `${cols * size}px ${rows * size}px`,
-          backgroundPosition: `${-col * size}px ${-row * size}px`,
-        }}
-      />
-    )
-  }
+  const [failed, setFailed] = useState(false)
+  const box: CSSProperties = { width: size, height: size, fontSize: Math.round(size * 0.42) }
+  const hasImage = position !== undefined && !failed
 
   return (
-    <span aria-hidden="true" className="uni-logo is-fallback" style={{ ...box, fontSize: Math.round(size * 0.42) }}>
-      {name.slice(0, 1)}
+    <span aria-hidden="true" className={`uni-logo ${hasImage ? '' : 'is-fallback'}`} style={box}>
+      {hasImage ? (
+        <img
+          src={`${BASE}${position}.webp`}
+          alt=""
+          width={size}
+          height={size}
+          loading="lazy"
+          decoding="async"
+          draggable={false}
+          onError={() => setFailed(true)}
+        />
+      ) : (
+        name.slice(0, 1)
+      )}
     </span>
   )
 }

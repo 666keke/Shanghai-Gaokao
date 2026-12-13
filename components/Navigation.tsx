@@ -7,6 +7,7 @@ import { BookOpenCheck, ClipboardList, GraduationCap, Home, Layers, LineChart, L
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { useCopy } from '../contexts/LanguageContext'
 import { useCompareBasket } from '../contexts/CompareBasketContext'
+import { usePlan } from '../contexts/PlanContext'
 import { motionEase, motionTime } from '../lib/motion'
 import { StateSlot } from './ui/Motion'
 import LanguageSelector from './LanguageSelector'
@@ -39,12 +40,31 @@ export default function Navigation() {
   const [scrolled, setScrolled] = useState(false)
   const basketRef = useRef<HTMLDivElement>(null)
 
-  // Hairline under the header only once content scrolls beneath it.
+  // Hairline under the header once content scrolls beneath it, plus a 0–1 "squeeze" progress
+  // over the first stretch of scroll. CSS uses --header-squeeze to compress the header on phones;
+  // it only moves things with transforms and sticky offsets, so the page layout never shifts.
   useEffect(() => {
-    const update = () => setScrolled(window.scrollY > 4)
+    const root = document.documentElement
+    let frame = 0
+    let last = -1
+    const update = () => {
+      frame = 0
+      const y = Math.max(0, window.scrollY)
+      setScrolled(y > 4)
+      const progress = Math.round(Math.min(1, y / 56) * 100) / 100
+      if (progress !== last) {
+        last = progress
+        root.style.setProperty('--header-squeeze', String(progress))
+      }
+    }
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(update) }
     update()
-    window.addEventListener('scroll', update, { passive: true })
-    return () => window.removeEventListener('scroll', update)
+    window.addEventListener('scroll', schedule, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', schedule)
+      cancelAnimationFrame(frame)
+      root.style.removeProperty('--header-squeeze')
+    }
   }, [])
 
   useEffect(() => setBasketOpen(false), [pathname])
@@ -81,6 +101,7 @@ export default function Navigation() {
                   {active && <motion.span layoutId="nav-pill" className="nav-pill" transition={{ duration: reduced ? 0 : motionTime.surface, ease: motionEase.travel }} />}
                   <Icon />
                   <span>{c(item.zh, item.en)}</span>
+                  {item.href === '/plan' && <PlanCount />}
                 </Link>
               )
             })}
@@ -111,6 +132,27 @@ export default function Navigation() {
   )
 }
 
+/** Number of 志愿 in the plan; pops whenever it changes so an add from any page lands somewhere visible. */
+function PlanCount({ badge }: { badge?: boolean }) {
+  const { c } = useCopy()
+  const plan = usePlan()
+  const reduced = useReducedMotion()
+  const n = plan.hydrated ? plan.slots.length : 0
+  if (!n) return null
+  return (
+    <motion.span
+      key={n}
+      className={badge ? 'count-badge' : 'nav-count'}
+      initial={reduced ? false : { scale: 1.45 }}
+      animate={{ scale: 1 }}
+      transition={{ type: 'spring', stiffness: 520, damping: 18 }}
+      aria-label={c(`${n} 个志愿`, `${n} choices`)}
+    >
+      {n}
+    </motion.span>
+  )
+}
+
 function TabBar() {
   const { c } = useCopy()
   const isActive = useActive()
@@ -127,6 +169,7 @@ function TabBar() {
               {active && <motion.span layoutId="tab-pill" className="tab-pill" transition={{ duration: reduced ? 0 : motionTime.surface, ease: motionEase.travel }} />}
               <Icon className="h-5 w-5" strokeWidth={active ? 2.2 : 1.8} />
               {item.href === '/trends' && basket.totalItems > 0 && <span className="count-badge">{basket.totalItems}</span>}
+              {item.href === '/plan' && <PlanCount badge />}
             </span>
             <span>{c(item.zh, item.en)}</span>
           </Link>

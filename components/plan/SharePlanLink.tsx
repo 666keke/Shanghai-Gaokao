@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
+import { keepToasts } from '../../lib/utils'
 import { Check, Copy, Link2, Lock, Share2, X } from 'lucide-react'
 import { useCopy } from '../../contexts/LanguageContext'
 import { useLookup } from '../../contexts/LookupContext'
@@ -62,7 +63,7 @@ export default function SharePlanLink({ slots }: { slots: PlanSlot[] }) {
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="overlay" />
-        <Dialog.Content className="sheet">
+        <Dialog.Content onInteractOutside={keepToasts} className="sheet">
           <div className="sheet-grip" aria-hidden="true" />
           <div className="sheet-head">
             <Dialog.Title>{c('分享志愿表', 'Share plan')}</Dialog.Title>

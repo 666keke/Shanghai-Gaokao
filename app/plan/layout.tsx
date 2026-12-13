@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import DataPreload from '../../components/DataPreload'
 
 export const metadata: Metadata = {
   title: '志愿表｜上海高考志愿分析',
@@ -6,5 +7,5 @@ export const metadata: Metadata = {
 }
 
 export default function PlanLayout({ children }: { children: React.ReactNode }) {
-  return children
+  return <><DataPreload />{children}</>
 }

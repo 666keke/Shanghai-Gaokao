@@ -4,7 +4,9 @@
   "description": "Modern Gaokao University Admission Analytics Platform",
   "private": true,
   "scripts": {
+    "predev": "node scripts/compact-data.mjs",
     "dev": "next dev",
+    "prebuild": "node scripts/compact-data.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
@@ -12,26 +14,12 @@
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.0.5",
-    "@radix-ui/react-select": "^2.0.0",
-    "@radix-ui/react-tabs": "^1.0.4",
-    "@radix-ui/react-tooltip": "^1.0.7",
-    "@react-three/fiber": "^8.18.0",
-    "@shadergradient/react": "^2.4.20",
-    "@supabase/auth-helpers-nextjs": "^0.8.0",
-    "@supabase/supabase-js": "^2.38.0",
-    "camera-controls": "^3.1.2",
-    "class-variance-authority": "^0.7.0",
-    "clsx": "^2.0.0",
     "framer-motion": "^10.16.0",
-    "fuse.js": "^7.1.0",
     "lucide-react": "^0.294.0",
     "next": "^14.0.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
-    "recharts": "^2.8.0",
-    "tailwind-merge": "^2.0.0",
-    "three": "^0.182.0",
-    "three-stdlib": "^2.36.1"
+    "recharts": "^2.8.0"
   },
   "devDependencies": {
     "@types/node": "^20.8.0",

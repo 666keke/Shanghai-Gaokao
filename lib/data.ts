@@ -8,14 +8,15 @@ import { assetPath } from './utils'
 const pending = new Map<string, Promise<unknown>>()
 const loaded = new Map<string, unknown>()
 
-function load<T>(file: string): Promise<T> {
+function load<T>(file: string, transform: (json: any) => T = (json) => json): Promise<T> {
   if (!pending.has(file)) {
     const request = fetch(assetPath(file))
       .then((res) => {
         if (!res.ok) throw new Error(`${file}: ${res.status}`)
         return res.json()
       })
-      .then((json) => {
+      .then((raw) => {
+        const json = transform(raw)
         loaded.set(file, json)
         return json
       })
@@ -28,7 +29,7 @@ function load<T>(file: string): Promise<T> {
   return pending.get(file) as Promise<T>
 }
 
-function useJson<T>(file: string) {
+function useJson<T>(file: string, transform?: (json: any) => T) {
   const [state, setState] = useState<{ data: T | null; error: boolean }>(() => ({
     data: (loaded.get(file) as T) ?? null,
     error: false,
@@ -36,7 +37,7 @@ function useJson<T>(file: string) {
   useEffect(() => {
     if (state.data) return
     let alive = true
-    load<T>(file).then(
+    load<T>(file, transform).then(
       (data) => alive && setState({ data, error: false }),
       () => alive && setState({ data: null, error: true }),
     )
@@ -84,8 +85,39 @@ function indexRecords(records: AdmissionRecord[]) {
 
 const EMPTY: AdmissionRecord[] = []
 
+/** Positions in data.min.json rows; must match scripts/compact-data.mjs. */
+const NUMERIC = ['语文数学合计', '外语', '选考最高', '选考次高', '选考最低', '加分', '最低排名'] as const
+
+/** Expand data.min.json (university table + one array per record) into AdmissionRecords. */
+function expandRecords(json: { unis: string[]; rows: (string | number | null)[][] }): AdmissionRecord[] {
+  const { unis, rows } = json
+  return rows.map((row) => {
+    const at = (i: number) => (row[i] === undefined ? null : row[i])
+    const university = unis[row[0] as number]
+    const cutoff = at(3)
+    const record = {
+      组名: `${university}(${row[1]})`,
+      院校名: university,
+      组号: row[1] as string,
+      投档线: typeof cutoff === 'number' ? String(cutoff) : cutoff,
+      年份: row[2] as number,
+    } as AdmissionRecord
+    NUMERIC.forEach((key, i) => { record[key] = at(4 + i) as number | null })
+    return record
+  })
+}
+
+/**
+ * If the admission data has been requested, resolves once it has arrived (or failed); otherwise
+ * null. For deferring non-essential work without triggering the download on pages that skip it.
+ */
+export function whenDataSettled(): Promise<void> | null {
+  const request = pending.get('/data.min.json')
+  return request ? request.then(() => undefined, () => undefined) : null
+}
+
 export function useAdmissionData(): AdmissionData {
-  const { data, error } = useJson<AdmissionRecord[]>('/data.json')
+  const { data, error } = useJson<AdmissionRecord[]>('/data.min.json', expandRecords)
   return useMemo(() => ({ ...indexRecords(data ?? EMPTY), loading: !data && !error, error }), [data, error])
 }
 

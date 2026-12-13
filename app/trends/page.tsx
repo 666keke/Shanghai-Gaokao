@@ -3,7 +3,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import * as Dialog from '@radix-ui/react-dialog'
-import { Building2, Check, Layers, LineChart, Plus, Search, Table2, X } from 'lucide-react'
+import { keepToasts } from '../../lib/utils'
+import Link from 'next/link'
+import { Building2, Check, Layers, LineChart, ListFilter, Plus, Search, Table2, X } from 'lucide-react'
 import { useCopy } from '../../contexts/LanguageContext'
 import { useDisclaimer } from '../../contexts/DisclaimerContext'
 import { useCompareBasket } from '../../contexts/CompareBasketContext'
@@ -13,12 +15,16 @@ import { motionEase, motionTime } from '../../lib/motion'
 import { PanelSwap, StateSlot } from '../../components/ui/Motion'
 import EmptyState from '../../components/ui/EmptyState'
 import Segmented from '../../components/ui/Segmented'
-import MultiTrendChart, { averageRankByYear } from '../../components/MultiTrendChart'
+import dynamic from 'next/dynamic'
+import { averageRankByYear } from '../../lib/chart'
 import MajorGroupsTable from '../../components/MajorGroupsTable'
 import DisclaimerBanner from '../../components/DisclaimerBanner'
 import ShareCardButton, { type CardSpec } from '../../components/ShareCard'
 import { useOpenProfile } from '../../components/UniversityProfile'
 import PageHeader from '../../components/ui/PageHeader'
+
+// The chart library loads with the chart, not with the page.
+const MultiTrendChart = dynamic(() => import('../../components/MultiTrendChart'), { ssr: false, loading: () => <div className="skeleton h-[300px]" /> })
 
 type Mode = 'university' | 'majorGroup'
 type Panel = 'trend' | 'history'
@@ -150,11 +156,14 @@ export default function ComparePage() {
           <div className="skeleton mt-6 h-80" />
         ) : selected.length === 0 ? (
           <EmptyState
-            icon={<Building2 className="h-6 w-6" />}
-            action={<button type="button" className="btn btn-primary" disabled={!hasAgreed || isLoading} onClick={() => setPickerOpen(true)}><Plus className="h-4 w-4" />{c('开始选择', 'Choose')}</button>}
+            icon={mode === 'university' ? <Building2 /> : <Layers />}
+            title={mode === 'university' ? c('还没有选择院校', 'No universities yet') : c('还没有选择专业组', 'No major groups yet')}
+            actions={<>
+              <Link href="/lookup" className="btn btn-outline"><ListFilter className="h-4 w-4" />{c('去位次查询', 'Open lookup')}</Link>
+              <button type="button" className="btn btn-primary" disabled={!hasAgreed || isLoading} onClick={() => setPickerOpen(true)}><Plus className="h-4 w-4" />{c('搜索添加', 'Search & add')}</button>
+            </>}
           >
-            <p className="font-semibold text-ink">{mode === 'university' ? c('还没有选择院校', 'No universities yet') : c('还没有选择专业组', 'No major groups yet')}</p>
-            <p className="mt-1 text-[13px]">{c('可搜索全称或简称，也可以在位次查询结果里点“对比”。', 'Search by full name or abbreviation, or use “Compare” on lookup results.')}</p>
+            {c('搜索全称或简称添加，或在位次查询结果里点“对比”，最多 6 项。', 'Search by full name or abbreviation, or use “Compare” on lookup results. Up to 6.')}
           </EmptyState>
         ) : (
           <>
@@ -250,7 +259,7 @@ function Picker({ open, onOpenChange, mode }: { open: boolean; onOpenChange: (op
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Overlay className="overlay" />
-        <Dialog.Content className="sheet">
+        <Dialog.Content onInteractOutside={keepToasts} className="sheet">
           <div className="sheet-grip" aria-hidden="true" />
           <div className="sheet-head">
             <Dialog.Title>{mode === 'university' ? c('添加院校', 'Add universities') : c('添加专业组', 'Add major groups')}</Dialog.Title>

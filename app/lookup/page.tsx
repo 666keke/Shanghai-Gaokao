@@ -11,11 +11,14 @@ import { useDetails } from '../../lib/data'
 import { ADMITTED_TIERS, ALL_TIERS, TIER_COPY, displayScore, fmt, groupYearInfo, nameFields, parseRank, requirementLabel, searchBy, type MatchOption } from '../../lib/admission'
 import { MotionCollapse } from '../../components/ui/Motion'
 import CompareMenu from '../../components/CompareMenu'
+import PlanButton from '../../components/plan/PlanButton'
+import { usePlan } from '../../contexts/PlanContext'
 import DisclaimerBanner from '../../components/DisclaimerBanner'
 import SubjectPicker from '../../components/SubjectPicker'
 import ShareCardButton, { type CardSpec } from '../../components/ShareCard'
 import { useOpenProfile } from '../../components/UniversityProfile'
 import PageHeader from '../../components/ui/PageHeader'
+import EmptyState from '../../components/ui/EmptyState'
 import Segmented from '../../components/ui/Segmented'
 import TierIcon from '../../components/ui/TierIcon'
 
@@ -35,7 +38,10 @@ function LookupContent() {
   const [limit, setLimit] = useState(PAGE)
   const [showSubjects, setShowSubjects] = useState(false)
   const [stuck, setStuck] = useState(false)
+  const [tucked, setTucked] = useState(false)
   const sentinel = useRef<HTMLDivElement>(null)
+  const bar = useRef<HTMLElement>(null)
+  const stuckRef = useRef(false)
   const locked = !isLoading && !hasAgreed
   const invalid = userRanking !== '' && !parseRank(userRanking)
 
@@ -55,9 +61,38 @@ function LookupContent() {
   useEffect(() => {
     const el = sentinel.current
     if (!el) return
-    const observer = new IntersectionObserver(([entry]) => setStuck(!entry.isIntersecting), { rootMargin: '-61px 0px 0px 0px' })
+    // The bar sticks under the header: 60px on desktop, squeezed to 48px on phones once scrolled.
+    const headerEdge = window.matchMedia('(max-width: 1023px)').matches ? 49 : 61
+    const observer = new IntersectionObserver(([entry]) => {
+      stuckRef.current = !entry.isIntersecting
+      setStuck(stuckRef.current)
+      if (!stuckRef.current) setTucked(false)
+    }, { rootMargin: `-${headerEdge}px 0px 0px 0px` })
     observer.observe(el)
     return () => observer.disconnect()
+  }, [])
+
+  // Phones: once the bar is stuck, tuck it under the header while scrolling down the results and
+  // bring it back on any scroll up. Never while something inside it has focus (typing).
+  useEffect(() => {
+    const phone = window.matchMedia('(max-width: 1023px)')
+    let lastY = window.scrollY
+    let frame = 0
+    const update = () => {
+      frame = 0
+      const y = window.scrollY
+      const dy = y - lastY
+      if (Math.abs(dy) < 8) return
+      lastY = y
+      const typing = !!bar.current?.contains(document.activeElement)
+      setTucked(phone.matches && stuckRef.current && dy > 0 && !typing)
+    }
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(update) }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      cancelAnimationFrame(frame)
+    }
   }, [])
 
   useEffect(() => {
@@ -121,7 +156,7 @@ function LookupContent() {
         <DisclaimerBanner className="mb-4" />
 
         <div ref={sentinel} aria-hidden="true" />
-        <section className={`query-bar ${stuck ? 'is-stuck' : ''}`} aria-label={c('查询条件', 'Query')}>
+        <section ref={bar} className={`query-bar ${stuck ? 'is-stuck' : ''}`} data-tucked={tucked || undefined} aria-label={c('查询条件', 'Query')}>
           <div className={`query-grid ${locked ? 'pointer-events-none opacity-50' : ''}`}>
             <label className="field">
               <Hash className="h-4 w-4" />
@@ -154,6 +189,7 @@ function LookupContent() {
                 value: t,
                 label: <span className="seg-label" data-tier={t === 'all' ? undefined : t}>{t !== 'all' && <span className="seg-icon"><TierIcon tier={t} /></span>}{tierLabel(t)}</span>,
                 count: fmt(t === 'all' ? reachable : counts[t]),
+                tone: t === 'all' ? undefined : t,
               }))}
             />
           </div>
@@ -165,10 +201,13 @@ function LookupContent() {
         {data.loading ? (
           <div className="mt-6 grid gap-2">{Array.from({ length: 6 }, (_, i) => <div key={i} className="skeleton h-14" />)}</div>
         ) : !rank ? (
-          <div className="empty">
-            <span className="empty-icon"><Hash className="h-6 w-6" /></span>
-            <p>{c('输入全市位次，查看可报专业组', 'Enter your citywide rank to see reachable groups')}</p>
-          </div>
+          <EmptyState
+            icon={<Hash />}
+            title={c('还没有输入位次', 'No rank yet')}
+            actions={<button type="button" className="btn btn-primary" disabled={locked} onClick={() => document.getElementById('ranking')?.focus()}><Hash className="h-4 w-4" />{c('输入位次', 'Enter rank')}</button>}
+          >
+            {c('按往年最低投档位次，列出可报专业组，并分为冲刺、稳妥、安全。', 'Enter your citywide rank to list every reachable group by past cutoff, sorted into reach, moderate and safe.')}
+          </EmptyState>
         ) : (
           <>
             <div className="results-meta">
@@ -202,11 +241,13 @@ function LookupContent() {
                 {filtered.slice(0, limit).map((o) => <ResultRow key={o.group} option={o} year={year} onOpen={() => openProfile(o.university, o.group)} />)}
               </ul>
             ) : (
-              <div className="empty">
-                <span className="empty-icon"><SearchX className="h-6 w-6" /></span>
-                <p>{c('没有符合条件的专业组', 'No matching groups')}</p>
-                <button type="button" className="btn btn-outline btn-sm" onClick={() => { setSafetyFilter('all'); setSearchTerm('') }}>{c('重置筛选', 'Reset filters')}</button>
-              </div>
+              <EmptyState
+                icon={<SearchX />}
+                title={c('没有符合条件的专业组', 'No matching groups')}
+                actions={<button type="button" className="btn btn-outline" onClick={() => { setSafetyFilter('all'); setSearchTerm('') }}><X className="h-4 w-4" />{c('重置筛选', 'Reset filters')}</button>}
+              >
+                {c('试试切换类别、清除搜索，或调整选科。', 'Try another tier, clear the search or adjust subjects.')}
+              </EmptyState>
             )}
 
             {filtered.length > limit && (
@@ -230,6 +271,7 @@ function ResultRow({ option: o, year, onOpen }: { option: MatchOption; year: num
   const { zh, c } = useCopy()
   const details = useDetails()
   const info = groupYearInfo(details, o.group, year)
+  const planned = usePlan().has(o.group)
   const verify = o.tier === 'possiblySafe'
   const req = info.req && info.req !== '不限科目' ? requirementLabel(info.req, zh) : null
   // Phones show cutoff and seats inline; desktop moves them into their own columns.
@@ -238,7 +280,7 @@ function ResultRow({ option: o, year, onOpen }: { option: MatchOption; year: num
     info.plan ? c(`计划 ${info.plan} 人`, `${info.plan} seats`) : null,
   ].filter(Boolean).join(' · ')
   return (
-    <li className="plain-row" data-tier={o.tier}>
+    <li className="plain-row" data-tier={o.tier} data-planned={planned || undefined}>
       <button type="button" className="plain-main" onClick={onOpen}>
         <span className="title">{o.university} <span className="text-ink-3">{o.groupNo}{c('组', '')}</span></span>
         <span className="sub sub-mobile">{sub}</span>
@@ -250,7 +292,10 @@ function ResultRow({ option: o, year, onOpen }: { option: MatchOption; year: num
         <span className="num">{fmt(o.rank)}</span>
         <span className="margin"><TierIcon tier={o.tier} />{verify ? c('待核实', 'verify') : `${o.margin >= 0 ? '+' : ''}${fmt(o.margin)}`}</span>
       </span>
-      <CompareMenu universityName={o.university} groupName={o.group} />
+      <span className="row-actions">
+        <CompareMenu universityName={o.university} groupName={o.group} />
+        <PlanButton group={o.group} />
+      </span>
     </li>
   )
 }
