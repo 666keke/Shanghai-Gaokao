@@ -8,7 +8,7 @@ import { useCopy } from '../contexts/LanguageContext'
 import { useDisclaimer } from '../contexts/DisclaimerContext'
 import { useLookup } from '../contexts/LookupContext'
 import { useMatch } from '../lib/useMatch'
-import { ADMITTED_TIERS, TIER_COPY, displayScore, fmt, groupYearInfo } from '../lib/admission'
+import { ADMITTED_TIERS, TIER_COPY, displayScore, fmt, groupYearInfo, marginLabel, rankLabel } from '../lib/admission'
 import { useDetails } from '../lib/data'
 import ShareCardButton, { type CardSpec } from '../components/ShareCard'
 import { motionEase } from '../lib/motion'
@@ -43,7 +43,7 @@ export default function HomePageClient() {
     hero: fmt(rank),
     heroSub: c(`${year} 年参考 · 按往年最低投档位次估算${subjectFilter.active ? ' · 已按选科过滤' : ''}`, `${year} reference · by past cutoff ranks${subjectFilter.active ? ' · subject-filtered' : ''}`),
     stat: { value: fmt(reachable), label: c(`个专业组可报 · ${fmt(universities)} 所院校`, `groups reachable · ${fmt(universities)} universities`), percent: totalGroups ? reachable / totalGroups : 0, percentLabel: c('可报占比', 'of all groups') },
-    tiers: ADMITTED_TIERS.map((t) => ({ tier: t, label: zh ? TIER_COPY[t].zh : TIER_COPY[t].en, count: counts[t] })),
+    tiers: ADMITTED_TIERS.filter((t) => t !== 'possiblySafe' || counts[t] > 0).map((t) => ({ tier: t, label: zh ? TIER_COPY[t].zh : TIER_COPY[t].en, count: counts[t] })),
     listTitle: c('离你位次最近的专业组', 'Closest to your rank'),
     rows: options
       .filter((o) => o.tier !== 'notAdmitted' && o.tier !== 'possiblySafe')
@@ -54,8 +54,8 @@ export default function HomePageClient() {
         return {
           title: `${o.university} ${o.groupNo}${c('组', '')}`,
           sub: [`${c('投档线', 'Cutoff')} ${displayScore(o.cutoff)}`, plan ? c(`计划 ${plan} 人`, `${plan} seats`) : null].filter(Boolean).join(' · '),
-          value: fmt(o.rank),
-          note: `+${fmt(o.margin)}`,
+          value: rankLabel(o),
+          note: marginLabel(o),
           tier: o.tier,
         }
       }),

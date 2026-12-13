@@ -14,7 +14,7 @@ import { MAX_MAJORS, MAX_SLOTS, newId, usePlan, type PlanSlot } from '../../cont
 import { buildShareDict, decodePlan, shareTokenFromHash, type SharedPlan } from '../../lib/planShare'
 import SharePlanLink from '../../components/plan/SharePlanLink'
 import { useAdmissionData, useDetails } from '../../lib/data'
-import { TIER_COPY, displayScore, fmt, parseRank, requirementLabel, subjectLabel, type Tier } from '../../lib/admission'
+import { TIER_COPY, displayScore, fmt, parseRank, requirementLabel, subjectLabel, type Tier, basisNote, is580OrAbove, marginLabel, rankLabel } from '../../lib/admission'
 import { diagnosePlan, sortByMargin, type Diagnosis, type Level, type SlotInfo } from '../../lib/plan'
 import PageHeader from '../../components/ui/PageHeader'
 import EmptyState from '../../components/ui/EmptyState'
@@ -90,7 +90,7 @@ export default function PlanPage() {
   const viewRecords = useMemo(() => data.byYear.get(viewYear) || [], [data.byYear, viewYear])
   const records = useMemo(() => new Map(viewRecords.map((r) => [r.组名, r])), [viewRecords])
   const dx = useMemo(
-    () => diagnosePlan({ slots: viewSlots, rank: viewRank, year: viewYear, latestYear: data.latestYear, records, details, subjects: viewSubjects, zh }),
+    () => diagnosePlan({ slots: viewSlots, rank: viewRank, year: viewYear, latestYear: data.latestYear, records, history: data.byGroup, details, subjects: viewSubjects, zh }),
     [viewSlots, viewRank, viewYear, data.latestYear, records, details, viewSubjects, zh],
   )
 
@@ -322,14 +322,14 @@ function SlotRow({ slot, index, count, info, year, onEdit, readOnly = false }: {
           ) : (
             <button type="button" onClick={() => openProfile(university, slot.group)}>{university} <span>{groupNo}{c('组', '')}</span></button>
           )}
-          {info?.tier && <TierBadge tier={info.tier} />}
+          {info?.tier && <TierBadge tier={info.tier} basis={info.assessment?.basis} note={info.assessment ? basisNote(info.assessment, zh) : null} />}
           {slot.custom && <span className="tag"><PencilLine className="h-3 w-3" />{c('自定义', 'Custom')}</span>}
         </div>
         <p className="slot-meta">
           {info?.record ? (
             <>
-              {c('往年位次', 'Past rank')} <b className="num">{fmt(info.record.最低排名)}</b>
-              {info.margin !== null && info.tier !== 'possiblySafe' && <> · <span className="num" data-tier={info.tier ?? undefined} style={{ color: 'color-mix(in srgb, var(--t) 85%, black)' }}>{info.margin >= 0 ? '+' : ''}{fmt(info.margin)}</span></>}
+              {c('往年位次', 'Past rank')} <b className="num">{info.assessment ? rankLabel(info.assessment) : `${is580OrAbove(info.record.投档线) ? '≤' : ''}${fmt(info.record.最低排名)}`}</b>
+              {info.assessment && <> · <span className="num" data-tier={info.tier ?? undefined} style={{ color: 'color-mix(in srgb, var(--t) 85%, black)' }}>{marginLabel(info.assessment)}</span></>}
               {' · '}{c('投档线', 'Cutoff')} {displayScore(info.record.投档线)}
             </>
           ) : slot.custom ? (

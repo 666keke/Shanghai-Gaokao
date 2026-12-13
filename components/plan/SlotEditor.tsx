@@ -7,7 +7,7 @@ import { ArrowDown, ArrowUp, Check, CircleSlash, Info, Plus, ShieldCheck, X } fr
 import { keepToasts } from '../../lib/utils'
 import { useCopy } from '../../contexts/LanguageContext'
 import { MAX_MAJORS, usePlan, type PlanSlot } from '../../contexts/PlanContext'
-import { fmt, requirementLabel } from '../../lib/admission'
+import { basisNote, fmt, is580OrAbove, rankLabel, requirementLabel } from '../../lib/admission'
 import type { SlotInfo } from '../../lib/plan'
 import Segmented from '../ui/Segmented'
 import TierBadge from '../ui/TierBadge'
@@ -74,8 +74,8 @@ export default function SlotEditor({ slot: current, index, info, onClose }: { sl
                       {university}{groupNo && <span className="font-medium text-ink-3"> {groupNo}{/^\d+$/.test(groupNo) ? c('组', '') : ''}</span>}
                     </Dialog.Title>
                     <p className="editor-meta">
-                      {info?.tier && <TierBadge tier={info.tier} />}
-                      {info?.refRank != null && <span>{info.custom ? c('参考位次', 'Ref. rank') : c('往年位次', 'Past rank')} <b className="num">{fmt(info.refRank)}</b></span>}
+                      {info?.tier && <TierBadge tier={info.tier} basis={info.assessment?.basis} note={info.assessment ? basisNote(info.assessment, zh) : null} />}
+                      {info?.refRank != null && <span>{info.custom ? c('参考位次', 'Ref. rank') : c('往年位次', 'Past rank')} <b className="num">{info.assessment ? rankLabel(info.assessment) : `${info.record && is580OrAbove(info.record.投档线) ? '≤' : ''}${fmt(info.refRank)}`}</b></span>}
                       {info?.plan != null && <span>{c(`计划 ${info.plan} 人`, `${info.plan} seats`)}</span>}
                       {info?.req && (
                         <span className={info.reqOk === false ? 'is-bad' : ''}>

@@ -1,13 +1,15 @@
 // Diagnosis for a 本科普通批 plan: tier mix, ordering, subject eligibility and row-level hints.
-import { classify, fmt, groupMajors, groupYearInfo, meetsRequirement, requirementLabel, yearHasRequirements, type AdmissionRecord, type Details, type Tier } from './admission'
+import { assess, basisNote, fmt, groupMajors, groupYearInfo, meetsRequirement, requirementLabel, tierFromMargin, yearHasRequirements, type AdmissionRecord, type Assessment, type Details, type Tier } from './admission'
 import type { PlanSlot } from '../contexts/PlanContext'
 
 export type Level = 'error' | 'warn' | 'tip'
 
 export interface SlotInfo {
   record: AdmissionRecord | null
-  /** Past cutoff rank from the data, or the reference rank of a custom group. */
+  /** Past cutoff rank (estimated for a “580+” group), or the reference rank of a custom group. */
   refRank: number | null
+  /** How the tier was reached, when the group has data and a rank is entered. */
+  assessment: Assessment | null
   custom: boolean
   tier: Tier | null
   margin: number | null
@@ -42,24 +44,28 @@ export interface Diagnosis {
 }
 
 const LEVEL_ORDER: Record<Level, number> = { error: 0, warn: 1, tip: 2 }
-// 冲 (reach, incl. below cutoff) → 稳 (moderate) → 保 (safe). 580+ groups have no known margin and are skipped.
+// 冲 (reach, incl. below cutoff) → 稳 (moderate) → 保 (safe).
 const BUCKET: Partial<Record<Tier, 0 | 1 | 2>> = { notAdmitted: 0, risky: 0, moderate: 1, safe: 2 }
 
-function tierFromMargin(margin: number): Tier {
-  if (margin < 0) return 'notAdmitted'
-  if (margin > 1000) return 'safe'
-  if (margin > 500) return 'moderate'
-  return 'risky'
+/**
+ * Ladder bucket of a slot. A 待核实 group whose best case is 冲刺 can only be 冲刺 or 未达线, so it is
+ * a reach either way; other 待核实 groups have no known bucket.
+ */
+function bucketOf(i: SlotInfo): 0 | 1 | 2 | undefined {
+  if (i.tier === 'possiblySafe') return i.assessment?.best === 'risky' ? 0 : undefined
+  return i.tier ? BUCKET[i.tier] : undefined
 }
 
 export function diagnosePlan({
-  slots, rank, year, latestYear, records, details, subjects, zh,
+  slots, rank, year, latestYear, records, history, details, subjects, zh,
 }: {
   slots: PlanSlot[]
   rank: number | null
   year: number
   latestYear: number
   records: Map<string, AdmissionRecord>
+  /** Every year's records per group, to estimate “580+” cutoffs. */
+  history?: ReadonlyMap<string, AdmissionRecord[]>
   details: Details | null
   subjects: string[]
   zh: boolean
@@ -74,9 +80,11 @@ export function diagnosePlan({
   slots.forEach((slot) => {
     const custom = slot.custom
     const record = custom ? null : records.get(slot.group) ?? null
-    const refRank = record?.最低排名 ?? custom?.rank ?? null
-    const tier = rank && record ? classify(record, rank) : rank && custom?.rank ? tierFromMargin(custom.rank - rank) : null
-    const margin = refRank && rank ? refRank - rank : null
+    const assessment = rank && record ? assess(record, rank, history?.get(slot.group)) : null
+    const refRank = assessment?.rank ?? record?.最低排名 ?? custom?.rank ?? null
+    const tier = assessment ? assessment.tier : rank && custom?.rank ? tierFromMargin(custom.rank - rank) : null
+    const margin = assessment ? assessment.margin : refRank && rank ? refRank - rank : null
+    const note = assessment ? basisNote(assessment, zh) : null
     const y = custom ? { plan: null, req: custom.req || null, reconstructed: false } : groupYearInfo(details, slot.group, year)
     const req = y.req && y.req !== '不限科目' ? y.req : null
     // A custom group's requirement is the user's own entry, so it can be checked even without year data.
@@ -90,13 +98,22 @@ export function diagnosePlan({
       flags.push({ level: 'warn', text: c(`${year} 年无投档记录，可能停招、改组或改名`, `No ${year} record — the group may have changed`) })
     }
     if (reqOk === false) flags.push({ level: 'error', text: c(`选科不符：要求 ${requirementLabel(req!, true)}`, `Subjects don't qualify: requires ${requirementLabel(req!, false)}`) })
-    if (tier === 'notAdmitted' && margin !== null) flags.push({ level: 'warn', text: custom ? c(`参考位次比你靠前 ${fmt(-margin)} 名`, `Your reference rank is ${fmt(-margin)} places ahead of you`) : c(`往年最低位次比你靠前 ${fmt(-margin)} 名`, `Past cutoff is ${fmt(-margin)} places ahead of you`) })
-    if (tier === 'possiblySafe') flags.push({ level: 'tip', text: c('只公布 580 分及以上，位次差无法判断', 'Only “580+” published; margin unknown') })
+    if (tier === 'notAdmitted' && margin !== null) {
+      flags.push({
+        level: 'warn',
+        text: custom ? c(`参考位次比你靠前 ${fmt(-margin)} 名`, `Your reference rank is ${fmt(-margin)} places ahead of you`)
+          : assessment?.basis === 'bound' ? note!
+          : assessment?.basis === 'estimate' ? c(`估计最低位次比你靠前约 ${fmt(-margin)} 名（${note}）`, `Estimated cutoff is about ${fmt(-margin)} places ahead of you (${note})`)
+          : c(`往年最低位次比你靠前 ${fmt(-margin)} 名`, `Past cutoff is ${fmt(-margin)} places ahead of you`),
+      })
+    } else if (note) {
+      flags.push({ level: 'tip', text: note })
+    }
     if (!slot.adjust) flags.push({ level: 'warn', text: c('不服从调剂：所填专业录满时有退档风险', 'No adjustment: risk of rejection if your majors fill up') })
     if (y.plan !== null && y.plan <= 2) flags.push({ level: 'tip', text: c(`计划仅 ${y.plan} 人，位次波动可能较大`, `Only ${y.plan} seats; cutoffs swing more`) })
 
     counts[tier ?? 'none'] += 1
-    info[slot.id] = { record, refRank, custom: !!custom, tier, margin, plan: y.plan, req, reqOk, availableMajors: majors, majorsCandidate: candidate, majorsReferenceYear: fromYear !== year ? fromYear : null, flags }
+    info[slot.id] = { record, refRank, assessment, custom: !!custom, tier, margin, plan: y.plan, req, reqOk, availableMajors: majors, majorsCandidate: candidate, majorsReferenceYear: fromYear !== year ? fromYear : null, flags }
   })
 
   const filled = slots.length
@@ -119,9 +136,10 @@ export function diagnosePlan({
     issues.push({ key: 'no-rank', level: 'tip', title: c('输入位次以评估冲稳保', 'Enter your rank to assess the mix'), detail: c('有了位次，才能判断每个志愿是冲刺、稳妥还是保底，以及顺序是否合理。', 'With a rank, each choice can be classed as reach, moderate or safe, and the order checked.') })
   } else {
     const below = counts.notAdmitted
-    const risky = counts.risky + below
+    const reachOnly = slots.filter((s) => info[s.id].tier === 'possiblySafe' && bucketOf(info[s.id]) === 0).length
+    const risky = counts.risky + below + reachOnly
     const safe = counts.safe
-    const known = filled - counts.none - counts.possiblySafe
+    const known = filled - counts.none - counts.possiblySafe + reachOnly
 
     // Too radical: nothing to fall back on.
     if (known >= 3 && safe === 0) {
@@ -147,7 +165,7 @@ export function diagnosePlan({
     let highest: 0 | 1 | 2 | -1 = -1
     let highestAt = -1
     slots.forEach((slot, i) => {
-      const bucket = BUCKET[info[slot.id].tier as Tier]
+      const bucket = bucketOf(info[slot.id])
       if (bucket === undefined) return
       if (highest !== -1 && bucket < highest) {
         violations.push({ at: i + 1, after: highestAt + 1, bucket, prev: highest })
@@ -197,7 +215,12 @@ export function diagnosePlan({
   return { info, issues, counts, filled, outOfOrder }
 }
 
-/** Order used by “按冲稳保排序”: tightest margin first, unknown last. */
+/**
+ * Order used by “按冲稳保排序”: most selective cutoff first, groups without a rank last. A 待核实
+ * group (580+, no recent exact rank) is at least as selective as the 580 line and usually far more,
+ * so it leads.
+ */
 export function sortByMargin(slots: PlanSlot[], info: Record<string, SlotInfo>) {
-  return [...slots].sort((a, b) => (info[a.id]?.refRank ?? Infinity) - (info[b.id]?.refRank ?? Infinity))
+  const key = (id: string) => (info[id]?.tier === 'possiblySafe' ? 0 : info[id]?.refRank ?? Infinity)
+  return [...slots].sort((a, b) => key(a.id) - key(b.id))
 }

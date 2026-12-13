@@ -8,7 +8,7 @@ import { useCopy } from '../../contexts/LanguageContext'
 import { useDisclaimer } from '../../contexts/DisclaimerContext'
 import { useMatch } from '../../lib/useMatch'
 import { useDetails } from '../../lib/data'
-import { ADMITTED_TIERS, ALL_TIERS, TIER_COPY, displayScore, fmt, groupYearInfo, nameFields, parseRank, requirementLabel, searchBy, type MatchOption } from '../../lib/admission'
+import { ADMITTED_TIERS, ALL_TIERS, TIER_COPY, basisNote, basisShort, displayScore, fmt, groupYearInfo, marginLabel, nameFields, parseRank, rankLabel, requirementLabel, searchBy, type MatchOption } from '../../lib/admission'
 import { MotionCollapse } from '../../components/ui/Motion'
 import CompareMenu from '../../components/CompareMenu'
 import PlanButton from '../../components/plan/PlanButton'
@@ -126,15 +126,15 @@ function LookupContent() {
       hero: fmt(rank),
       heroSub: c(`${year} 年参考 · ${filterName}${subjectFilter.active ? ' · 已按选科过滤' : ''}`, `${year} reference · ${filterName}${subjectFilter.active ? ' · subject-filtered' : ''}`),
       stat: { value: fmt(reachable), label: c(`个专业组可报 · ${fmt(universities)} 所院校`, `groups reachable · ${fmt(universities)} universities`), percent: totalGroups ? reachable / totalGroups : 0, percentLabel: c('可报占比', 'of all groups') },
-      tiers: ADMITTED_TIERS.map((t) => ({ tier: t, label: zh ? TIER_COPY[t].zh : TIER_COPY[t].en, count: counts[t] })),
+      tiers: ADMITTED_TIERS.filter((t) => t !== 'possiblySafe' || counts[t] > 0).map((t) => ({ tier: t, label: zh ? TIER_COPY[t].zh : TIER_COPY[t].en, count: counts[t] })),
       listTitle: c(`${filterName} · ${sortName}`, `${filterName} · ${sortName}`),
       rows: filtered.slice(0, 6).map((o) => {
         const plan = groupYearInfo(details, o.group, year).plan
         return {
           title: `${o.university} ${o.groupNo}${c('组', '')}`,
           sub: [`${c('投档线', 'Cutoff')} ${displayScore(o.cutoff)}`, plan ? c(`计划 ${plan} 人`, `${plan} seats`) : null].filter(Boolean).join(' · '),
-          value: fmt(o.rank),
-          note: o.tier === 'possiblySafe' ? '580+' : `${o.margin >= 0 ? '+' : ''}${fmt(o.margin)}`,
+          value: rankLabel(o),
+          note: o.tier === 'possiblySafe' ? '580+' : marginLabel(o),
           tier: o.tier,
         }
       }),
@@ -185,7 +185,7 @@ function LookupContent() {
               label={c('按类别筛选', 'Filter by tier')}
               value={safetyFilter}
               onChange={setSafetyFilter}
-              options={(['all', ...ALL_TIERS] as SafetyFilter[]).map((t) => ({
+              options={(['all', ...ALL_TIERS] as SafetyFilter[]).filter((t) => t !== 'possiblySafe' || counts.possiblySafe > 0 || safetyFilter === t).map((t) => ({
                 value: t,
                 label: <span className="seg-label" data-tier={t === 'all' ? undefined : t}>{t !== 'all' && <span className="seg-icon"><TierIcon tier={t} /></span>}{tierLabel(t)}</span>,
                 count: fmt(t === 'all' ? reachable : counts[t]),
@@ -272,8 +272,8 @@ function ResultRow({ option: o, year, onOpen }: { option: MatchOption; year: num
   const details = useDetails()
   const info = groupYearInfo(details, o.group, year)
   const planned = usePlan().has(o.group)
-  const verify = o.tier === 'possiblySafe'
   const req = info.req && info.req !== '不限科目' ? requirementLabel(info.req, zh) : null
+  const basis = basisShort(o, zh)
   // Phones show cutoff and seats inline; desktop moves them into their own columns.
   const sub = [
     `${c('投档线', 'Cutoff')} ${displayScore(o.cutoff)}`,
@@ -287,12 +287,13 @@ function ResultRow({ option: o, year, onOpen }: { option: MatchOption; year: num
         <span className="sub sub-req">
           {req ? c(`限选 ${req}`, `Requires ${req}`) : info.req ? c('不限选科', 'No subject requirement') : <span className="text-ink-3/70">{c('限选未收录', 'Requirement not collected')}</span>}
         </span>
+        {basis && <span className="sub sub-basis">{basis}</span>}
       </button>
       <span className="col-cutoff num">{displayScore(o.cutoff)}</span>
       <span className="col-plan num">{info.plan ?? '—'}</span>
-      <span className="plain-num">
-        <span className="num">{fmt(o.rank)}</span>
-        <span className="margin"><TierIcon tier={o.tier} />{verify ? c('待核实', 'verify') : `${o.margin >= 0 ? '+' : ''}${fmt(o.margin)}`}</span>
+      <span className="plain-num" title={basisNote(o, zh) ?? undefined}>
+        <span className="num">{rankLabel(o)}</span>
+        <span className="margin"><TierIcon tier={o.tier} />{marginLabel(o)}</span>
       </span>
       <span className="row-actions">
         <CompareMenu universityName={o.university} groupName={o.group} />

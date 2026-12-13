@@ -27,7 +27,7 @@ export function useMatch(): MatchResult & { data: ReturnType<typeof useAdmission
   const rank = parseRank(deferredRanking)
   const year = data.years.length && !data.years.includes(selectedYear) ? data.latestYear : selectedYear
 
-  const all = useMemo(() => (rank ? matchOptions(data.byYear.get(year) || [], rank) : []), [data.byYear, year, rank])
+  const all = useMemo(() => (rank ? matchOptions(data.byYear.get(year) || [], rank, data.byGroup) : []), [data.byYear, data.byGroup, year, rank])
 
   const options = useMemo(() => {
     if (!subjectFilter.active) return all

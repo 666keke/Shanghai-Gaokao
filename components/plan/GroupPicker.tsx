@@ -6,8 +6,8 @@ import { keepToasts } from '../../lib/utils'
 import { ArrowLeft, Check, PencilLine, Plus, Search, X } from 'lucide-react'
 import { useCopy } from '../../contexts/LanguageContext'
 import { MAX_SLOTS, customGroupKey, usePlan } from '../../contexts/PlanContext'
-import { useDetails } from '../../lib/data'
-import { SUBJECTS, TIER_COPY, classify, displayScore, fmt, groupYearInfo, nameFields, searchBy, type AdmissionRecord, type Tier } from '../../lib/admission'
+import { useAdmissionData, useDetails } from '../../lib/data'
+import { SUBJECTS, TIER_COPY, assess, basisNote, displayScore, fmt, groupYearInfo, is580OrAbove, nameFields, rankLabel, searchBy, type AdmissionRecord, type Tier } from '../../lib/admission'
 import Segmented from '../ui/Segmented'
 import TierIcon from '../ui/TierIcon'
 import UniLogo from '../ui/UniLogo'
@@ -24,15 +24,20 @@ export default function GroupPicker({ open, onOpenChange, records, rank, year }:
   const [mode, setMode] = useState<'search' | 'custom'>('search')
   useEffect(() => { if (open) { setQuery(''); setMode('search') } }, [open])
 
+  const { byGroup } = useAdmissionData()
+
   const rows = useMemo(() => {
     let list = records
       .filter((r) => r.最低排名)
-      .map((r) => ({ r, tier: rank ? classify(r, rank) : null }))
+      .map((r) => {
+        const a = rank ? assess(r, rank, byGroup.get(r.组名)) : null
+        return { r, a, tier: a?.tier ?? null }
+      })
     if (rank && filter !== 'all') list = list.filter((x) => x.tier === filter)
-    list.sort((a, b) => a.r.最低排名! - b.r.最低排名!)
+    list.sort((x, y) => (x.a?.rank ?? x.r.最低排名!) - (y.a?.rank ?? y.r.最低排名!))
     list = searchBy(list, query, (x) => [...nameFields(x.r.院校名, details), x.r.组名])
     return list.slice(0, 80)
-  }, [records, rank, filter, query, details])
+  }, [records, rank, filter, query, details, byGroup])
 
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
@@ -76,7 +81,7 @@ export default function GroupPicker({ open, onOpenChange, records, rank, year }:
           </div>
           <div className="sheet-body min-h-[220px] pb-2">
             <div className="picker-list">
-              {rows.map(({ r, tier }) => {
+              {rows.map(({ r, a, tier }) => {
                 const on = plan.has(r.组名)
                 const seats = groupYearInfo(details, r.组名, year).plan
                 return (
@@ -85,10 +90,10 @@ export default function GroupPicker({ open, onOpenChange, records, rank, year }:
                     <span className="min-w-0">
                       <span className="block truncate font-semibold">{r.院校名} <span className="font-normal text-ink-3">{r.组号}{c('组', '')}</span></span>
                       <span className="sub">
-                        {c('往年位次', 'Past rank')} {fmt(r.最低排名)} · {c('投档线', 'cutoff')} {displayScore(r.投档线)}{seats ? c(` · 计划 ${seats} 人`, ` · ${seats} seats`) : ''}
+                        {c('往年位次', 'Past rank')} {a ? rankLabel(a) : `${is580OrAbove(r.投档线) ? '≤' : ''}${fmt(r.最低排名)}`} · {c('投档线', 'cutoff')} {displayScore(r.投档线)}{seats ? c(` · 计划 ${seats} 人`, ` · ${seats} seats`) : ''}
                       </span>
                     </span>
-                    {tier && <span className="tier-badge ml-auto" data-tier={tier}><span className="tier-dot" />{zh ? TIER_COPY[tier].zh : TIER_COPY[tier].en}</span>}
+                    {tier && <span className="tier-badge ml-auto" data-tier={tier} title={(a && basisNote(a, zh)) ?? undefined}><span className="tier-dot" />{zh ? TIER_COPY[tier].zh : TIER_COPY[tier].en}</span>}
                     <span className={`check ${tier ? 'ml-2' : ''}`}>{on ? <Check className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5 text-ink-3" />}</span>
                   </button>
                 )

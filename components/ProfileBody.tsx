@@ -8,7 +8,9 @@ import PlanButton from './plan/PlanButton'
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { useAdmissionData, useDetails } from '../lib/data'
 import {
-  classify,
+  assess,
+  basisNote,
+  rankLabel,
   displayScore,
   fmt,
   groupMajors,
@@ -129,7 +131,7 @@ export default function ProfileBody({ target }: { target: ProfileTarget }) {
             const current = g.byYear[viewYear]
             const yearInfo = groupYearInfo(details, g.name, viewYear)
             const { majors, candidate, fromYear } = groupMajors(details, g.name, viewYear, latestYear)
-            const tier = rank && current ? classify(current, rank) : null
+            const assessed = rank && current ? assess(current, rank, Object.values(g.byYear)) : null
             const meta = [
               yearInfo.plan ? c(`计划 ${yearInfo.plan} 人`, `Plan ${yearInfo.plan}`) : null,
               yearInfo.req ? c(`限选 ${requirementLabel(yearInfo.req, true)}`, `Requires ${requirementLabel(yearInfo.req, false)}`) : null,
@@ -139,10 +141,10 @@ export default function ProfileBody({ target }: { target: ProfileTarget }) {
               <article key={g.name} id={`profile-group-${g.name}`} className={`group-block ${focusGroup === g.name ? 'is-focus' : ''}`}>
                 <div className="group-block-head">
                   <h5>{g.no}{c(' 组', ' group')}</h5>
-                  {tier && <TierBadge tier={tier} />}
+                  {assessed && <TierBadge tier={assessed.tier} basis={assessed.basis} note={basisNote(assessed, zh)} />}
                   {candidate && majors.length > 0 && <span className="tag" title={c('专业清单为候选，未经官方逐组确认', 'Candidate list, not officially confirmed')}>{c('候选', 'Candidate')}</span>}
                   {fromYear !== viewYear && majors.length > 0 && <span className="tag" title={c(`${viewYear} 年专业目录尚未收录`, `${viewYear} catalogue not collected yet`)}>{c(`${fromYear} 年专业`, `${fromYear} majors`)}</span>}
-                  <span className="meta num">{current ? `${viewYear} · ${fmt(current.最低排名)}` : `${viewYear} ${c('无记录', 'no record')}`}</span>
+                  <span className="meta num">{current ? `${viewYear} · ${assessed ? rankLabel(assessed) : fmt(current.最低排名)}` : `${viewYear} ${c('无记录', 'no record')}`}</span>
                   <PlanButton group={g.name} variant="button" />
                 </div>
                 {meta.length > 0 && <p className="group-plan">{meta.join(' · ')}</p>}

@@ -223,6 +223,7 @@
   .tier-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--t); flex-shrink: 0; }
   .tier-badge { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px 2px 8px; border-radius: 999px; background: var(--t-soft); color: color-mix(in srgb, var(--t) 80%, black); font-size: 12px; font-weight: 600; line-height: 1.6; white-space: nowrap; }
   .tier-badge .tier-dot { width: 6px; height: 6px; }
+  .tier-badge .tier-est { margin-left: -3px; font-weight: 500; opacity: 0.8; }
   .tier-icon { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 38px; height: 38px; border-radius: 12px; background: var(--t-soft); color: var(--t); }
   .tierbar { display: flex; gap: 3px; height: 8px; }
   .tierbar > span { min-width: 6px; border-radius: 999px; background: var(--t); transition: flex-grow 400ms var(--ease-travel); }
@@ -453,6 +454,7 @@
   .plain-main .title span { font-weight: 500; }
   .plain-main:hover .title { color: var(--accent-ink); }
   .plain-main .sub { display: block; margin-top: 2px; font-size: 12.5px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .plain-main .sub-basis { font-size: 12px; color: color-mix(in srgb, var(--t) 55%, var(--ink-3)); }
   .col-cutoff, .col-plan { display: none; }
   /* Phones stack rank over margin so the name column keeps its width. */
   .plain-num { display: grid; justify-items: end; text-align: right; font-size: 15px; font-weight: 650; }
