@@ -372,8 +372,15 @@
   /* The page's add button (AddButton): bottom right, on the content's edge, clear of the tab bar. */
   .add-button { position: fixed; z-index: var(--z-tabbar); right: max(var(--gutter), calc((100% - 1180px) / 2 + var(--gutter))); bottom: calc(var(--tabbar-h) + 14px); animation: add-enter 240ms var(--ease) both; }
   @media (min-width: 1024px) { .add-button { bottom: 32px; } }
+  /* The label's own width folds away; with 16px either side of a 24px icon, what is left is round. */
+  .add-label { display: inline-grid; grid-template-columns: 1fr; transition: grid-template-columns 260ms var(--ease), opacity 180ms var(--ease); }
+  .add-label > span { min-width: 0; overflow: hidden; white-space: nowrap; }
+  .add-label > span::before { content: ''; display: inline-block; width: 8px; }
+  .add-label > span::after { content: ''; display: inline-block; width: 6px; }
+  .add-button[data-folded]:not(:has(:focus-visible)) .add-label { grid-template-columns: 0fr; opacity: 0; }
+  @media (hover: hover) { .add-button[data-folded]:hover .add-label { grid-template-columns: 1fr !important; opacity: 1 !important; } }
   @keyframes add-enter { from { opacity: 0; transform: scale(0.8); } }
-  @media (prefers-reduced-motion: reduce) { .add-button { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .add-button { animation: none; } .add-label { transition: none; } }
   /* Room to scroll the last lines out from under it. */
   body:has(> .add-button) .site-footer { padding-bottom: calc(96px + var(--tabbar-h)); }
 
