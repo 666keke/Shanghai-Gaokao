@@ -6,7 +6,7 @@ export type Level = 'error' | 'warn' | 'tip'
 
 export interface SlotInfo {
   record: AdmissionRecord | null
-  /** Past cutoff rank (estimated for a “580+” group), or the reference rank of a custom group. */
+  /** Past cutoff rank (the 580-line bound for a “580+” group), or the reference rank of a custom group. */
   refRank: number | null
   /** How the tier was reached, when the group has data and a rank is entered. */
   assessment: Assessment | null
@@ -57,15 +57,13 @@ function bucketOf(i: SlotInfo): 0 | 1 | 2 | undefined {
 }
 
 export function diagnosePlan({
-  slots, rank, year, latestYear, records, history, details, subjects, zh,
+  slots, rank, year, latestYear, records, details, subjects, zh,
 }: {
   slots: PlanSlot[]
   rank: number | null
   year: number
   latestYear: number
   records: Map<string, AdmissionRecord>
-  /** Every year's records per group, to estimate “580+” cutoffs. */
-  history?: ReadonlyMap<string, AdmissionRecord[]>
   details: Details | null
   subjects: string[]
   zh: boolean
@@ -80,7 +78,7 @@ export function diagnosePlan({
   slots.forEach((slot) => {
     const custom = slot.custom
     const record = custom ? null : records.get(slot.group) ?? null
-    const assessment = rank && record ? assess(record, rank, history?.get(slot.group)) : null
+    const assessment = rank && record ? assess(record, rank) : null
     const refRank = assessment?.rank ?? record?.最低排名 ?? custom?.rank ?? null
     const tier = assessment ? assessment.tier : rank && custom?.rank ? tierFromMargin(custom.rank - rank) : null
     const margin = assessment ? assessment.margin : refRank && rank ? refRank - rank : null
@@ -103,7 +101,6 @@ export function diagnosePlan({
         level: 'warn',
         text: custom ? c(`参考位次比你靠前 ${fmt(-margin)} 名`, `Your reference rank is ${fmt(-margin)} places ahead of you`)
           : assessment?.basis === 'bound' ? note!
-          : assessment?.basis === 'estimate' ? c(`估计最低位次比你靠前约 ${fmt(-margin)} 名（${note}）`, `Estimated cutoff is about ${fmt(-margin)} places ahead of you (${note})`)
           : c(`往年最低位次比你靠前 ${fmt(-margin)} 名`, `Past cutoff is ${fmt(-margin)} places ahead of you`),
       })
     } else if (note) {
@@ -217,7 +214,7 @@ export function diagnosePlan({
 
 /**
  * Order used by “按冲稳保排序”: most selective cutoff first, groups without a rank last. A 待核实
- * group (580+, no recent exact rank) is at least as selective as the 580 line and usually far more,
+ * group (580+, exact rank unknown) is at least as selective as the 580 line and usually far more,
  * so it leads.
  */
 export function sortByMargin(slots: PlanSlot[], info: Record<string, SlotInfo>) {

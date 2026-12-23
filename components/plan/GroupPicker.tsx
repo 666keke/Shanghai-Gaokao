@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { ArrowLeft, Check, PencilLine, Plus, Search } from 'lucide-react'
 import { useCopy } from '../../contexts/LanguageContext'
 import { MAX_SLOTS, customGroupKey, usePlan } from '../../contexts/PlanContext'
-import { useAdmissionData, useDetails } from '../../lib/data'
+import { useDetails } from '../../lib/data'
 import { SUBJECTS, TIER_COPY, assess, basisNote, displayScore, fmt, groupYearInfo, is580OrAbove, nameFields, rankLabel, searchBy, type AdmissionRecord, type Tier } from '../../lib/admission'
 import Button from '../ui/Button'
 import { TextField } from '../ui/Fields'
@@ -25,20 +25,19 @@ export default function GroupPicker({ open, onOpenChange, records, rank, year }:
   const [mode, setMode] = useState<'search' | 'custom'>('search')
   useEffect(() => { if (open) { setQuery(''); setMode('search') } }, [open])
 
-  const { byGroup } = useAdmissionData()
 
   const rows = useMemo(() => {
     let list = records
       .filter((r) => r.最低排名)
       .map((r) => {
-        const a = rank ? assess(r, rank, byGroup.get(r.组名)) : null
+        const a = rank ? assess(r, rank) : null
         return { r, a, tier: a?.tier ?? null }
       })
     if (rank && filter !== 'all') list = list.filter((x) => x.tier === filter)
     list.sort((x, y) => (x.a?.rank ?? x.r.最低排名!) - (y.a?.rank ?? y.r.最低排名!))
     list = searchBy(list, query, (x) => [...nameFields(x.r.院校名, details), x.r.组名])
     return list.slice(0, 80)
-  }, [records, rank, filter, query, details, byGroup])
+  }, [records, rank, filter, query, details])
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange} initialFocus="input">

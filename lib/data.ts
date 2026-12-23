@@ -56,8 +56,6 @@ export interface AdmissionData {
   years: number[] // newest first
   latestYear: number
   byYear: Map<number, AdmissionRecord[]>
-  /** Every year's record of each group, oldest first (used to estimate “580+” cutoffs). */
-  byGroup: Map<string, AdmissionRecord[]>
   universities: string[]
   loading: boolean
   error: boolean
@@ -69,23 +67,18 @@ function indexRecords(records: AdmissionRecord[]) {
   let index = indexCache.get(records)
   if (!index) {
     const byYear = new Map<number, AdmissionRecord[]>()
-    const byGroup = new Map<string, AdmissionRecord[]>()
     const universities = new Set<string>()
     for (const record of records) {
       if (!byYear.has(record.年份)) byYear.set(record.年份, [])
       byYear.get(record.年份)!.push(record)
-      if (!byGroup.has(record.组名)) byGroup.set(record.组名, [])
-      byGroup.get(record.组名)!.push(record)
       universities.add(record.院校名)
     }
-    byGroup.forEach((list) => list.sort((a, b) => a.年份 - b.年份))
     const years = Array.from(byYear.keys()).sort((a, b) => b - a)
     index = {
       records,
       years,
       latestYear: years[0] ?? new Date().getFullYear() - 1,
       byYear,
-      byGroup,
       universities: Array.from(universities).sort((a, b) => a.localeCompare(b, 'zh-CN')),
     }
     indexCache.set(records, index)

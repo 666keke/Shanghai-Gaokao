@@ -276,7 +276,6 @@
   .tier-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--t); flex-shrink: 0; }
   .tier-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; background: var(--t-soft); color: var(--t-ink); font-size: 12px; font-weight: 500; line-height: 1.6; white-space: nowrap; }
   .tier-badge .tier-dot { width: 6px; height: 6px; }
-  .tier-badge .tier-est { margin-left: -3px; font-weight: 500; opacity: 0.8; }
   .tier-icon { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 40px; height: 40px; border-radius: 12px; background: var(--t-soft); color: var(--t); }
   .tierbar { display: flex; gap: 3px; height: 8px; }
   .tierbar > span { min-width: 6px; border-radius: 999px; background: var(--t); transition: flex-grow 400ms var(--ease-travel); }
@@ -506,12 +505,15 @@
     .query-grid { grid-template-columns: 176px 128px auto minmax(0, 1fr); gap: 8px; }
     .query-grid > :last-child { grid-column: auto; }
   }
+  /* The narrowest phones: the # makes way for a five-figure rank. */
+  @media (max-width: 374px) { :is(.query-grid, .plan-query, .home-controls) > :has(#ranking, input[inputmode='numeric']) svg { display: none; } }
   .query-tabs { margin-top: 12px; }
 
   .results-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin: 16px 0 8px; font-size: 14px; color: var(--ink-2); }
   .results-meta b { color: var(--ink); font-weight: 600; font-size: 16px; }
   .results-tools { display: flex; align-items: center; gap: 8px; }
   @media (max-width: 639px) { .results-meta { flex-wrap: nowrap; } .results-tools { flex-shrink: 0; } }
+  .marks-note { margin: 0 0 12px; }
   .plain-list { display: grid; gap: 0; border-radius: var(--r-lg); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-xs); overflow: hidden; }
   .plain-head { display: none; }
   .plain-row { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 12px 8px 12px 16px; transition: background-color 120ms var(--ease); }
@@ -522,7 +524,8 @@
   .plain-main .title span { font-weight: 500; }
   .plain-main:hover .title { color: var(--accent-ink); }
   .plain-main .sub { display: block; margin-top: 2px; font-size: 14px; line-height: 1.5; color: var(--ink-3); text-wrap: pretty; }
-  .plain-main .sub-basis { font-size: 12px; color: color-mix(in srgb, var(--t) 45%, var(--ink-2)); }
+  @media (max-width: 767px) { .plain-main .sub-req { display: none; } }
+  @media (max-width: 639px) { .plain-row { column-gap: 8px; } }
   .col-cutoff, .col-plan { display: none; }
   /* Phones stack rank over margin so the name column keeps its width. */
   .plain-num { display: grid; justify-items: end; text-align: right; font-size: 16px; font-weight: 600; }
@@ -537,9 +540,6 @@
     .plain-row { padding: 12px 20px; }
     .plain-row + .plain-row { border-top: 1px solid var(--line); }
     .plain-main .sub-mobile { display: none; }
-    /* Requirement and basis share one line, so a row is two lines tall. */
-    .plain-main .sub-req, .plain-main .sub-basis { display: inline; font-size: 14px; }
-    .plain-main .sub-basis::before { content: ' · '; color: var(--ink-3); }
     .col-cutoff, .col-plan { display: block; text-align: right; font-size: 14px; color: var(--ink-2); }
   }
 

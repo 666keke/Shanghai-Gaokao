@@ -8,7 +8,7 @@ import { useCopy } from '../../contexts/LanguageContext'
 import { useDisclaimer } from '../../contexts/DisclaimerContext'
 import { useMatch } from '../../lib/useMatch'
 import { useDetails } from '../../lib/data'
-import { ADMITTED_TIERS, ALL_TIERS, TIER_COPY, basisNote, basisShort, displayScore, fmt, groupYearInfo, marginLabel, nameFields, parseRank, rankLabel, requirementLabel, searchBy, type MatchOption } from '../../lib/admission'
+import { ADMITTED_TIERS, ALL_TIERS, TIER_COPY, basisNote, displayScore, fmt, groupYearInfo, marginLabel, nameFields, parseRank, rankLabel, requirementLabel, requirementShort, searchBy, type MatchOption } from '../../lib/admission'
 import { MotionCollapse } from '../../components/ui/Motion'
 import CompareMenu from '../../components/CompareMenu'
 import PlanButton from '../../components/plan/PlanButton'
@@ -147,6 +147,9 @@ function LookupContent() {
 
   const tierLabel = (t: SafetyFilter) => (t === 'all' ? c('全部', 'All') : zh ? TIER_COPY[t].zh : TIER_COPY[t].en)
 
+  const shown = filtered.slice(0, limit)
+  // What “≤” means, said once for the list; a group's own details say more.
+  const marks = shown.some((o) => o.basis === 'bound') && c('≤ 只公布 580+，实际余量更小', '≤ only 580+ published; the real margin is smaller')
   const sortLabel: Record<SortKey, string> = { default: c('按位次', 'By rank'), margin: c('余量最小', 'Tightest'), plan: c('计划最多', 'Most seats') }
 
   return (
@@ -210,7 +213,7 @@ function LookupContent() {
         ) : (
           <>
             <div className="results-meta">
-              <span aria-live="polite"><b>{fmt(filtered.length)}</b> {c('个专业组', 'groups')}{subjectFilter.active && excludedBySubject > 0 ? c(`，选科已排除 ${fmt(excludedBySubject)}`, `, ${fmt(excludedBySubject)} hidden by subjects`) : ''}</span>
+              <span aria-live="polite"><b>{fmt(filtered.length)}</b> {c('个专业组', 'groups')}{subjectFilter.active && excludedBySubject > 0 && <span className="max-sm:hidden">{c(`，选科已排除 ${fmt(excludedBySubject)}`, `, ${fmt(excludedBySubject)} hidden by subjects`)}</span>}</span>
               <span className="results-tools">
                 <GlassMenu>
                   <GlassMenuTrigger aria-label={`${c('排序', 'Sort')}：${sortLabel[sortKey]}`} className="h-10! px-5! text-sm! max-sm:h-11!"><ArrowUpDown />{sortLabel[sortKey]}</GlassMenuTrigger>
@@ -223,6 +226,7 @@ function LookupContent() {
               </span>
             </div>
 
+            {marks && <p className="hint marks-note">{marks}</p>}
             {filtered.length ? (
               <ul className="plain-list">
                 <li className="plain-head" aria-hidden="true">
@@ -232,7 +236,7 @@ function LookupContent() {
                   <span>{c('往年位次 / 余量', 'Rank / margin')}</span>
                   <span />
                 </li>
-                {filtered.slice(0, limit).map((o) => <ResultRow key={o.group} option={o} year={year} onOpen={openProfile} />)}
+                {shown.map((o) => <ResultRow key={o.group} option={o} year={year} onOpen={openProfile} />)}
               </ul>
             ) : (
               <EmptyState
@@ -268,12 +272,14 @@ const ResultRow = memo(function ResultRow({ option: o, year, onOpen }: { option:
   const info = groupYearInfo(details, o.group, year)
   const planned = usePlan().has(o.group)
   const req = info.req && info.req !== '不限科目' ? requirementLabel(info.req, zh) : null
-  const basis = basisShort(o, zh)
-  // Phones show cutoff and seats inline; desktop moves them into their own columns.
+  const score = displayScore(o.cutoff)
+  // Phones: one line of what tells groups apart; the subject requirement
+  // always shows, in shorthand. Desktop has columns for the figures and room for the requirement.
   const sub = [
-    `${c('投档线', 'Cutoff')} ${displayScore(o.cutoff)}`,
-    info.plan ? c(`计划 ${info.plan} 人`, `${info.plan} seats`) : null,
-  ].filter(Boolean).map((s) => s!.replace(/ /g, '\u00a0')).join(' · ')
+    score === '—' ? null : c(`${score} 分`, `${score} pts`),
+    info.plan ? c(`${info.plan} 人`, `${info.plan} seats`) : null,
+    !info.req ? c('限选未收录', 'Requirement unknown') : req ? c(`限${requirementShort(info.req, true)}`, requirementShort(info.req, false)) : c('不限选科', 'Any subjects'),
+  ].filter(Boolean).map((s) => s!.replace(/ /g, '\u00a0')).join('\u00a0· ')
   return (
     <li className="plain-row" data-tier={o.tier} data-planned={planned || undefined}>
       <button type="button" className="plain-main" onClick={() => onOpen(o.university, o.group)}>
@@ -282,9 +288,8 @@ const ResultRow = memo(function ResultRow({ option: o, year, onOpen }: { option:
         <span className="sub sub-req">
           {req ? c(`限选 ${req}`, `Requires ${req}`) : info.req ? c('不限选科', 'No subject requirement') : <span className="text-ink-3">{c('限选未收录', 'Requirement not collected')}</span>}
         </span>
-        {basis && <span className="sub sub-basis">{basis}</span>}
       </button>
-      <span className="col-cutoff num">{displayScore(o.cutoff)}</span>
+      <span className="col-cutoff num">{score}</span>
       <span className="col-plan num">{info.plan ?? '—'}</span>
       <span className="plain-num" title={basisNote(o, zh) ?? undefined}>
         <span className="num">{rankLabel(o)}</span>

@@ -91,7 +91,7 @@ export default function PlanPage() {
   const viewRecords = useMemo(() => data.byYear.get(viewYear) || [], [data.byYear, viewYear])
   const records = useMemo(() => new Map(viewRecords.map((r) => [r.组名, r])), [viewRecords])
   const dx = useMemo(
-    () => diagnosePlan({ slots: viewSlots, rank: viewRank, year: viewYear, latestYear: data.latestYear, records, history: data.byGroup, details, subjects: viewSubjects, zh }),
+    () => diagnosePlan({ slots: viewSlots, rank: viewRank, year: viewYear, latestYear: data.latestYear, records, details, subjects: viewSubjects, zh }),
     [viewSlots, viewRank, viewYear, data.latestYear, records, details, viewSubjects, zh],
   )
 
@@ -325,7 +325,7 @@ function SlotRow({ slot, index, count, info, year, onEdit, readOnly = false }: {
           ) : (
             <button type="button" onClick={() => openProfile(university, slot.group)}>{university} <span>{groupNo}{c('组', '')}</span></button>
           )}
-          {info?.tier && <TierBadge tier={info.tier} basis={info.assessment?.basis} note={info.assessment ? basisNote(info.assessment, zh) : null} />}
+          {info?.tier && <TierBadge tier={info.tier} note={info.assessment ? basisNote(info.assessment, zh) : null} />}
           {slot.custom && <span className="tag"><PencilLine className="h-3 w-3" />{c('自定义', 'Custom')}</span>}
         </div>
         <p className="slot-meta">

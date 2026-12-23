@@ -59,26 +59,19 @@ export function parseRank(value: string): number | null {
 /* -------------------------------------------------------------------------- */
 
 // A “580分及以上” cutoff hides the real score; the rank published with it is the 580-point rank, so
-// the real cutoff rank is at most that. The same group's exact rank in a nearby year estimates it:
-// backtested on groups with known ranks, the nearest year is off by a median 10% one year away,
-// 15% two years away and 20% three years away (over 30% beyond), so estimates stop at 3 years.
-const ESTIMATE_MAX_GAP = 3
+// the real cutoff rank is at most that. Nothing is inferred from the group's other years.
 
-/** How the margin was reached: a published rank, an estimate for a 580+ group, or only the 580-line bound. */
-export type Basis = 'exact' | 'estimate' | 'bound'
+/** How the margin was reached: a published rank, or only the 580-line bound. */
+export type Basis = 'exact' | 'bound'
 
 export interface Assessment {
   tier: Tier
-  /** Cutoff rank the margin is measured from: the published rank, the estimate, or the 580-line bound. */
+  /** Cutoff rank the margin is measured from: the published rank, or the 580-line bound. */
   rank: number
   margin: number
   basis: Basis
   /** 580+ groups: that year's 580-point rank; the real cutoff rank is no larger. */
   cap: number | null
-  /** basis 'estimate': the year(s) whose exact rank the estimate comes from. */
-  fromYears: number[]
-  /** basis 'estimate': those years' rank before capping at the 580 line (larger when the group moved above 580). */
-  rawEstimate: number | null
   /** 待核实 groups: the best tier the 580-line bound still allows (the real margin can only be smaller). */
   best: AdmittedTier | null
 }
@@ -90,73 +83,30 @@ export function tierFromMargin(margin: number): Exclude<Tier, 'possiblySafe'> {
   return 'risky'
 }
 
-/** A 580+ group's cutoff rank from its exact rank in the nearest year(s) within {@link ESTIMATE_MAX_GAP}. */
-export function estimateTopRank(record: AdmissionRecord, history: readonly AdmissionRecord[]): { rank: number; fromYears: number[] } | null {
-  let gap = Infinity
-  let hits: AdmissionRecord[] = []
-  for (const h of history) {
-    if (h.年份 === record.年份 || !h.最低排名 || is580OrAbove(h.投档线)) continue
-    const d = Math.abs(h.年份 - record.年份)
-    if (d > ESTIMATE_MAX_GAP || d > gap) continue
-    if (d < gap) { gap = d; hits = [] }
-    hits.push(h)
-  }
-  if (!hits.length) return null
-  return {
-    rank: Math.round(hits.reduce((sum, h) => sum + h.最低排名!, 0) / hits.length),
-    fromYears: hits.map((h) => h.年份).sort((a, b) => a - b),
-  }
-}
-
-/**
- * Classify one group-year against the user's rank. `history` is the group's records in every year;
- * it only matters for “580+” cutoffs, whose real rank is estimated from nearby years.
- */
-export function assess(record: AdmissionRecord, rank: number, history: readonly AdmissionRecord[] = []): Assessment | null {
+/** Classify one group-year against the user's rank. */
+export function assess(record: AdmissionRecord, rank: number): Assessment | null {
   const published = record.最低排名
   if (!published) return null
-  if (!is580OrAbove(record.投档线)) {
-    return { tier: tierFromMargin(published - rank), rank: published, margin: published - rank, basis: 'exact', cap: null, fromYears: [], rawEstimate: null, best: null }
-  }
-  const cap = published
+  const margin = published - rank
+  if (!is580OrAbove(record.投档线)) return { tier: tierFromMargin(margin), rank: published, margin, basis: 'exact', cap: null, best: null }
   // Behind the 580 line: certainly below, and by more than this.
-  if (cap < rank) return { tier: 'notAdmitted', rank: cap, margin: cap - rank, basis: 'bound', cap, fromYears: [], rawEstimate: null, best: null }
-  const estimate = estimateTopRank(record, history)
-  if (estimate) {
-    const est = Math.min(estimate.rank, cap)
-    return { tier: tierFromMargin(est - rank), rank: est, margin: est - rank, basis: 'estimate', cap, fromYears: estimate.fromYears, rawEstimate: estimate.rank, best: null }
-  }
-  return { tier: 'possiblySafe', rank: cap, margin: cap - rank, basis: 'bound', cap, fromYears: [], rawEstimate: null, best: tierFromMargin(cap - rank) as AdmittedTier }
+  if (margin < 0) return { tier: 'notAdmitted', rank: published, margin, basis: 'bound', cap: published, best: null }
+  return { tier: 'possiblySafe', rank: published, margin, basis: 'bound', cap: published, best: tierFromMargin(margin) as AdmittedTier }
 }
 
-export function classify(record: AdmissionRecord, rank: number, history?: readonly AdmissionRecord[]): Tier | null {
-  return assess(record, rank, history)?.tier ?? null
-}
-
-/** Cutoff rank as shown: “≈” for an estimate, “≤” when only the 580-line bound is known. */
+/** Cutoff rank as shown: “≤” when only the 580-line bound is known. */
 export function rankLabel(a: Pick<Assessment, 'rank' | 'basis'>): string {
-  return `${a.basis === 'estimate' ? '≈' : a.basis === 'bound' ? '≤' : ''}${fmt(a.rank)}`
+  return `${a.basis === 'bound' ? '≤' : ''}${fmt(a.rank)}`
 }
 
 /** Margin as shown, with the same marks as {@link rankLabel}. */
 export function marginLabel(a: Pick<Assessment, 'margin' | 'basis'>): string {
-  return `${a.basis === 'estimate' ? '≈' : a.basis === 'bound' ? '≤' : ''}${a.margin >= 0 ? '+' : ''}${fmt(a.margin)}`
+  return `${a.basis === 'bound' ? '≤' : ''}${a.margin >= 0 ? '+' : ''}${fmt(a.margin)}`
 }
 
 /** One sentence on how a 580+ group was judged; null for a published rank. */
 export function basisNote(a: Assessment, zh: boolean): string | null {
   if (a.basis === 'exact' || a.cap === null) return null
-  const years = a.fromYears.join(zh ? '、' : ' and ')
-  if (a.basis === 'estimate' && a.rawEstimate !== null && a.rawEstimate > a.cap) {
-    return zh
-      ? `只公布 580 分及以上。该组 ${years} 年位次约 ${fmt(a.rawEstimate)}，今年升到 580 分以上，按不超过 580 分对应位次 ${fmt(a.cap)} 估算`
-      : `Cutoff published only as 580+. The group was about ${fmt(a.rawEstimate)} in ${years} and rose above 580 this year, so it is taken as the 580-point rank ${fmt(a.cap)} at most`
-  }
-  if (a.basis === 'estimate') {
-    return zh
-      ? `只公布 580 分及以上，按 ${years} 年位次估算约 ${fmt(a.rank)}（当年 580 分对应位次 ${fmt(a.cap)}）`
-      : `Cutoff published only as 580+; estimated at about ${fmt(a.rank)} from ${years} (580 points was rank ${fmt(a.cap)})`
-  }
   if (a.tier === 'notAdmitted') {
     return zh
       ? `投档线在 580 分以上，你的位次在当年 580 分对应位次 ${fmt(a.cap)} 之后`
@@ -164,17 +114,8 @@ export function basisNote(a: Assessment, zh: boolean): string | null {
   }
   const best = a.best ? (zh ? TIER_COPY[a.best].zh : TIER_COPY[a.best].en) : ''
   return zh
-    ? `只公布 580 分及以上，近 3 年无确切位次。你领先 580 分对应位次 ${fmt(a.margin)} 名，实际余量只会更小，最好为「${best}」`
-    : `Cutoff published only as 580+, with no exact rank in the last 3 years. You are ${fmt(a.margin)} ahead of the 580-point rank; the real margin is smaller, at best “${best}”`
-}
-
-/** A few words for a list row: why a 580+ group sits in its tier. */
-export function basisShort(a: Assessment, zh: boolean): string | null {
-  if (a.basis === 'exact') return null
-  if (a.basis === 'estimate') return zh ? `580+ · 按 ${a.fromYears.join('、')} 年位次估算` : `580+ · estimated from ${a.fromYears.join(', ')}`
-  if (a.tier === 'notAdmitted') return zh ? '580+ · 你在 580 分线之后' : '580+ · you are behind the 580 line'
-  const best = a.best ? (zh ? TIER_COPY[a.best].zh : TIER_COPY[a.best].en.toLowerCase()) : ''
-  return zh ? `580+ · 无近年确切位次，最好为${best}` : `580+ · no recent exact rank; at best ${best}`
+    ? `只公布 580 分及以上，确切位次未知。你领先 580 分对应位次 ${fmt(a.margin)} 名，实际余量只会更小，最好为「${best}」`
+    : `Cutoff published only as 580+, so the exact rank is unknown. You are ${fmt(a.margin)} ahead of the 580-point rank; the real margin is smaller, at best “${best}”`
 }
 
 export interface MatchOption extends Assessment {
@@ -186,10 +127,10 @@ export interface MatchOption extends Assessment {
 }
 
 /** All groups of a year that have a cutoff rank, classified against the user's rank. */
-export function matchOptions(records: AdmissionRecord[], rank: number, byGroup?: ReadonlyMap<string, AdmissionRecord[]>): MatchOption[] {
+export function matchOptions(records: AdmissionRecord[], rank: number): MatchOption[] {
   const options: MatchOption[] = []
   for (const record of records) {
-    const a = assess(record, rank, byGroup?.get(record.组名))
+    const a = assess(record, rank)
     if (!a) continue
     options.push({
       ...a,
@@ -243,6 +184,17 @@ export function meetsRequirement(req: string | null | undefined, subjects: strin
   if (!req || req === '不限科目') return true
   if (req.includes('或')) return req.split('或').some((part) => subjects.includes(part))
   return req.split('和').every((part) => subjects.includes(part))
+}
+
+const SHORT_SUBJECT: Record<string, [zh: string, en: string]> = {
+  物理: ['物', 'Phys'], 化学: ['化', 'Chem'], 生物学: ['生', 'Bio'], 政治: ['政', 'Pol'], 历史: ['史', 'Hist'], 地理: ['地', 'Geog'],
+}
+
+/** A requirement in the usual shorthand, for list rows: 物理和化学 → 物+化, 物理或化学 → 物/化. One subject keeps its name in Chinese. */
+export function requirementShort(req: string, zh: boolean) {
+  const parts = req.split(/或|和/)
+  if (parts.length === 1) return zh ? requirementLabel(req, true) : SHORT_SUBJECT[req]?.[1] ?? req
+  return parts.map((part) => SHORT_SUBJECT[part]?.[zh ? 0 : 1] ?? part).join(req.includes('或') ? (zh ? '/' : ' / ') : zh ? '+' : ' + ')
 }
 
 export function requirementLabel(req: string, zh: boolean) {
