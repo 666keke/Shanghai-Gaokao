@@ -81,16 +81,18 @@ const shownAt = new WeakMap<GlassView, number>()
 const FIELD_EDGE = { alpha: 0.13, width: 0.85, rim: 0.75 }
 
 /**
- * What fields and light buttons let through: how much white covers the page behind (GlassInput's
- * own is 0.74, which hides most of it), and GlassInput's frost (px) and saturation.
+ * What fields and light buttons let through: how much white covers the page behind, and how far it is
+ * blurred (px). GlassInput's own 0.74 and 3.5 are for photographs: here what lies behind is hairlines,
+ * which that much blur wipes out, leaving the glass looking solid.
  */
-export const FIELD_TINT = 0.38
+export const FIELD_TINT = 0.12
+export const FIELD_BLUR = 0.5
 /**
  * In a dialog a control's glass pictures the page itself, not the frosted pane between them, so
  * sharp page text would show behind its words: there it is nearly covered.
  */
-const FIELD_TINT_IN_DIALOG = 0.94
-const FIELD_FROST = { blur: 3.5, saturation: 2 }
+const IN_DIALOG = { frost: 0.94, blur: 3.5 }
+const FIELD_SATURATION = 2
 
 function likeField(lens: GlassLens, view: GlassView): GlassLens {
   // Surfaces that open have a line of their own (`border`), fields already have theirs (`outline`).
@@ -98,7 +100,7 @@ function likeField(lens: GlassLens, view: GlassView): GlassLens {
   const isField = !!lens.outline
   if (!host || !(isField || host.matches('button, a'))) return lens
   const inDialog = !!host.parentElement?.closest('[role=dialog], [role=alertdialog]')
-  if (isField) return inDialog && lens.refraction ? { ...lens, reflection: prompt(lens, view), refraction: { ...lens.refraction, frost: FIELD_TINT_IN_DIALOG } } : { ...lens, reflection: prompt(lens, view) }
+  if (isField) return inDialog && lens.refraction ? { ...lens, reflection: prompt(lens, view), refraction: { ...lens.refraction, ...IN_DIALOG } } : { ...lens, reflection: prompt(lens, view) }
   return {
     ...lens,
     // A control that is opening hands its look over to its surface: `strength` runs out as it does.
@@ -107,8 +109,8 @@ function likeField(lens: GlassLens, view: GlassView): GlassLens {
     shadowOffset: lens.shadowOffset * FIELD_SHADOW.shadowOffset,
     shadowFlush: true,
     reflection: prompt(lens, view),
-    tune: { ...lens.tune, rim: FIELD_EDGE.rim, mirror: FIELD_MIRROR, saturation: FIELD_FROST.saturation },
-    refraction: lens.refraction && { ...lens.refraction, frost: inDialog ? FIELD_TINT_IN_DIALOG : FIELD_TINT, blur: FIELD_FROST.blur, blurMix: 1 },
+    tune: { ...lens.tune, rim: FIELD_EDGE.rim, mirror: FIELD_MIRROR, saturation: FIELD_SATURATION },
+    refraction: lens.refraction && { ...lens.refraction, ...(inDialog ? IN_DIALOG : { frost: FIELD_TINT, blur: FIELD_BLUR }), blurMix: 1 },
   }
 }
 

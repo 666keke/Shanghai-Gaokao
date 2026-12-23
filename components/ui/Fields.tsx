@@ -4,7 +4,7 @@ import type { Ref } from 'react'
 import { Hash } from 'lucide-react'
 import { GlassInput, type GlassInputProps } from '@/components/liquid-glass/glass-input'
 import { GlassSelect } from '@/components/liquid-glass/glass-select'
-import { FIELD_MIRROR, FIELD_SHADOW, FIELD_TINT } from './GlassSetup'
+import { FIELD_BLUR, FIELD_MIRROR, FIELD_SHADOW, FIELD_TINT } from './GlassSetup'
 import { useCopy } from '../../contexts/LanguageContext'
 import { useLookup } from '../../contexts/LookupContext'
 
@@ -15,7 +15,7 @@ const OPTICS = { ...FIELD_SHADOW, mirror: FIELD_MIRROR }
 /** GlassInput at the site's 48px row height, with its clear button named in the page's language. */
 export function TextField({ className = 'w-full', size = 'lg', ...rest }: GlassInputProps) {
   const { c } = useCopy()
-  return <GlassInput size={size} tint={FIELD_TINT} optics={OPTICS} clearLabel={c('清除', 'Clear')} className={className} {...rest} />
+  return <GlassInput size={size} tint={FIELD_TINT} blur={FIELD_BLUR} optics={OPTICS} clearLabel={c('清除', 'Clear')} className={className} {...rest} />
 }
 
 /** The citywide rank, shared by every page. Focus selects it, so typing replaces it and it needs no clear button. */
