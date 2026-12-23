@@ -3,6 +3,8 @@
 import { useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { ArrowUp, RotateCcw } from 'lucide-react'
+import Button from '../ui/Button'
+import LabelledSwitch from '../ui/LabelledSwitch'
 import { PanelSwap } from '../ui/Motion'
 import { motionEase, motionTime } from '../../lib/motion'
 import s from './ruleExamples.module.css'
@@ -34,7 +36,7 @@ export function FilingExample() {
     <div className={s.result} role="status" aria-live="polite" aria-atomic="true">
       <PanelSwap value={matched.id}><strong>档案投向{matched.name}</strong><p>{skipped.name}虽有余额，本轮也不再检索。{swapped ? '调换顺序后，优先投向了丙校。' : '如果更想去丙校，试着把它往前放。'}</p></PanelSwap>
     </div>
-    <button type="button" className={s.action} onClick={() => setSwapped(current => !current)}>{swapped ? <RotateCcw size={16} /> : <ArrowUp size={16} />}{swapped ? '恢复原顺序' : '把丙校移到乙校前面'}</button>
+    <Button className="mt-4" icon={swapped ? <RotateCcw /> : <ArrowUp />} onClick={() => setSwapped(current => !current)}>{swapped ? '恢复原顺序' : '把丙校移到乙校前面'}</Button>
     <p className={s.footnote}>院校为虚构，只演示检索顺序，不预测录取结果。</p>
   </div>
 }
@@ -53,8 +55,8 @@ export function AdjustmentExample() {
     <div className={s.heading}><h3 id="adjustment-example-title">专业满了，还能怎样安排？</h3><span>调剂情境</span></div>
     <p className={s.caption}>假设所填专业都已录满，组内其他专业仍有名额。</p>
     <div className={s.conditions}>
-      <label><span>服从组内专业调剂</span><input type="checkbox" role="switch" checked={adjustment} onChange={event => setAdjustment(event.target.checked)} /><span className={s.switch} aria-hidden="true" /></label>
-      <label><span>符合专业录取条件</span><input type="checkbox" role="switch" checked={eligible} onChange={event => setEligible(event.target.checked)} /><span className={s.switch} aria-hidden="true" /></label>
+      <div><span>服从组内专业调剂</span><LabelledSwitch label="服从组内专业调剂" checked={adjustment} onChange={setAdjustment} /></div>
+      <div><span>符合专业录取条件</span><LabelledSwitch label="符合专业录取条件" checked={eligible} onChange={setEligible} /></div>
     </div>
     <div className={`${s.result} ${!canAdjust ? s.caution : ''}`} role="status" aria-live="polite" aria-atomic="true">
       <PanelSwap value={`${adjustment}-${eligible}`}><strong>{canAdjust ? '可考虑组内调剂' : '存在退档风险'}</strong><p>{explanation}</p></PanelSwap>

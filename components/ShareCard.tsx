@@ -1,9 +1,9 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import * as Dialog from '@radix-ui/react-dialog'
-import { keepToasts } from '../lib/utils'
-import { Download, Share2, X } from 'lucide-react'
+import Button, { type ButtonProps } from './ui/Button'
+import Sheet, { SheetHead, SheetTitle } from './ui/Sheet'
+import { Download, Share2 } from 'lucide-react'
 import { useCopy } from '../contexts/LanguageContext'
 import type { Tier } from '../lib/admission'
 import { niceRankAxis, shortRank } from '../lib/chart'
@@ -540,12 +540,12 @@ export function renderStory(spec: CardSpec, t: Theme): HTMLCanvasElement {
 export default function ShareCardButton({
   build,
   disabled,
-  className = 'btn btn-outline',
+  size,
   label,
 }: {
   build: () => CardSpec
   disabled?: boolean
-  className?: string
+  size?: ButtonProps['size']
   label?: string
 }) {
   const { zh, c } = useCopy()
@@ -604,21 +604,10 @@ export default function ShareCardButton({
   }
 
   return (
-    <Dialog.Root open={open} onOpenChange={setOpen}>
-      <Dialog.Trigger asChild>
-        <button type="button" className={className} disabled={disabled}>
-          <Share2 className="h-4 w-4" />
-          {label ?? c('分享卡片', 'Share card')}
-        </button>
-      </Dialog.Trigger>
-      <Dialog.Portal>
-        <Dialog.Overlay className="overlay" />
-        <Dialog.Content onInteractOutside={keepToasts} className="sheet" aria-describedby={undefined}>
-          <div className="sheet-grip" aria-hidden="true" />
-          <div className="sheet-head">
-            <Dialog.Title>{c('分享卡片', 'Share card')}</Dialog.Title>
-            <Dialog.Close className="icon-btn" aria-label={c('关闭', 'Close')}><X className="h-5 w-5" /></Dialog.Close>
-          </div>
+    <>
+      <Button size={size} disabled={disabled} icon={<Share2 />} onClick={() => setOpen(true)}>{label ?? c('分享卡片', 'Share card')}</Button>
+      <Sheet open={open} onOpenChange={setOpen}>
+          <SheetHead><SheetTitle>{c('分享卡片', 'Share card')}</SheetTitle></SheetHead>
           <div className="sheet-body">
             <div className="story-stage">
               {image ? <img className="story-preview" src={image.url} alt={c('分享卡片预览', 'Share card preview')} /> : <div className="story-preview skeleton" />}
@@ -634,13 +623,12 @@ export default function ShareCardButton({
             <p className="hint mt-2 text-center">{c('1080 × 1920 竖版，适合快拍与动态', '1080 × 1920 portrait, made for stories')}</p>
           </div>
           <div className="sheet-foot">
-            {canShare ? <button type="button" className="btn btn-ghost" onClick={share} disabled={!image}><Share2 className="h-4 w-4" />{c('分享', 'Share')}</button> : <span />}
-            <a className="btn btn-primary" href={image?.url} download={image?.name} aria-disabled={!image}>
-              <Download className="h-4 w-4" />{c('保存图片', 'Save image')}
-            </a>
+            {canShare ? <button type="button" className="btn-ghost" onClick={share} disabled={!image}><Share2 className="h-4 w-4" />{c('分享', 'Share')}</button> : <span />}
+            <Button asChild variant="primary" icon={<Download />}>
+              <a href={image?.url} download={image?.name} aria-disabled={!image}>{c('保存图片', 'Save image')}</a>
+            </Button>
           </div>
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog.Root>
+      </Sheet>
+    </>
   )
 }

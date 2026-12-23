@@ -2,6 +2,7 @@
 
 import { AlertTriangle, Check } from 'lucide-react'
 import { useDisclaimer } from '../contexts/DisclaimerContext'
+import Button from './ui/Button'
 import { useLanguage } from '../contexts/LanguageContext'
 
 export default function DisclaimerBanner({ className = '' }: { className?: string }) {
@@ -15,10 +16,7 @@ export default function DisclaimerBanner({ className = '' }: { className?: strin
       <div className="flex-1">
         <strong>{t('disclaimer.title')}</strong>
         <p>{t('disclaimer.content')}</p>
-        <button type="button" onClick={setAgreed} className="btn btn-primary btn-sm mt-3">
-          <Check className="h-4 w-4" />
-          {t('disclaimer.agree')}
-        </button>
+        <Button variant="primary" size="sm" icon={<Check />} onClick={setAgreed} className="mt-3">{t('disclaimer.agree')}</Button>
       </div>
     </div>
   )

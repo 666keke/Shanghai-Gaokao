@@ -79,10 +79,11 @@
 
 ## 技术栈
 
-- Next.js 14 App Router
-- React 18
+- Next.js 15 App Router
+- React 19
 - TypeScript
-- Tailwind CSS
+- Tailwind CSS 4
+- [Liquid Glass UI](https://liquidglass.onemorethink.dev/)（`components/liquid-glass/`，原样引入，请勿直接修改；站点样式封装在 `components/ui/`）
 - Recharts
 - Framer Motion
 - Fuse.js

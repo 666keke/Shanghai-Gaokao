@@ -1,10 +1,14 @@
 import type { Metadata, Viewport } from 'next'
+import '@fontsource-variable/geist/wght.css'
+import '@fontsource/cal-sans/400.css'
 import './globals.css'
 import Navigation, { SiteFooter } from '../components/Navigation'
 import { LanguageProvider } from '../contexts/LanguageContext'
 import { DisclaimerProvider } from '../contexts/DisclaimerContext'
 import { CompareBasketProvider } from '../contexts/CompareBasketContext'
 import { ToastProvider } from '../contexts/ToastContext'
+import GlassSetup from '../components/ui/GlassSetup'
+import { Divider } from '../components/ui/Frame'
 import { MotionProvider, PageMotion } from '../components/ui/Motion'
 import { LookupProvider } from '../contexts/LookupContext'
 import { PlanProvider } from '../contexts/PlanContext'
@@ -26,13 +30,14 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#f8f6f1',
+  themeColor: '#fbfbfc',
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="zh-CN">
       <body>
+        <GlassSetup />
         <LanguageProvider>
           <ToastProvider>
           <DisclaimerProvider>
@@ -43,8 +48,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   <ProfileProvider>
                     <DynamicLayout>
                       <Navigation />
-                      <PageMotion>{children}</PageMotion>
-                      <SiteFooter />
+                      <div className="frame">
+                        <PageMotion>{children}</PageMotion>
+                        <Divider />
+                        <SiteFooter />
+                      </div>
                     </DynamicLayout>
                   </ProfileProvider>
                 </MotionProvider>

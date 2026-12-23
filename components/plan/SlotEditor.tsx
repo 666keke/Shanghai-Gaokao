@@ -1,14 +1,15 @@
 'use client'
 
 import { useRef, useState } from 'react'
-import * as Dialog from '@radix-ui/react-dialog'
 import { motion, useReducedMotion } from 'framer-motion'
 import { ArrowDown, ArrowUp, Check, CircleSlash, Info, Plus, ShieldCheck, X } from 'lucide-react'
-import { keepToasts } from '../../lib/utils'
 import { useCopy } from '../../contexts/LanguageContext'
 import { MAX_MAJORS, usePlan, type PlanSlot } from '../../contexts/PlanContext'
 import { basisNote, fmt, is580OrAbove, rankLabel, requirementLabel } from '../../lib/admission'
 import type { SlotInfo } from '../../lib/plan'
+import Button from '../ui/Button'
+import { TextField } from '../ui/Fields'
+import Sheet, { SheetDone, SheetHead, SheetTitle } from '../ui/Sheet'
 import Segmented from '../ui/Segmented'
 import TierBadge from '../ui/TierBadge'
 import UniLogo from '../ui/UniLogo'
@@ -58,21 +59,17 @@ export default function SlotEditor({ slot: current, index, info, onClose }: { sl
   const travel = { duration: reduced ? 0 : 0.22, ease: [0.22, 1, 0.36, 1] as const }
 
   return (
-    <Dialog.Root open={open} onOpenChange={(v) => { if (!v) { setCustom(''); setTyping(false); onClose() } }}>
-      <Dialog.Portal>
-        <Dialog.Overlay className="overlay" />
-        <Dialog.Content onInteractOutside={keepToasts} className="sheet" aria-describedby={undefined}>
+    <Sheet open={open} onOpenChange={(v) => { if (!v) { setCustom(''); setTyping(false); onClose() } }}>
           {slot && (
             <>
-              <div className="sheet-grip" aria-hidden="true" />
-              <div className="sheet-head editor-head">
+              <SheetHead>
                 <div className="flex min-w-0 items-center gap-3">
                   <span className="slot-no num" data-tier={info?.tier ?? undefined} aria-label={c(`第 ${index + 1} 志愿`, `Choice ${index + 1}`)}>{String(index + 1).padStart(2, '0')}</span>
                   <UniLogo name={university} size={36} />
                   <div className="min-w-0">
-                    <Dialog.Title className="truncate">
+                    <SheetTitle className="truncate">
                       {university}{groupNo && <span className="font-medium text-ink-3"> {groupNo}{/^\d+$/.test(groupNo) ? c('组', '') : ''}</span>}
-                    </Dialog.Title>
+                    </SheetTitle>
                     <p className="editor-meta">
                       {info?.tier && <TierBadge tier={info.tier} basis={info.assessment?.basis} note={info.assessment ? basisNote(info.assessment, zh) : null} />}
                       {info?.refRank != null && <span>{info.custom ? c('参考位次', 'Ref. rank') : c('往年位次', 'Past rank')} <b className="num">{info.assessment ? rankLabel(info.assessment) : `${info.record && is580OrAbove(info.record.投档线) ? '≤' : ''}${fmt(info.refRank)}`}</b></span>}
@@ -85,8 +82,7 @@ export default function SlotEditor({ slot: current, index, info, onClose }: { sl
                     </p>
                   </div>
                 </div>
-                <Dialog.Close className="icon-btn" aria-label={c('关闭', 'Close')}><X className="h-5 w-5" /></Dialog.Close>
-              </div>
+              </SheetHead>
 
               <div className="sheet-body editor-body">
                 {/* 1 · 专业志愿: four numbered slots, as on the official form. */}
@@ -142,11 +138,8 @@ export default function SlotEditor({ slot: current, index, info, onClose }: { sl
                     )}
                     {showTyping ? (
                       <form className="major-type" onSubmit={(e) => { e.preventDefault(); addMajor(custom); setCustom('') }}>
-                        <label className="field">
-                          <span className="sr-only">{c('手动输入专业', 'Type a major')}</span>
-                          <input autoFocus={typing} value={custom} onChange={(e) => setCustom(e.target.value.slice(0, 30))} placeholder={pool.length ? c('不在列表中的专业名称', 'A major not listed above') : c('输入专业名称', 'Major name')} disabled={full} />
-                        </label>
-                        <button type="submit" className="btn btn-outline btn-sm" disabled={full || !custom.trim()}><Plus className="h-4 w-4" />{c('填入', 'Add')}</button>
+                        <TextField size="md" autoFocus={typing} aria-label={c('手动输入专业', 'Type a major')} value={custom} onValueChange={(v) => setCustom(v.slice(0, 30))} placeholder={pool.length ? c('不在列表中的专业名称', 'A major not listed above') : c('输入专业名称', 'Major name')} disabled={full} className="min-w-0! w-full shrink!" />
+                        <Button type="submit" icon={<Plus />} disabled={full || !custom.trim()}>{c('填入', 'Add')}</Button>
                       </form>
                     ) : (
                       <button type="button" className="text-link major-type-toggle" disabled={full} onClick={() => setTyping(true)}>
@@ -181,14 +174,8 @@ export default function SlotEditor({ slot: current, index, info, onClose }: { sl
                   <section className="editor-section">
                     <h3 className="editor-label">{c('自定义信息', 'Custom details')}<span>{c('以当年招生目录为准', 'per the official catalogue')}</span></h3>
                     <div className="grid gap-3 sm:grid-cols-2">
-                      <label className="field">
-                        <span className="shrink-0 text-[13px] text-ink-3">{c('参考位次', 'Ref. rank')}</span>
-                        <input inputMode="numeric" className="num" value={slot.custom.rank ?? ''} placeholder="—" onChange={(e) => { const v = e.target.value.replace(/[^\d]/g, '').slice(0, 7); plan.update(slot.id, { custom: { ...slot.custom!, rank: v ? Number(v) : null } }) }} />
-                      </label>
-                      <label className="field">
-                        <span className="shrink-0 text-[13px] text-ink-3">{c('选科要求', 'Requires')}</span>
-                        <input value={slot.custom.req} placeholder={c('不限，或如 物理和化学', 'none, or e.g. 物理和化学')} onChange={(e) => plan.update(slot.id, { custom: { ...slot.custom!, req: e.target.value.replace(/\s/g, '').slice(0, 40) } })} />
-                      </label>
+                      <TextField inputMode="numeric" start={c('参考位次', 'Ref. rank')} aria-label={c('参考位次', 'Ref. rank')} inputClassName="num" value={slot.custom.rank ? String(slot.custom.rank) : ''} placeholder="—" onValueChange={(raw) => { const v = raw.replace(/[^\d]/g, '').slice(0, 7); plan.update(slot.id, { custom: { ...slot.custom!, rank: v ? Number(v) : null } }) }} />
+                      <TextField start={c('选科要求', 'Requires')} aria-label={c('选科要求', 'Requires')} value={slot.custom.req} placeholder={c('不限，或如 物理和化学', 'none, or e.g. 物理和化学')} onValueChange={(v) => plan.update(slot.id, { custom: { ...slot.custom!, req: v.replace(/\s/g, '').slice(0, 40) } })} />
                     </div>
                     <p className="editor-note"><Info className="h-3.5 w-3.5 shrink-0" />{c('多门须全部选考用“和”，选考其一用“或”。', 'Join with 和 for all required, 或 for any one.')}</p>
                   </section>
@@ -200,21 +187,16 @@ export default function SlotEditor({ slot: current, index, info, onClose }: { sl
                     <h3 className="editor-label mb-0">{c('院校专业组代码', 'Group code')}</h3>
                     <p className="editor-note mt-1">{c('选填，按当年《招生专业目录》', 'Optional, from this year’s catalogue')}</p>
                   </div>
-                  <label className="field editor-code">
-                    <span className="sr-only">{c('院校专业组代码', 'Group code')}</span>
-                    <input value={slot.code} inputMode="numeric" onChange={(e) => plan.update(slot.id, { code: e.target.value.replace(/[^\dA-Za-z]/g, '').slice(0, 16) })} placeholder={c('如 1234501', 'e.g. 1234501')} className="num" />
-                  </label>
+                  <TextField size="md" aria-label={c('院校专业组代码', 'Group code')} value={slot.code} inputMode="numeric" onValueChange={(v) => plan.update(slot.id, { code: v.replace(/[^\dA-Za-z]/g, '').slice(0, 16) })} placeholder={c('如 1234501', 'e.g. 1234501')} inputClassName="num" className="w-[200px] max-w-full" />
                 </section>
               </div>
 
               <div className="sheet-foot">
                 <span className="hint inline-flex items-center gap-1.5"><Check className="h-3.5 w-3.5" />{c('修改已自动保存', 'Saved automatically')}</span>
-                <Dialog.Close className="btn btn-primary min-w-[112px]">{c('完成', 'Done')}</Dialog.Close>
+                <SheetDone solid>{c('完成', 'Done')}</SheetDone>
               </div>
             </>
           )}
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog.Root>
+    </Sheet>
   )
 }

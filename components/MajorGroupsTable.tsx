@@ -53,18 +53,18 @@ export default function MajorGroupsTable({
     const hidden = excludedMajorGroups.includes(row.name)
     return (
       <div className="history-actions">
-        <button type="button" className="btn btn-ghost btn-sm" onClick={() => onOpenProfile(row.university, row.name)} aria-label={`${c('查看档案', 'Open profile')} ${row.name}`}>
+        <button type="button" className="btn-ghost btn-sm" onClick={() => onOpenProfile(row.university, row.name)} aria-label={`${c('查看档案', 'Open profile')} ${row.name}`}>
           <UserRound className="h-3.5 w-3.5" /><span className="hidden lg:inline">{c('档案', 'Profile')}</span>
         </button>
         {onToggleGroupExclusion && (
-          <button type="button" className="btn btn-ghost btn-sm" aria-pressed={hidden} onClick={() => onToggleGroupExclusion(row.name)} aria-label={`${hidden ? c('显示该组', 'Show group') : c('不看该组', 'Hide group')} ${row.name}`}>
+          <button type="button" className="btn-ghost btn-sm" aria-pressed={hidden} onClick={() => onToggleGroupExclusion(row.name)} aria-label={`${hidden ? c('显示该组', 'Show group') : c('不看该组', 'Hide group')} ${row.name}`}>
             {hidden ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
             <span className="hidden lg:inline">{hidden ? c('显示', 'Show') : c('不看', 'Hide')}</span>
           </button>
         )}
         <button
           type="button"
-          className="btn btn-ghost btn-sm hover:!text-[color:var(--reach)]"
+          className="btn-ghost btn-sm hover:!text-[color:var(--reach)]"
           aria-label={`${c('移除', 'Remove')} ${mode === 'university' ? row.university : row.name}`}
           onClick={() => (mode === 'university' ? onRemoveUniversity(row.university) : onRemoveMajorGroup(row.name))}
         >

@@ -10,7 +10,7 @@ export default function LanguageSelector() {
     <button
       type="button"
       onClick={() => setLanguage(next)}
-      className="btn btn-ghost px-3"
+      className="btn-ghost"
       aria-label={language === 'zh' ? 'Switch to English' : '切换到中文'}
       lang={next === 'en' ? 'en' : 'zh-CN'}
     >

@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { motion, useReducedMotion } from 'framer-motion'
-import { ArrowRight, BookOpenCheck, ChevronDown, ClipboardList, ChevronRight, LineChart, ListFilter, Search, SlidersHorizontal, Sparkles, X } from 'lucide-react'
+import { ArrowRight, BookOpenCheck, ClipboardList, ChevronRight, LineChart, ListFilter, SlidersHorizontal } from 'lucide-react'
 import { useCopy } from '../contexts/LanguageContext'
 import { useDisclaimer } from '../contexts/DisclaimerContext'
 import { useLookup } from '../contexts/LookupContext'
@@ -14,6 +14,9 @@ import ShareCardButton, { type CardSpec } from '../components/ShareCard'
 import { motionEase } from '../lib/motion'
 import DisclaimerBanner from '../components/DisclaimerBanner'
 import SubjectPicker from '../components/SubjectPicker'
+import Button from '../components/ui/Button'
+import { RankField, YearField } from '../components/ui/Fields'
+import { Divider, GlassGrid } from '../components/ui/Frame'
 import UniLogo from '../components/ui/UniLogo'
 import TierIcon from '../components/ui/TierIcon'
 import { useOpenProfile } from '../components/UniversityProfile'
@@ -25,7 +28,7 @@ const BINS = 48
 export default function HomePageClient() {
   const { zh, c } = useCopy()
   const { hasAgreed, isLoading } = useDisclaimer()
-  const { userRanking, setUserRanking, setSelectedYear, subjects, hydrated } = useLookup()
+  const { subjects } = useLookup()
   const { data, rank, year, counts, reachable, universities, totalGroups, options, subjectFilter } = useMatch()
   const details = useDetails()
   const openProfile = useOpenProfile()
@@ -70,8 +73,8 @@ export default function HomePageClient() {
 
   return (
     <main className="page home">
-      <div className="page-wrap home-top">
-        <DisclaimerBanner className="mb-8" />
+      <div className="page-wrap home-hero">
+        <DisclaimerBanner className="mb-10" />
 
         <h1 className="home-title">{c('你的位次，能报哪里', 'Where can your rank take you')}</h1>
         <p className="home-lead">{(() => {
@@ -80,66 +83,50 @@ export default function HomePageClient() {
           return c(`基于上海本科普通批 ${span} 年投档数据，按往年最低位次估算。`, `Estimated from Shanghai undergraduate-batch cutoff ranks, ${span}.`)
         })()}</p>
 
-        <div className={`home-input ${locked ? 'is-locked' : ''}`}>
-          <Search className="h-5 w-5" aria-hidden="true" />
-          <input
-            ref={inputRef}
-            inputMode="numeric"
-            autoComplete="off"
-            enterKeyHint="search"
-            placeholder={c('输入全市位次', 'Your citywide rank')}
-            aria-label={c('全市位次', 'Citywide rank')}
-            value={hydrated ? userRanking : ''}
-            onChange={(e) => setUserRanking(e.target.value.replace(/[^\d]/g, '').slice(0, 7))}
-            disabled={locked}
-          />
-          {userRanking && (
-            <button type="button" className="icon-btn" aria-label={c('清除', 'Clear')} onClick={() => { setUserRanking(''); inputRef.current?.focus() }}>
-              <X className="h-4 w-4" />
-            </button>
-          )}
-          <label className="year-select">
-            <span className="sr-only">{c('参考年份', 'Reference year')}</span>
-            <select value={year} onChange={(e) => setSelectedYear(Number(e.target.value))} disabled={locked}>
-              {data.years.map((y) => <option key={y} value={y}>{y}</option>)}
-            </select>
-            <ChevronDown className="h-4 w-4" />
-          </label>
+        <div className="home-controls">
+          <div className="home-grid-clip" aria-hidden="true"><GlassGrid /></div>
+          <RankField ref={inputRef} disabled={locked} />
+          <YearField years={data.years.length ? data.years : [year]} year={year} disabled={locked} />
+          <Button
+            size="lg"
+            variant={subjects.length > 0 ? 'primary' : 'outline'}
+            icon={<SlidersHorizontal />}
+            aria-expanded={showSubjects}
+            onClick={() => setShowSubjects((s) => !s)}
+          >
+            {subjects.length > 0 ? c(`选科 ${subjects.length}/3`, `Subjects ${subjects.length}/3`) : c('选科', 'Subjects')}
+          </Button>
         </div>
+        <MotionCollapse open={showSubjects}><div className="mx-auto max-w-[620px] px-1 pt-2 pb-4"><SubjectPicker /></div></MotionCollapse>
 
         <Rail />
+      </div>
 
-        <div className="home-tools">
-          <button type="button" className="icon-chip" aria-expanded={showSubjects} aria-pressed={subjects.length > 0} onClick={() => setShowSubjects((s) => !s)}>
-            <SlidersHorizontal className="h-4 w-4" />{c('选科过滤', 'Subjects')}{subjects.length > 0 && <span className="num">{subjects.length}/3</span>}
-          </button>
-          {subjectFilter.active && <span className="hint">{c('已按选科过滤', 'Filtered by subjects')}</span>}
-        </div>
-        <MotionCollapse open={showSubjects}><div className="pt-3"><SubjectPicker /></div></MotionCollapse>
-
+      <Divider />
+      <div className="page-wrap">
         {hasResult ? (
-          <section className="mt-12" aria-live="polite">
+          <section className="home-section pb-0!" aria-live="polite">
             <div className="result-head fade-up">
               <p className="home-summary">
                 <b><StateSlot value={fmt(reachable)} /></b>{c('个专业组可报', 'groups reachable')}
                 <span> · {fmt(universities)} {c('所院校', 'universities')}</span>
               </p>
               <div className="result-actions">
-                <ShareCardButton build={buildCard} disabled={!reachable} className="btn btn-outline" label={c('分享', 'Share')} />
-                <Link href={href()} className="btn btn-primary">
-                  <ListFilter className="h-4 w-4" />{c('查看完整清单', 'Open full list')}<ArrowRight className="h-4 w-4" />
-                </Link>
+                <ShareCardButton build={buildCard} disabled={!reachable} size="lg" label={c('分享', 'Share')} />
+                <Button asChild variant="primary" size="lg" icon={<ArrowRight />} iconPosition="end">
+                  <Link href={href()}>{c('查看完整清单', 'Open full list')}</Link>
+                </Button>
               </div>
             </div>
 
-            <div className="tierbar mt-5 fade-up" style={{ ['--delay' as string]: '40ms' }} aria-hidden="true">
+            <div className="tierbar mt-7 fade-up" style={{ ['--delay' as string]: '40ms' }} aria-hidden="true">
               {tiers.map((t) => <span key={t} data-tier={t} style={{ flexGrow: counts[t] }} />)}
             </div>
 
-            <ul className="tier-list mt-5">
+            <ul className="tier-list cells mt-8 border-t border-line">
               {tiers.map((t, i) => (
                 <li key={t} className="fade-up" style={{ ['--delay' as string]: `${80 + i * 60}ms` }}>
-                  <Link href={href(t)} data-tier={t} className="lift">
+                  <Link href={href(t)} data-tier={t}>
                     <span className="tier-icon"><TierIcon tier={t} className="h-[18px] w-[18px]" /></span>
                     <span className="tier-text">
                       <span className="name">{zh ? TIER_COPY[t].zh : TIER_COPY[t].en}</span>
@@ -154,12 +141,12 @@ export default function HomePageClient() {
             </ul>
           </section>
         ) : (
-          <section className="mt-12" aria-labelledby="popular-title">
-            <h2 id="popular-title" className="section-title"><Sparkles />{c('热门院校', 'Popular universities')}</h2>
-            <div className="popular">
+          <section className="home-section pb-0!" aria-labelledby="popular-title">
+            <h2 id="popular-title" className="section-title">{c('热门院校', 'Popular universities')}<span>{c('，点开看历年位次。', '. Open one for its past ranks.')}</span></h2>
+            <div className="popular cells mt-8 border-t border-line">
               {POPULAR.map((name, i) => (
-                <button key={name} type="button" className="lift fade-up" style={{ ['--delay' as string]: `${i * 30}ms` }} onClick={() => openProfile(name)}>
-                  <UniLogo name={name} size={40} />
+                <button key={name} type="button" className="fade-up" style={{ ['--delay' as string]: `${i * 30}ms` }} onClick={() => openProfile(name)}>
+                  <UniLogo name={name} size={44} />
                   <span>{name}</span>
                 </button>
               ))}
@@ -167,14 +154,15 @@ export default function HomePageClient() {
           </section>
         )}
 
-        <nav className="quick-links" aria-label={c('更多功能', 'More')}>
+        <Divider />
+        <nav className="quick-links cells" aria-label={c('更多功能', 'More')}>
           <QuickLink href="/lookup" icon={<ListFilter className="h-[18px] w-[18px]" />} title={c('位次查询', 'Lookup')} text={c('搜索、筛选与排序', 'Search, filter, sort')} />
           <QuickLink href="/trends" icon={<LineChart className="h-[18px] w-[18px]" />} title={c('院校对比', 'Compare')} text={c('多校历年走势', 'Trends side by side')} />
           <QuickLink href="/plan" icon={<ClipboardList className="h-[18px] w-[18px]" />} title={c('志愿表', 'Plan')} text={c('排序与风险检查', 'Order and risk check')} />
           <QuickLink href="/admission" icon={<BookOpenCheck className="h-[18px] w-[18px]" />} title={c('录取规则', 'Rules')} text={c('投档顺序与调剂', 'Filing and adjustment')} />
         </nav>
 
-        {data.error && <p role="alert" className="mt-6 text-sm text-[color:var(--reach)]">{c('数据加载失败，请刷新重试。', 'Failed to load data. Refresh to retry.')}</p>}
+        {data.error && <p role="alert" className="py-6 text-sm text-[color:var(--reach)]">{c('数据加载失败，请刷新重试。', 'Failed to load data. Refresh to retry.')}</p>}
       </div>
     </main>
   )
@@ -182,7 +170,7 @@ export default function HomePageClient() {
 
 function QuickLink({ href, icon, title, text }: { href: string; icon: React.ReactNode; title: string; text: string }) {
   return (
-    <Link href={href} className="lift">
+    <Link href={href}>
       <span className="ql-icon">{icon}</span>
       <span><b>{title}</b><small>{text}</small></span>
       <ChevronRight className="h-4 w-4" />

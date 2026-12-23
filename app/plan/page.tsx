@@ -4,8 +4,8 @@ import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { Reorder, useDragControls, useReducedMotion } from 'framer-motion'
 import {
-  AlertOctagon, AlertTriangle, ArrowDown, ArrowLeft, Download, Link2, ArrowDownWideNarrow, ArrowRight, ArrowUp, CalendarDays, CheckCircle2, ChevronDown,
-  ClipboardList, GripVertical, Hash, Lightbulb, ListFilter, Pencil, PencilLine, Plus, Printer, SlidersHorizontal, Trash2, X,
+  AlertOctagon, AlertTriangle, ArrowDown, ArrowLeft, Download, Link2, ArrowDownWideNarrow, ArrowRight, ArrowUp, CheckCircle2,
+  ClipboardList, GripVertical, Lightbulb, ListFilter, Pencil, PencilLine, Plus, Printer, SlidersHorizontal, Trash2, X,
 } from 'lucide-react'
 import { useCopy } from '../../contexts/LanguageContext'
 import { useLookup } from '../../contexts/LookupContext'
@@ -17,6 +17,9 @@ import { useAdmissionData, useDetails } from '../../lib/data'
 import { TIER_COPY, displayScore, fmt, parseRank, requirementLabel, subjectLabel, type Tier, basisNote, is580OrAbove, marginLabel, rankLabel } from '../../lib/admission'
 import { diagnosePlan, sortByMargin, type Diagnosis, type Level, type SlotInfo } from '../../lib/plan'
 import PageHeader from '../../components/ui/PageHeader'
+import Button from '../../components/ui/Button'
+import { useConfirm } from '../../components/ui/Confirm'
+import { RankField, YearField } from '../../components/ui/Fields'
 import EmptyState from '../../components/ui/EmptyState'
 import TierBadge from '../../components/ui/TierBadge'
 import DisclaimerBanner from '../../components/DisclaimerBanner'
@@ -35,7 +38,7 @@ export default function PlanPage() {
   const data = useAdmissionData()
   const details = useDetails()
   const { hasAgreed, isLoading } = useDisclaimer()
-  const { userRanking, setUserRanking, selectedYear, setSelectedYear, subjects, setSubjects, hydrated } = useLookup()
+  const { userRanking, setUserRanking, selectedYear, setSelectedYear, subjects, setSubjects } = useLookup()
   const [pickerOpen, setPickerOpen] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
   const [showSubjects, setShowSubjects] = useState(false)
@@ -94,9 +97,20 @@ export default function PlanPage() {
     [viewSlots, viewRank, viewYear, data.latestYear, records, details, viewSubjects, zh],
   )
 
-  const importShared = () => {
+  const importing = useConfirm({
+    title: c('替换你的志愿表？', 'Replace your plan?'),
+    description: c(`用分享的 ${shared?.slots.length ?? 0} 个志愿替换你现在的 ${plan.slots.length} 个志愿，此操作无法撤销。`, `Your ${plan.slots.length} choices will be replaced with the ${shared?.slots.length ?? 0} shared ones. You can’t undo this.`),
+    action: c('替换', 'Replace'),
+  })
+  const clearing = useConfirm({
+    title: c('清空志愿表？', 'Clear the plan?'),
+    description: c(`${plan.slots.length} 个志愿将全部移除，此操作无法撤销。`, `All ${plan.slots.length} choices will be removed. You can’t undo this.`),
+    action: c('清空', 'Clear'),
+  })
+
+  const importShared = async () => {
     if (!shared) return
-    if (plan.slots.length && !window.confirm(c(`用分享的 ${shared.slots.length} 个志愿替换你现在的 ${plan.slots.length} 个志愿？`, `Replace your ${plan.slots.length} choices with the ${shared.slots.length} shared ones?`))) return
+    if (plan.slots.length && !(await importing.ask())) return
     plan.setSlots(shared.slots.map((s) => ({ ...s, id: newId() })))
     // Adopt the sharer's rank only when the viewer hasn't entered their own.
     if (shared.rank && !rank) {
@@ -110,22 +124,21 @@ export default function PlanPage() {
   const editing = editingIndex >= 0 ? plan.slots[editingIndex] : null
 
   const sortSlots = () => plan.setSlots(sortByMargin(plan.slots, dx.info))
-  const clearAll = () => {
-    if (window.confirm(c('确定清空志愿表？此操作无法撤销。', 'Clear the whole plan? This cannot be undone.'))) plan.clear()
+  const clearAll = async () => {
+    if (await clearing.ask()) plan.clear()
   }
 
   return (
     <main className="page">
       <div className="page-wrap no-print">
         <PageHeader
-          icon={shared ? <Link2 /> : <ClipboardList />}
           title={shared ? c('分享的志愿表', 'Shared plan') : c('志愿表', 'Application plan')}
           subtitle={c(`本科普通批 · 最多 ${MAX_SLOTS} 个院校专业组，按顺序检索投档`, `Undergraduate batch · up to ${MAX_SLOTS} groups, searched in order`)}
           actions={!shared && plan.slots.length > 0 && (
             <>
               <SharePlanLink slots={plan.slots} />
-              <button type="button" className="btn btn-outline" onClick={() => window.print()}><Printer className="h-4 w-4" /><span className="hidden sm:inline">{c('打印', 'Print')}</span></button>
-              <button type="button" className="icon-btn" onClick={clearAll} aria-label={c('清空志愿表', 'Clear plan')}><Trash2 className="h-4 w-4" /></button>
+              <Button icon={<Printer />} aria-label={c('打印', 'Print')} onClick={() => window.print()} className="max-sm:w-10 max-sm:px-0!"><span className="max-sm:hidden">{c('打印', 'Print')}</span></Button>
+              <Button icon={<Trash2 />} aria-label={c('清空志愿表', 'Clear plan')} onClick={clearAll} className="w-10 px-0!" />
             </>
           )}
         />
@@ -153,32 +166,19 @@ export default function PlanPage() {
               )}
             </div>
             <div className="shared-banner-actions">
-              <button type="button" className="btn btn-ghost btn-sm" onClick={exitShared}><ArrowLeft className="h-4 w-4" />{c('我的志愿表', 'My plan')}</button>
-              {shared && <button type="button" className="btn btn-primary btn-sm" onClick={importShared}><Download className="h-4 w-4" />{c('导入为我的志愿表', 'Import as my plan')}</button>}
+              <button type="button" className="btn-ghost btn-sm" onClick={exitShared}><ArrowLeft className="h-4 w-4" />{c('我的志愿表', 'My plan')}</button>
+              {shared && <Button variant="primary" size="sm" icon={<Download />} onClick={importShared}>{c('导入为我的志愿表', 'Import as my plan')}</Button>}
             </div>
           </section>
         )}
 
         {!shared && <>
         <section className={`plan-query ${locked ? 'pointer-events-none opacity-50' : ''}`} aria-label={c('评估条件', 'Assessment inputs')}>
-          <label className="field">
-            <Hash className="h-4 w-4" />
-            <span className="sr-only">{c('全市位次', 'Citywide rank')}</span>
-            <input inputMode="numeric" autoComplete="off" placeholder={c('全市位次', 'Your rank')} value={hydrated ? userRanking : ''} onChange={(e) => setUserRanking(e.target.value.replace(/[^\d]/g, '').slice(0, 7))} className="num font-semibold" />
-          </label>
-          <label className="field">
-            <CalendarDays className="h-4 w-4" />
-            <span className="sr-only">{c('参考年份', 'Reference year')}</span>
-            <select value={year} onChange={(e) => setSelectedYear(Number(e.target.value))} className="font-semibold">
-              {data.years.map((y) => <option key={y} value={y}>{y}</option>)}
-            </select>
-            <ChevronDown className="h-4 w-4" />
-          </label>
-          <button type="button" className="icon-chip" aria-expanded={showSubjects} aria-pressed={subjects.length > 0} onClick={() => setShowSubjects((v) => !v)}>
-            <SlidersHorizontal className="h-4 w-4" />
-            {subjects.length === 3 ? subjects.map((s) => subjectLabel(s, zh)).join(' · ') : c('选科', 'Subjects')}
-            {subjects.length > 0 && subjects.length < 3 && <span className="num">{subjects.length}/3</span>}
-          </button>
+          <RankField disabled={locked} />
+          <YearField years={data.years.length ? data.years : [year]} year={year} disabled={locked} />
+          <Button size="lg" variant={subjects.length > 0 ? 'primary' : 'outline'} icon={<SlidersHorizontal />} aria-expanded={showSubjects} onClick={() => setShowSubjects((v) => !v)}>
+            {subjects.length === 3 ? subjects.map((s) => subjectLabel(s, zh)).join(' · ') : subjects.length > 0 ? c(`选科 ${subjects.length}/3`, `Subjects ${subjects.length}/3`) : c('选科', 'Subjects')}
+          </Button>
         </section>
         <MotionCollapse open={showSubjects}><div className="pt-3"><SubjectPicker /></div></MotionCollapse>
         </>}
@@ -199,13 +199,11 @@ export default function PlanPage() {
           <span><b className="num">{plan.slots.length}</b> / {MAX_SLOTS} {c('个院校专业组志愿', 'group choices')}</span>
           <div className="flex items-center gap-2">
             {plan.slots.length > 1 && rank && (
-              <button type="button" className="btn btn-ghost btn-sm" onClick={sortSlots} title={c('按往年最低位次从高到低排列：冲刺在前，保底在后', 'Order by past cutoff: reaches first, safeties last')}>
+              <button type="button" className="btn-ghost btn-sm" onClick={sortSlots} title={c('按往年最低位次从高到低排列：冲刺在前，保底在后', 'Order by past cutoff: reaches first, safeties last')}>
                 <ArrowDownWideNarrow className="h-4 w-4" />{c('按冲稳保排序', 'Sort reach → safe')}
               </button>
             )}
-            <button type="button" className="btn btn-primary btn-sm" disabled={locked || data.loading || plan.slots.length >= MAX_SLOTS} onClick={() => setPickerOpen(true)}>
-              <Plus className="h-4 w-4" />{c('添加', 'Add')}
-            </button>
+            <Button variant="primary" icon={<Plus />} disabled={locked || data.loading || plan.slots.length >= MAX_SLOTS} onClick={() => setPickerOpen(true)}>{c('添加', 'Add')}</Button>
           </div>
         </div>
 
@@ -216,8 +214,8 @@ export default function PlanPage() {
             icon={<ClipboardList />}
             title={c('还没有添加志愿', 'No choices yet')}
             actions={<>
-              <Link href={rank ? `/lookup?ranking=${rank}&year=${year}` : '/lookup'} className="btn btn-outline"><ListFilter className="h-4 w-4" />{c('去位次查询', 'Open lookup')}</Link>
-              <button type="button" className="btn btn-primary" disabled={locked || data.loading} onClick={() => setPickerOpen(true)}><Plus className="h-4 w-4" />{c('搜索添加', 'Search & add')}</button>
+              <Button asChild icon={<ListFilter />}><Link href={rank ? `/lookup?ranking=${rank}&year=${year}` : '/lookup'}>{c('去位次查询', 'Open lookup')}</Link></Button>
+              <Button variant="primary" icon={<Plus />} disabled={locked || data.loading} onClick={() => setPickerOpen(true)}>{c('搜索添加', 'Search & add')}</Button>
             </>}
           >
             {c('从位次查询结果点“＋”加入或直接搜索，自动检查冲稳保、排序和选科。', 'Add from lookup results or search here; tier mix, order and subjects are checked.')}
@@ -238,6 +236,8 @@ export default function PlanPage() {
       </div>
 
       <PrintSheet slots={viewSlots} info={dx.info} rank={viewRank} year={viewYear} subjects={viewSubjects} />
+      {importing.dialog}
+      {clearing.dialog}
       <GroupPicker open={pickerOpen} onOpenChange={setPickerOpen} records={yearRecords} rank={rank} year={year} />
       <SlotEditor slot={editing} index={Math.max(0, editingIndex)} info={editing ? dx.info[editing.id] : undefined} onClose={() => setEditingId(null)} />
     </main>
@@ -287,8 +287,8 @@ function DiagnosisPanel({ dx, slots, onSort }: { dx: Diagnosis; slots: PlanSlot[
                   <p className="dx-title">{issue.title}</p>
                   <p className="dx-detail">{issue.detail}</p>
                 </div>
-                {issue.action?.kind === 'sort' && onSort && <button type="button" className="btn btn-outline btn-sm shrink-0" onClick={onSort}><ArrowDownWideNarrow className="h-3.5 w-3.5" />{c('一键排序', 'Sort')}</button>}
-                {issue.action?.kind === 'link' && <Link href={issue.action.href} className="btn btn-outline btn-sm shrink-0">{issue.action.label}<ArrowRight className="h-3.5 w-3.5" /></Link>}
+                {issue.action?.kind === 'sort' && onSort && <Button size="sm" icon={<ArrowDownWideNarrow />} onClick={onSort}>{c('一键排序', 'Sort')}</Button>}
+                {issue.action?.kind === 'link' && <Button asChild size="sm" icon={<ArrowRight />} iconPosition="end"><Link href={issue.action.href}>{issue.action.label}</Link></Button>}
               </li>
             )
           })}

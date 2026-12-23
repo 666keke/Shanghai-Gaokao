@@ -2,14 +2,15 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type MouseEvent } from 'react'
 import { BookOpenCheck, ClipboardList, GraduationCap, Home, LineChart, ListFilter, type LucideIcon } from 'lucide-react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { useCopy } from '../contexts/LanguageContext'
 import { usePlan } from '../contexts/PlanContext'
 import { useCompareBasket } from '../contexts/CompareBasketContext'
-import { motionEase, motionTime } from '../lib/motion'
+import { GlassLayer, GlassLens } from '@/components/liquid-glass'
 import LanguageSelector from './LanguageSelector'
+import { Divider } from './ui/Frame'
 
 interface NavItem { href: string; zh: string; en: string; icon: LucideIcon }
 
@@ -21,20 +22,32 @@ const NAV: NavItem[] = [
   { href: '/admission', zh: '录取规则', en: 'Rules', icon: BookOpenCheck },
 ]
 
-function useActive() {
+/**
+ * The current section, moved the moment a link is pressed: the lens sets off with the press
+ * instead of waiting for the page to load.
+ */
+function useSection() {
   const pathname = usePathname() || '/'
   const clean = pathname.replace(/\/$/, '') || '/'
-  return (href: string) => (href === '/' ? clean === '/' : clean.startsWith(href))
+  const current = NAV.find((item) => (item.href === '/' ? clean === '/' : clean.startsWith(item.href)))?.href ?? null
+  const [pending, setPending] = useState<string | null>(null)
+  useEffect(() => setPending(null), [pathname])
+  useEffect(() => {
+    if (!pending) return
+    const timer = setTimeout(() => setPending(null), 4000)
+    return () => clearTimeout(timer)
+  }, [pending])
+  const press = (event: MouseEvent, href: string) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return
+    setPending(href === current ? null : href)
+  }
+  return { section: pending ?? current, press }
 }
 
 export default function Navigation() {
   const { c } = useCopy()
-  const isActive = useActive()
-  const reduced = useReducedMotion()
-  const [scrolled, setScrolled] = useState(false)
 
-  // Hairline under the header once content scrolls beneath it, plus a 0–1 "squeeze" progress
-  // over the first stretch of scroll. CSS uses --header-squeeze to compress the header on phones;
+  // A 0–1 "squeeze" progress over the first stretch of scroll. CSS uses --header-squeeze to compress the header on phones;
   // it only moves things with transforms and sticky offsets, so the page layout never shifts.
   useEffect(() => {
     const root = document.documentElement
@@ -43,7 +56,6 @@ export default function Navigation() {
     const update = () => {
       frame = 0
       const y = Math.max(0, window.scrollY)
-      setScrolled(y > 4)
       const progress = Math.round(Math.min(1, y / 56) * 100) / 100
       if (progress !== last) {
         last = progress
@@ -62,42 +74,31 @@ export default function Navigation() {
 
   return (
     <>
-      <header className="site-header" data-scrolled={scrolled}>
+      <header className="site-header">
+        <div className="frame">
         <div className="page-wrap site-header-row">
           <Link href="/" className="brand" aria-label={c('上海高考志愿分析 首页', 'Shanghai Gaokao home')}>
             <span className="brand-mark"><GraduationCap className="h-4 w-4" /></span>
             <span className="brand-name">{c('上海高考志愿分析', 'Shanghai Gaokao')}</span>
           </Link>
 
-          <nav className="nav-desktop" aria-label={c('主导航', 'Main')}>
-            {NAV.map((item) => {
-              const active = isActive(item.href)
-              const Icon = item.icon
-              return (
-                <Link key={item.href} href={item.href} className="nav-link" aria-current={active ? 'page' : undefined}>
-                  {active && <motion.span layoutId="nav-pill" className="nav-pill" transition={{ duration: reduced ? 0 : motionTime.surface, ease: motionEase.travel }} />}
-                  <Icon />
-                  <span>{c(item.zh, item.en)}</span>
-                  <ItemCount href={item.href} />
-                </Link>
-              )
-            })}
-          </nav>
+          <NavBar className="nav-desktop" label={c('主导航', 'Main')} />
 
           <div className="header-actions">
             <LanguageSelector />
           </div>
         </div>
+        <Divider />
+        </div>
       </header>
-      <TabBar />
+      <NavBar mobile className="tabbar" label={c('快捷导航', 'Quick navigation')} />
     </>
   )
 }
 
 /** A count that pops whenever it changes, so an add from any page lands somewhere visible. */
-function NavCount({ n, label, badge }: { n: number; label: string; badge?: boolean }) {
+function NavCount({ n, badge }: { n: number; badge?: boolean }) {
   const reduced = useReducedMotion()
-  if (!n) return null
   return (
     <motion.span
       key={n}
@@ -105,7 +106,6 @@ function NavCount({ n, label, badge }: { n: number; label: string; badge?: boole
       initial={reduced ? false : { scale: 1.45 }}
       animate={{ scale: 1 }}
       transition={{ type: 'spring', stiffness: 520, damping: 18 }}
-      aria-label={label}
     >
       {n}
     </motion.span>
@@ -113,41 +113,53 @@ function NavCount({ n, label, badge }: { n: number; label: string; badge?: boole
 }
 
 /** 志愿 in the plan, or items waiting on the compare page. */
-function ItemCount({ href, badge }: { href: string; badge?: boolean }) {
+function useCounts() {
   const { c } = useCopy()
   const plan = usePlan()
   const compare = useCompareBasket()
-  if (href === '/plan') {
-    const n = plan.hydrated ? plan.slots.length : 0
-    return <NavCount n={n} badge={badge} label={c(`${n} 个志愿`, `${n} choices`)} />
+  return (href: string): { n: number; label: string } | null => {
+    if (href === '/plan' && plan.hydrated && plan.slots.length) return { n: plan.slots.length, label: c(`${plan.slots.length} 个志愿`, `${plan.slots.length} choices`) }
+    if (href === '/trends' && compare.hasHydrated && compare.totalItems) return { n: compare.totalItems, label: c(`${compare.totalItems} 项对比`, `${compare.totalItems} compared`) }
+    return null
   }
-  if (href === '/trends') {
-    const n = compare.hasHydrated ? compare.totalItems : 0
-    return <NavCount n={n} badge={badge} label={c(`${n} 项对比`, `${n} compared`)} />
-  }
-  return null
 }
 
-function TabBar() {
+/**
+ * The site's tabs: a capsule of glass with the kit's lens travelling between its links. On phones
+ * the capsule floats over the page and frosts it; in the header it is plain white glass. Press and
+ * drag along it to choose, as on any of the kit's tabs.
+ *
+ * GlassLens finds its options by role. These are links, so the role sits on a hidden face inside
+ * each link: the lens works on the faces, and assistive tech gets ordinary links with a current page.
+ */
+function NavBar({ mobile = false, className, label }: { mobile?: boolean; className: string; label: string }) {
   const { c } = useCopy()
-  const isActive = useActive()
-  const reduced = useReducedMotion()
+  const { section, press } = useSection()
+  const count = useCounts()
   return (
-    <nav className="tabbar" aria-label={c('快捷导航', 'Quick navigation')}>
-      {NAV.map((item) => {
-        const active = isActive(item.href)
-        const Icon = item.icon
-        return (
-          <Link key={item.href} href={item.href} className="tab" aria-current={active ? 'page' : undefined}>
-            <span className="tab-icon">
-              {active && <motion.span layoutId="tab-pill" className="tab-pill" transition={{ duration: reduced ? 0 : motionTime.surface, ease: motionEase.travel }} />}
-              <Icon className="h-5 w-5" strokeWidth={active ? 2.2 : 1.8} />
-              <ItemCount href={item.href} badge />
-            </span>
-            <span>{c(item.zh, item.en)}</span>
-          </Link>
-        )
-      })}
+    <nav className={className} aria-label={label} data-glass-host="">
+      {mobile
+        ? <GlassLayer swell={false} pull={false} tint={0.72} blur={9} optics={{ saturation: 1.5, outlineAlpha: 0.08 }} />
+        : <GlassLayer swell={false} pull={false} material="tinted" />}
+      <div className="nav-track" data-glass-host="">
+        <GlassLens value={section} orientation="horizontal" />
+        {NAV.map((item) => {
+          const active = item.href === section
+          const Icon = item.icon
+          const name = c(item.zh, item.en)
+          const n = count(item.href)
+          return (
+            <Link key={item.href} href={item.href} draggable={false} className="nav-item" aria-label={n ? `${name}, ${n.label}` : name} aria-current={active ? 'page' : undefined} onClick={(event) => press(event, item.href)}>
+              <span role="tab" aria-hidden="true" className="nav-face" data-on={active || undefined}>
+                {active && <span data-glass-highlight="" className="nav-pill" />}
+                <span className="nav-icon"><Icon strokeWidth={mobile && active ? 2.2 : 1.9} /></span>
+                <span className="nav-text">{name}</span>
+                {n && <NavCount n={n.n} badge={mobile} />}
+              </span>
+            </Link>
+          )
+        })}
+      </div>
     </nav>
   )
 }

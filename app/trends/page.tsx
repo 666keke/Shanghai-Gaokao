@@ -2,8 +2,6 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import * as Dialog from '@radix-ui/react-dialog'
-import { keepToasts } from '../../lib/utils'
 import { Building2, Check, Layers, LineChart, Plus, Search, Table2, X } from 'lucide-react'
 import { useCopy } from '../../contexts/LanguageContext'
 import { useDisclaimer } from '../../contexts/DisclaimerContext'
@@ -13,6 +11,9 @@ import { SERIES_COLORS, fmt, nameFields, searchBy } from '../../lib/admission'
 import { motionEase, motionTime } from '../../lib/motion'
 import { PanelSwap, StateSlot } from '../../components/ui/Motion'
 import EmptyState from '../../components/ui/EmptyState'
+import Button from '../../components/ui/Button'
+import { TextField } from '../../components/ui/Fields'
+import Sheet, { SheetDescription, SheetDone, SheetHead, SheetTitle } from '../../components/ui/Sheet'
 import Segmented from '../../components/ui/Segmented'
 import dynamic from 'next/dynamic'
 import { averageRankByYear } from '../../lib/chart'
@@ -103,7 +104,6 @@ export default function ComparePage() {
     <main className="page">
       <div className="page-wrap">
         <PageHeader
-          icon={<LineChart />}
           title={c('院校对比', 'Compare')}
           subtitle={c('最多 6 所院校或 6 个专业组，对比历年位次走势。', 'Up to 6 universities or groups, side by side across years.')}
         />
@@ -121,10 +121,8 @@ export default function ComparePage() {
               ]}
             />
             <div className="flex items-center gap-2">
-              <ShareCardButton build={buildCard} disabled={!selected.length || data.loading} className="btn btn-outline" label={c('分享', 'Share')} />
-              <button type="button" className="btn btn-primary" disabled={!hasAgreed || isLoading || data.error} onClick={() => setPickerOpen(true)}>
-                <Plus className="h-4 w-4" />{c('添加', 'Add')}
-              </button>
+              <ShareCardButton build={buildCard} disabled={!selected.length || data.loading} label={c('分享', 'Share')} />
+              <Button variant="primary" icon={<Plus />} disabled={!hasAgreed || isLoading || data.error} onClick={() => setPickerOpen(true)}>{c('添加', 'Add')}</Button>
             </div>
           </div>
           {selected.length > 0 && (
@@ -157,7 +155,7 @@ export default function ComparePage() {
           <EmptyState
             icon={mode === 'university' ? <Building2 /> : <Layers />}
             title={mode === 'university' ? c('还没有选择院校', 'No universities yet') : c('还没有选择专业组', 'No major groups yet')}
-            actions={<button type="button" className="btn btn-primary" disabled={!hasAgreed || isLoading} onClick={() => setPickerOpen(true)}><Plus className="h-4 w-4" />{c('搜索添加', 'Search & add')}</button>}
+            actions={<Button variant="primary" icon={<Plus />} disabled={!hasAgreed || isLoading} onClick={() => setPickerOpen(true)}>{c('搜索添加', 'Search & add')}</Button>}
           >
             {mode === 'university'
               ? c('搜索全称或简称添加，或在位次查询结果里点图表按钮，最多 6 所。', 'Search by name, or use the chart button on lookup results; up to 6.')
@@ -165,30 +163,17 @@ export default function ComparePage() {
           </EmptyState>
         ) : (
           <>
-            <div className="tabs-line" role="tablist" aria-label={c('数据视图', 'Data view')}>
-              {(['trend', 'history'] as const).map((p) => (
-                <button
-                  key={p}
-                  id={`tab-${p}`}
-                  type="button"
-                  role="tab"
-                  aria-selected={panel === p}
-                  aria-controls="compare-panel"
-                  tabIndex={panel === p ? 0 : -1}
-                  onClick={() => setPanel(p)}
-                  onKeyDown={(e) => {
-                    if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return
-                    e.preventDefault()
-                    const next = panel === 'trend' ? 'history' : 'trend'
-                    setPanel(next)
-                    document.getElementById(`tab-${next}`)?.focus()
-                  }}
-                >
-                  {panel === p && <motion.span layoutId="compare-tab" className="tab-underline" transition={{ duration: reduced ? 0 : motionTime.surface, ease: motionEase.travel }} />}
-                  {p === 'trend' ? <LineChart /> : <Table2 />}
-                  {p === 'trend' ? c('位次走势', 'Trend') : c('逐年数据', 'Yearly data')}
-                </button>
-              ))}
+            <div className="tabs-line">
+              <Segmented<Panel>
+                label={c('数据视图', 'Data view')}
+                panelId="compare-panel"
+                value={panel}
+                onChange={setPanel}
+                options={[
+                  { value: 'trend', label: <span className="seg-label"><span className="seg-icon"><LineChart /></span>{c('位次走势', 'Trend')}</span> },
+                  { value: 'history', label: <span className="seg-label"><span className="seg-icon"><Table2 /></span>{c('逐年数据', 'Yearly data')}</span> },
+                ]}
+              />
               <span><StateSlot value={selected.length} /> / {MAX}</span>
             </div>
             <section id="compare-panel" role="tabpanel" aria-labelledby={`tab-${panel}`}>
@@ -254,23 +239,11 @@ function Picker({ open, onOpenChange, mode }: { open: boolean; onOpenChange: (op
   }
 
   return (
-    <Dialog.Root open={open} onOpenChange={onOpenChange}>
-      <Dialog.Portal>
-        <Dialog.Overlay className="overlay" />
-        <Dialog.Content onInteractOutside={keepToasts} className="sheet">
-          <div className="sheet-grip" aria-hidden="true" />
-          <div className="sheet-head">
-            <Dialog.Title>{mode === 'university' ? c('添加院校', 'Add universities') : c('添加专业组', 'Add major groups')}</Dialog.Title>
-            <Dialog.Close className="icon-btn" aria-label={c('关闭', 'Close')}><X className="h-5 w-5" /></Dialog.Close>
-          </div>
-          <Dialog.Description className="sr-only">{c('搜索并选择对比项，最多 6 项。', 'Search and select up to six items.')}</Dialog.Description>
-          <div className="px-5 pb-3">
-            <label className="field">
-              <Search className="h-4 w-4" />
-              <input autoFocus type="search" aria-label={c('搜索', 'Search')} placeholder={c('全称或简称，如 上交、华师大', 'Full name or abbreviation')} value={query} onChange={(e) => setQuery(e.target.value)} />
-            </label>
-          </div>
-          <div className="sheet-body min-h-[200px] pb-2">
+    <Sheet open={open} onOpenChange={onOpenChange} initialFocus="input">
+          <SheetHead><SheetTitle>{mode === 'university' ? c('添加院校', 'Add universities') : c('添加专业组', 'Add major groups')}</SheetTitle></SheetHead>
+          <SheetDescription className="sr-only">{c('搜索并选择对比项，最多 6 项。', 'Search and select up to six items.')}</SheetDescription>
+          <TextField start={<Search />} autoComplete="off" enterKeyHint="search" aria-label={c('搜索', 'Search')} placeholder={c('全称或简称，如 上交、华师大', 'Full name or abbreviation')} value={query} onValueChange={(v) => setQuery(v)} />
+          <div className="sheet-body is-steady">
             <div className="picker-list">
               {candidates.map((item) => {
                 const on = selected.includes(item.key)
@@ -289,10 +262,8 @@ function Picker({ open, onOpenChange, mode }: { open: boolean; onOpenChange: (op
           </div>
           <div className="sheet-foot">
             <span className="text-sm text-ink-2"><b className="num text-ink"><StateSlot value={selected.length} /></b> / {MAX} {c('已选', 'selected')}</span>
-            <Dialog.Close className="btn btn-primary min-w-[120px]">{c('完成', 'Done')}</Dialog.Close>
+            <SheetDone solid>{c('完成', 'Done')}</SheetDone>
           </div>
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog.Root>
+    </Sheet>
   )
 }

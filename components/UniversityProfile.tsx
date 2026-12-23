@@ -2,8 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 import dynamic from 'next/dynamic'
-import * as Dialog from '@radix-ui/react-dialog'
-import { keepToasts } from '../lib/utils'
+import Sheet from './ui/Sheet'
 import { whenDataSettled } from '../lib/data'
 import type { ProfileTarget } from './ProfileBody'
 
@@ -58,14 +57,9 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
   return (
     <ProfileContext.Provider value={openProfile}>
       {children}
-      <Dialog.Root open={open} onOpenChange={setOpen}>
-        <Dialog.Portal>
-          <Dialog.Overlay className="overlay" />
-          <Dialog.Content onInteractOutside={keepToasts} className="sheet sheet-wide" aria-describedby={undefined}>
-            {target && <ProfileBody key={`${target.university}|${target.group ?? ''}`} target={target} />}
-          </Dialog.Content>
-        </Dialog.Portal>
-      </Dialog.Root>
+      <Sheet open={open} onOpenChange={setOpen} wide>
+        {target && <ProfileBody key={`${target.university}|${target.group ?? ''}`} target={target} />}
+      </Sheet>
     </ProfileContext.Provider>
   )
 }

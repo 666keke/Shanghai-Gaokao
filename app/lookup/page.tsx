@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
-import { ArrowUpDown, CalendarDays, ChevronDown, Hash, ListFilter, Search, SearchX, SlidersHorizontal, X } from 'lucide-react'
+import { ArrowUpDown, Hash, Search, SearchX, SlidersHorizontal, X } from 'lucide-react'
 import { useLookup, type SafetyFilter, type SortKey } from '../../contexts/LookupContext'
 import { useCopy } from '../../contexts/LanguageContext'
 import { useDisclaimer } from '../../contexts/DisclaimerContext'
@@ -18,6 +18,9 @@ import SubjectPicker from '../../components/SubjectPicker'
 import ShareCardButton, { type CardSpec } from '../../components/ShareCard'
 import { useOpenProfile } from '../../components/UniversityProfile'
 import PageHeader from '../../components/ui/PageHeader'
+import Button from '../../components/ui/Button'
+import { RankField, TextField, YearField } from '../../components/ui/Fields'
+import { GlassMenu, GlassMenuContent, GlassMenuRadioGroup, GlassMenuRadioItem, GlassMenuTrigger } from '@/components/liquid-glass/glass-menu'
 import EmptyState from '../../components/ui/EmptyState'
 import Segmented from '../../components/ui/Segmented'
 import TierIcon from '../../components/ui/TierIcon'
@@ -61,8 +64,8 @@ function LookupContent() {
   useEffect(() => {
     const el = sentinel.current
     if (!el) return
-    // The bar sticks under the header: 60px on desktop, squeezed to 48px on phones once scrolled.
-    const headerEdge = window.matchMedia('(max-width: 1023px)').matches ? 49 : 61
+    // The bar sticks under the header: 64px on desktop, squeezed to 52px on phones once scrolled.
+    const headerEdge = window.matchMedia('(max-width: 1023px)').matches ? 53 : 65
     const observer = new IntersectionObserver(([entry]) => {
       stuckRef.current = !entry.isIntersecting
       setStuck(stuckRef.current)
@@ -100,7 +103,7 @@ function LookupContent() {
       const target = e.target as HTMLElement
       if (e.key !== '/' || target.closest('input, textarea, select, [contenteditable]')) return
       e.preventDefault()
-      document.querySelector<HTMLInputElement>('.field-search input')?.focus()
+      document.getElementById('lookup-search')?.focus()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -145,11 +148,12 @@ function LookupContent() {
 
   const tierLabel = (t: SafetyFilter) => (t === 'all' ? c('全部', 'All') : zh ? TIER_COPY[t].zh : TIER_COPY[t].en)
 
+  const sortLabel: Record<SortKey, string> = { default: c('按位次', 'By rank'), margin: c('余量最小', 'Tightest'), plan: c('计划最多', 'Most seats') }
+
   return (
     <main className="page">
       <div className="page-wrap">
         <PageHeader
-          icon={<ListFilter />}
           title={c('位次查询', 'Rank lookup')}
           subtitle={c('按往年最低投档位次，列出你可以报考的专业组。', 'Every major group your rank can reach, by past cutoff rank.')}
         />
@@ -158,26 +162,19 @@ function LookupContent() {
         <div ref={sentinel} aria-hidden="true" />
         <section ref={bar} className={`query-bar ${stuck ? 'is-stuck' : ''}`} data-tucked={tucked || undefined} aria-label={c('查询条件', 'Query')}>
           <div className={`query-grid ${locked ? 'pointer-events-none opacity-50' : ''}`}>
-            <label className="field">
-              <Hash className="h-4 w-4" />
-              <span className="sr-only">{c('全市位次', 'Citywide rank')}</span>
-              <input id="ranking" inputMode="numeric" autoComplete="off" placeholder={c('全市位次', 'Your rank')} value={hydrated ? userRanking : ''} onChange={(e) => setUserRanking(e.target.value.replace(/[^\d]/g, '').slice(0, 7))} className="num font-semibold" />
-            </label>
-            <label className="field">
-              <CalendarDays className="h-4 w-4" />
-              <span className="sr-only">{c('参考年份', 'Reference year')}</span>
-              <select value={year} onChange={(e) => setSelectedYear(Number(e.target.value))} className="font-semibold">
-                {data.years.map((y) => <option key={y} value={y}>{y}</option>)}
-              </select>
-              <ChevronDown className="h-4 w-4" />
-            </label>
-            <label className="field field-search">
-              <Search className="h-4 w-4" />
-              <span className="sr-only">{c('搜索院校', 'Search')}</span>
-              <input type="search" placeholder={c('搜索院校，如 复旦、上交', 'Search universities')} value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
-              {!searchTerm && <kbd className="kbd">/</kbd>}
-              {searchTerm && <button type="button" className="icon-btn h-7 w-7" aria-label={c('清除搜索', 'Clear search')} onClick={() => setSearchTerm('')}><X className="h-4 w-4" /></button>}
-            </label>
+            <RankField id="ranking" disabled={locked} />
+            <YearField years={data.years.length ? data.years : [year]} year={year} disabled={locked} />
+            <TextField
+              id="lookup-search"
+              start={<Search />}
+              end={!searchTerm && <kbd className="kbd">/</kbd>}
+              enterKeyHint="search"
+              autoComplete="off"
+              aria-label={c('搜索院校', 'Search')}
+              placeholder={c('搜索院校，如 复旦、上交', 'Search universities')}
+              value={searchTerm}
+              onValueChange={(v) => setSearchTerm(v)}
+            />
           </div>
 
           <div className="query-tabs">
@@ -204,7 +201,7 @@ function LookupContent() {
           <EmptyState
             icon={<Hash />}
             title={c('还没有输入位次', 'No rank yet')}
-            actions={<button type="button" className="btn btn-primary" disabled={locked} onClick={() => document.getElementById('ranking')?.focus()}><Hash className="h-4 w-4" />{c('输入位次', 'Enter rank')}</button>}
+            actions={<Button variant="primary" disabled={locked} icon={<Hash />} onClick={() => document.getElementById('ranking')?.focus()}>{c('输入位次', 'Enter rank')}</Button>}
           >
             {c('按往年最低投档位次，列出可报专业组，并分为冲刺、稳妥、安全。', 'Enter your citywide rank to list every reachable group by past cutoff, sorted into reach, moderate and safe.')}
           </EmptyState>
@@ -213,18 +210,17 @@ function LookupContent() {
             <div className="results-meta">
               <span aria-live="polite"><b>{fmt(filtered.length)}</b> {c('个专业组', 'groups')}{subjectFilter.active && excludedBySubject > 0 ? c(`，选科已排除 ${fmt(excludedBySubject)}`, `, ${fmt(excludedBySubject)} hidden by subjects`) : ''}</span>
               <span className="results-tools">
-                <button type="button" className="icon-chip" aria-expanded={showSubjects} aria-pressed={subjects.length > 0} onClick={() => setShowSubjects((v) => !v)}>
-                  <SlidersHorizontal className="h-4 w-4" />{c('选科', 'Subjects')}{subjects.length > 0 && <span className="num">{subjects.length}/3</span>}
-                </button>
-                <label className="select-wrap">
-                  <span className="sr-only">{c('排序', 'Sort')}</span>
-                  <select className="plain-select" value={sortKey} onChange={(e) => setSortKey(e.target.value as SortKey)}>
-                    <option value="default">{c('按位次', 'By rank')}</option>
-                    <option value="margin">{c('余量最小', 'Tightest')}</option>
-                    <option value="plan">{c('计划最多', 'Most seats')}</option>
-                  </select>
-                  <ArrowUpDown className="h-3.5 w-3.5" />
-                </label>
+                <Button variant={subjects.length > 0 ? 'primary' : 'outline'} icon={<SlidersHorizontal />} aria-expanded={showSubjects} onClick={() => setShowSubjects((v) => !v)}>
+                  {subjects.length > 0 ? c(`选科 ${subjects.length}/3`, `Subjects ${subjects.length}/3`) : c('选科', 'Subjects')}
+                </Button>
+                <GlassMenu>
+                  <GlassMenuTrigger aria-label={`${c('排序', 'Sort')}：${sortLabel[sortKey]}`} className="h-10! px-5! text-sm!"><ArrowUpDown />{sortLabel[sortKey]}</GlassMenuTrigger>
+                  <GlassMenuContent align="end">
+                    <GlassMenuRadioGroup value={sortKey} onValueChange={(v) => setSortKey(v as SortKey)}>
+                      {(Object.keys(sortLabel) as SortKey[]).map((k) => <GlassMenuRadioItem key={k} value={k} closeOnSelect>{sortLabel[k]}</GlassMenuRadioItem>)}
+                    </GlassMenuRadioGroup>
+                  </GlassMenuContent>
+                </GlassMenu>
               </span>
             </div>
             <MotionCollapse open={showSubjects}><div className="pb-4"><SubjectPicker /></div></MotionCollapse>
@@ -244,21 +240,21 @@ function LookupContent() {
               <EmptyState
                 icon={<SearchX />}
                 title={c('没有符合条件的专业组', 'No matching groups')}
-                actions={<button type="button" className="btn btn-outline" onClick={() => { setSafetyFilter('all'); setSearchTerm('') }}><X className="h-4 w-4" />{c('重置筛选', 'Reset filters')}</button>}
+                actions={<Button icon={<X />} onClick={() => { setSafetyFilter('all'); setSearchTerm('') }}>{c('重置筛选', 'Reset filters')}</Button>}
               >
                 {c('试试切换类别、清除搜索，或调整选科。', 'Try another tier, clear the search or adjust subjects.')}
               </EmptyState>
             )}
 
             {filtered.length > limit && (
-              <button type="button" className="btn btn-outline mx-auto mt-6 flex" onClick={() => setLimit((l) => l + PAGE)}>
+              <div className="mt-6 flex justify-center"><Button onClick={() => setLimit((l) => l + PAGE)}>
                 {c(`显示更多（还有 ${fmt(filtered.length - limit)} 个）`, `Show more (${fmt(filtered.length - limit)} left)`)}
-              </button>
+              </Button></div>
             )}
 
             <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
               {details?.planNotes[String(year)] ? <p className="hint max-w-[60ch]">{details.planNotes[String(year)]}</p> : <span />}
-              <ShareCardButton build={buildCard} disabled={!filtered.length} className="btn btn-outline btn-sm" />
+              <ShareCardButton build={buildCard} disabled={!filtered.length} size="sm" />
             </div>
           </>
         )}

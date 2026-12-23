@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { SUBJECTS, subjectLabel, yearHasRequirements } from '../lib/admission'
 import { useDetails, useResolvedYear } from '../lib/data'
+import Button from './ui/Button'
 import { useCopy } from '../contexts/LanguageContext'
 import { useLookup } from '../contexts/LookupContext'
 
@@ -51,12 +52,12 @@ export default function SubjectPicker({ compact = false }: { compact?: boolean }
       <div className="subject-panel" role="group" aria-label={c('我的选科', 'My subjects')}>
         {!compact && <span className="mr-1 text-[13px] font-semibold text-ink-2">{c('选科', 'Subjects')}</span>}
         {SUBJECTS.map((s) => (
-          <button key={s.key} type="button" className="chip" aria-pressed={subjects.includes(s.key)} onClick={() => toggle(s.key)}>
+          <Button key={s.key} size="sm" variant={subjects.includes(s.key) ? 'primary' : 'outline'} aria-pressed={subjects.includes(s.key)} onClick={() => toggle(s.key)}>
             {zh ? s.zh : s.en}
-          </button>
+          </Button>
         ))}
         {subjects.length > 0 && (
-          <button type="button" className="btn btn-ghost btn-sm" onClick={() => { setSubjects([]); setLimitHit(false) }}>
+          <button type="button" className="btn-ghost btn-sm" onClick={() => { setSubjects([]); setLimitHit(false) }}>
             {c('清除', 'Clear')}
           </button>
         )}

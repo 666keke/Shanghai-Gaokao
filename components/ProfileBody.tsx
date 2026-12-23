@@ -1,9 +1,9 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import * as Dialog from '@radix-ui/react-dialog'
-import Link from 'next/link'
-import { LineChart as TrendIcon, X } from 'lucide-react'
+import { GlassDialogClose } from '@/components/liquid-glass/glass-dialog'
+import { useRouter } from 'next/navigation'
+import { LineChart as TrendIcon } from 'lucide-react'
 import PlanButton from './plan/PlanButton'
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { useAdmissionData, useDetails } from '../lib/data'
@@ -22,6 +22,7 @@ import {
 import { useCopy } from '../contexts/LanguageContext'
 import { useLookup } from '../contexts/LookupContext'
 import { useCompareBasket } from '../contexts/CompareBasketContext'
+import { SheetHead, SheetTitle } from './ui/Sheet'
 import UniLogo from './ui/UniLogo'
 import { niceRankAxis, shortRank } from '../lib/chart'
 import TierBadge from './ui/TierBadge'
@@ -34,6 +35,7 @@ export default function ProfileBody({ target }: { target: ProfileTarget }) {
   const details = useDetails()
   const { userRanking, selectedYear } = useLookup()
   const basket = useCompareBasket()
+  const router = useRouter()
   const { university, group: focusGroup } = target
   const info = details?.unis[university]
   const rank = parseRank(userRanking)
@@ -75,22 +77,18 @@ export default function ProfileBody({ target }: { target: ProfileTarget }) {
 
   return (
     <>
-      <div className="sheet-grip" aria-hidden="true" />
-      <div className="sheet-head">
-        <Dialog.Title className="sr-only">{university}</Dialog.Title>
-        <span className="eyebrow">{c('院校档案', 'University profile')}</span>
-        <Dialog.Close className="icon-btn" aria-label={c('关闭', 'Close')}><X className="h-5 w-5" /></Dialog.Close>
-      </div>
-      <div className="sheet-body">
+      <SheetHead>
         <div className="profile-head">
           <UniLogo name={university} size={52} />
           <div className="min-w-0">
-            <h3>{university}</h3>
+            <SheetTitle className="font-display text-[22px]! leading-tight!">{university}</SheetTitle>
             <p>{info?.f && info.f !== university ? `${info.f} · ` : ''}{groups.length} {c('个专业组', 'major groups')} · {yearsAsc[0]}–{latestYear}</p>
           </div>
         </div>
+      </SheetHead>
+      <div className="sheet-body">
 
-        <div className="fact-grid">
+        <div className="fact-grid mt-0!">
           <div className="fact"><span>{latestYear} {c('最低位次', 'best rank')}</span><b>{fmt(best?.最低排名)}</b></div>
           <div className="fact"><span>{latestYear} {c('最高投档线', 'top cutoff')}</span><b>{best ? displayScore(best.投档线) : '—'}</b></div>
           <div className="fact"><span>{latestYear} {c('专业组', 'groups')}</span><b>{latest.length || '—'}</b></div>
@@ -164,11 +162,9 @@ export default function ProfileBody({ target }: { target: ProfileTarget }) {
       <div className="sheet-foot">
         <span className="hint">{zh ? '数据仅供参考，以官方公布为准' : 'For reference only; verify with official sources'}</span>
         {/* Open this university on the compare page (added to its selection if there is room). */}
-        <Dialog.Close asChild>
-          <Link href="/trends" className="btn btn-outline" onClick={() => { if (!basket.hasUniversity(university)) basket.addUniversity(university) }}>
-            <TrendIcon className="h-4 w-4" />{c('查看走势', 'Compare trend')}
-          </Link>
-        </Dialog.Close>
+        <GlassDialogClose className="h-11!" onClick={() => { if (!basket.hasUniversity(university)) basket.addUniversity(university); router.push('/trends') }}>
+          <TrendIcon />{c('查看走势', 'Compare trend')}
+        </GlassDialogClose>
       </div>
     </>
   )
