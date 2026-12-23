@@ -350,9 +350,14 @@
     .site-header .divider { opacity: 0; transition: opacity 200ms var(--ease); }
     .site-header[data-scrolled] .divider { opacity: 1; }
     .site-header .brand-mark { width: 30px; height: 30px; }
-    .site-header .brand-name { transition: opacity 180ms var(--ease), transform 180ms var(--ease); }
+    .site-header .brand { transition: visibility 180ms; }
+    .site-header .brand-mark, .site-header .brand-name { transition: opacity 180ms var(--ease), transform 220ms var(--ease); }
+    /* Once the heading has gone the bar is words only: the page's title, or on the home page the site's name, moved over to the edge. */
+    .site-header[data-past] .brand-mark { opacity: 0; transform: scale(0.8); }
+    .site-header[data-past]:not([data-titled]) .brand-name { transform: translateX(-38px); }
+    .site-header[data-titled] .brand { visibility: hidden; }
     .header-title { position: absolute; bottom: 4px; left: 50%; display: flex; align-items: center; height: 44px; padding: 0 16px; font-size: 16px; font-weight: 600; white-space: nowrap; opacity: 0; visibility: hidden; transform: translate(-50%, 8px); transition: opacity 180ms var(--ease), transform 220ms var(--ease), visibility 180ms; }
-    .site-header[data-titled] .brand-name { opacity: 0; transform: translateY(-8px); pointer-events: none; }
+    .site-header[data-titled] .brand-name { opacity: 0; transform: translateY(-8px); }
     .site-header[data-titled] .header-title { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
   }
   .count-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }

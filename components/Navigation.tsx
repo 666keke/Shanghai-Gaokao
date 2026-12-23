@@ -80,7 +80,7 @@ export default function Navigation() {
 
   return (
     <>
-      <header className="site-header" data-scrolled={scrolled || undefined} data-titled={showTitle || undefined}>
+      <header className="site-header" data-scrolled={scrolled || undefined} data-past={titled || undefined} data-titled={showTitle || undefined}>
         <div className="frame">
         <div className="page-wrap site-header-row">
           <Link href="/" className="brand" aria-label={c('上海高考志愿分析 首页', 'Shanghai Gaokao home')}>
