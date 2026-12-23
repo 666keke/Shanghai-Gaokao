@@ -7,6 +7,8 @@ import { GlassLens } from '@/components/liquid-glass'
 export interface SegmentOption<T extends string | number> {
   value: T
   label: ReactNode
+  /** Its name when the label is only an icon. Not hidden text: the lens paints what it passes over, and would show it. */
+  name?: string
   count?: ReactNode
   disabled?: boolean
   /** Tier key: tints the selected pill with that tier's colour. */
@@ -108,7 +110,7 @@ export default function Segmented<T extends string | number>({
             ? { role: 'tab', 'aria-selected': on, 'aria-controls': panelId, id: `tab-${option.value}` }
             : { role: 'radio', 'aria-checked': on }
           return (
-            <button key={String(option.value)} type="button" {...state} data-on={on || undefined} tabIndex={on ? 0 : -1} disabled={option.disabled} className="seg-item" onClick={() => onChange(option.value)}>
+            <button key={String(option.value)} type="button" {...state} aria-label={option.name} data-on={on || undefined} tabIndex={on ? 0 : -1} disabled={option.disabled} className="seg-item" onClick={() => onChange(option.value)}>
               {on && <span aria-hidden="true" data-glass-highlight="" data-tier={option.tone} className="seg-thumb" />}
               <span className="seg-text">{option.label}</span>
               {option.count !== undefined && <span className="seg-count">{option.count}</span>}

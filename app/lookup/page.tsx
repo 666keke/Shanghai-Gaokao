@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
-import { ArrowUpDown, Hash, Search, SearchX, SlidersHorizontal, X } from 'lucide-react'
+import { ArrowUpDown, Hash, Search, SearchX, X } from 'lucide-react'
 import { useLookup, type SafetyFilter, type SortKey } from '../../contexts/LookupContext'
 import { useCopy } from '../../contexts/LanguageContext'
 import { useDisclaimer } from '../../contexts/DisclaimerContext'
@@ -14,7 +14,7 @@ import CompareMenu from '../../components/CompareMenu'
 import PlanButton from '../../components/plan/PlanButton'
 import { usePlan } from '../../contexts/PlanContext'
 import DisclaimerBanner from '../../components/DisclaimerBanner'
-import SubjectPicker from '../../components/SubjectPicker'
+import SubjectPicker, { SubjectToggle } from '../../components/SubjectPicker'
 import ShareCardButton, { type CardSpec } from '../../components/ShareCard'
 import { useOpenProfile } from '../../components/UniversityProfile'
 import PageHeader from '../../components/ui/PageHeader'
@@ -164,6 +164,7 @@ function LookupContent() {
           <div className={`query-grid ${locked ? 'pointer-events-none opacity-50' : ''}`}>
             <RankField id="ranking" disabled={locked} />
             <YearField years={data.years.length ? data.years : [year]} year={year} disabled={locked} />
+            <SubjectToggle open={showSubjects} disabled={locked} onToggle={() => setShowSubjects((v) => !v)} />
             <TextField
               id="lookup-search"
               start={<Search />}
@@ -176,6 +177,8 @@ function LookupContent() {
               onValueChange={(v) => setSearchTerm(v)}
             />
           </div>
+
+          <MotionCollapse open={showSubjects}><div className="pt-3"><SubjectPicker /></div></MotionCollapse>
 
           <div className="query-tabs">
             <Segmented<SafetyFilter>
@@ -210,9 +213,6 @@ function LookupContent() {
             <div className="results-meta">
               <span aria-live="polite"><b>{fmt(filtered.length)}</b> {c('个专业组', 'groups')}{subjectFilter.active && excludedBySubject > 0 ? c(`，选科已排除 ${fmt(excludedBySubject)}`, `, ${fmt(excludedBySubject)} hidden by subjects`) : ''}</span>
               <span className="results-tools">
-                <Button variant={subjects.length > 0 ? 'primary' : 'outline'} icon={<SlidersHorizontal />} aria-expanded={showSubjects} onClick={() => setShowSubjects((v) => !v)}>
-                  {subjects.length > 0 ? c(`选科 ${subjects.length}/3`, `Subjects ${subjects.length}/3`) : c('选科', 'Subjects')}
-                </Button>
                 <GlassMenu>
                   <GlassMenuTrigger aria-label={`${c('排序', 'Sort')}：${sortLabel[sortKey]}`} className="h-10! px-5! text-sm! max-sm:h-11!"><ArrowUpDown />{sortLabel[sortKey]}</GlassMenuTrigger>
                   <GlassMenuContent align="end">
@@ -223,7 +223,6 @@ function LookupContent() {
                 </GlassMenu>
               </span>
             </div>
-            <MotionCollapse open={showSubjects}><div className="pb-4"><SubjectPicker /></div></MotionCollapse>
 
             {filtered.length ? (
               <ul className="plain-list">

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { SlidersHorizontal } from 'lucide-react'
 import { SUBJECTS, subjectLabel, yearHasRequirements } from '../lib/admission'
 import { useDetails, useResolvedYear } from '../lib/data'
 import Button from './ui/Button'
@@ -14,6 +15,20 @@ export function useSubjectFilter() {
   const details = useDetails()
   const hasData = yearHasRequirements(details, selectedYear)
   return { active: subjects.length === 3 && hasData, hasData, subjects, details }
+}
+
+/** Opens the picker. The third control of the query row on every page; on phones just its word, so the row fits. */
+export function SubjectToggle({ open, onToggle, disabled }: { open: boolean; onToggle: () => void; disabled?: boolean }) {
+  const { c } = useCopy()
+  const { subjects } = useLookup()
+  const n = subjects.length
+  const word = c('选科', 'Subjects')
+  return (
+    <Button size="lg" variant={n > 0 ? 'primary' : 'outline'} icon={<SlidersHorizontal className="max-sm:hidden" />} aria-label={n > 0 ? `${word} ${n}/3` : word} aria-expanded={open} disabled={disabled} onClick={onToggle} className="max-sm:gap-0! max-sm:px-4!">
+      <span className="sm:hidden">{word}</span>
+      <span className="max-sm:hidden">{n > 0 ? `${word} ${n}/3` : word}</span>
+    </Button>
+  )
 }
 
 export default function SubjectPicker({ compact = false }: { compact?: boolean }) {

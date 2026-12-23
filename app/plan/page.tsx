@@ -3,10 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { Reorder, useDragControls, useReducedMotion } from 'framer-motion'
-import {
-  AlertOctagon, AlertTriangle, ArrowDown, ArrowLeft, Download, Link2, ArrowDownWideNarrow, ArrowRight, ArrowUp, CheckCircle2,
-  ClipboardList, GripVertical, Lightbulb, ListFilter, Pencil, PencilLine, Plus, Printer, SlidersHorizontal, Trash2, X,
-} from 'lucide-react'
+import { AlertOctagon, AlertTriangle, ArrowDown, ArrowDownWideNarrow, ArrowLeft, ArrowRight, ArrowUp, CheckCircle2, ChevronDown, ClipboardList, Download, GripVertical, Lightbulb, Link2, ListFilter, Pencil, PencilLine, Plus, Printer, Trash2, X } from 'lucide-react'
 import { useCopy } from '../../contexts/LanguageContext'
 import { useLookup } from '../../contexts/LookupContext'
 import { useDisclaimer } from '../../contexts/DisclaimerContext'
@@ -23,7 +20,7 @@ import { RankField, YearField } from '../../components/ui/Fields'
 import EmptyState from '../../components/ui/EmptyState'
 import TierBadge from '../../components/ui/TierBadge'
 import DisclaimerBanner from '../../components/DisclaimerBanner'
-import SubjectPicker from '../../components/SubjectPicker'
+import SubjectPicker, { SubjectToggle } from '../../components/SubjectPicker'
 import GroupPicker from '../../components/plan/GroupPicker'
 import SlotEditor from '../../components/plan/SlotEditor'
 import { MotionCollapse } from '../../components/ui/Motion'
@@ -133,7 +130,7 @@ export default function PlanPage() {
       <div className="page-wrap no-print">
         <PageHeader
           title={shared ? c('分享的志愿表', 'Shared plan') : c('志愿表', 'Application plan')}
-          subtitle={c(`本科普通批 · 最多 ${MAX_SLOTS} 个院校专业组，按顺序检索投档`, `Undergraduate batch · up to ${MAX_SLOTS} groups, searched in order`)}
+          subtitle={c(`本科普通批 · 最多 ${MAX_SLOTS}\u00a0个院校专业组，按顺序检索投档`, `Undergraduate batch · up to ${MAX_SLOTS} groups, searched in order`)}
           actions={!shared && plan.slots.length > 0 && (
             <>
               <SharePlanLink slots={plan.slots} />
@@ -176,9 +173,7 @@ export default function PlanPage() {
         <section className={`plan-query ${locked ? 'pointer-events-none opacity-50' : ''}`} aria-label={c('评估条件', 'Assessment inputs')}>
           <RankField disabled={locked} />
           <YearField years={data.years.length ? data.years : [year]} year={year} disabled={locked} />
-          <Button size="lg" variant={subjects.length > 0 ? 'primary' : 'outline'} icon={<SlidersHorizontal />} aria-expanded={showSubjects} onClick={() => setShowSubjects((v) => !v)}>
-            {subjects.length === 3 ? subjects.map((s) => subjectLabel(s, zh)).join(' · ') : subjects.length > 0 ? c(`选科 ${subjects.length}/3`, `Subjects ${subjects.length}/3`) : c('选科', 'Subjects')}
-          </Button>
+          <SubjectToggle open={showSubjects} onToggle={() => setShowSubjects((v) => !v)} />
         </section>
         <MotionCollapse open={showSubjects}><div className="pt-3"><SubjectPicker /></div></MotionCollapse>
         </>}
@@ -199,8 +194,8 @@ export default function PlanPage() {
           <span><b className="num">{plan.slots.length}</b> / {MAX_SLOTS} {c('个院校专业组志愿', 'group choices')}</span>
           <div className="flex items-center gap-2">
             {plan.slots.length > 1 && rank && (
-              <button type="button" className="btn-ghost btn-sm" onClick={sortSlots} title={c('按往年最低位次从高到低排列：冲刺在前，保底在后', 'Order by past cutoff: reaches first, safeties last')}>
-                <ArrowDownWideNarrow className="h-4 w-4" />{c('按冲稳保排序', 'Sort reach → safe')}
+              <button type="button" className="btn-ghost btn-sm" onClick={sortSlots} aria-label={c('按冲稳保排序', 'Sort reach → safe')} title={c('按往年最低位次从高到低排列：冲刺在前，保底在后', 'Order by past cutoff: reaches first, safeties last')}>
+                <ArrowDownWideNarrow className="h-4 w-4" /><span className="max-sm:hidden">{c('按冲稳保排序', 'Sort reach → safe')}</span>
               </button>
             )}
             <Button variant="primary" icon={<Plus />} disabled={locked || data.loading || plan.slots.length >= MAX_SLOTS} onClick={() => setPickerOpen(true)}>{c('添加', 'Add')}</Button>
@@ -247,6 +242,8 @@ export default function PlanPage() {
 function DiagnosisPanel({ dx, slots, onSort }: { dx: Diagnosis; slots: PlanSlot[]; onSort?: () => void }) {
   const { zh, c } = useCopy()
   const worst = dx.issues[0]?.level
+  // Phones show the two most serious points first; the rest is one tap away.
+  const [all, setAll] = useState(false)
   return (
     <section className="card plan-dx" aria-label={c('志愿诊断', 'Plan check')}>
       <div className="plan-dx-head">
@@ -278,10 +275,10 @@ function DiagnosisPanel({ dx, slots, onSort }: { dx: Diagnosis; slots: PlanSlot[
         <p className="dx-ok"><CheckCircle2 className="h-4 w-4" />{c('梯度和顺序看起来合理。填报前仍需核对当年招生计划和章程。', 'Mix and order look reasonable. Still check this year’s plans and brochures.')}</p>
       ) : (
         <ul className="dx-list">
-          {dx.issues.map((issue) => {
+          {dx.issues.map((issue, i) => {
             const Icon = LEVEL_ICON[issue.level]
             return (
-              <li key={issue.key} data-level={issue.level}>
+              <li key={issue.key} data-level={issue.level} className={!all && i >= 2 ? 'max-sm:hidden!' : undefined}>
                 <Icon className="dx-icon" />
                 <div className="min-w-0 flex-1">
                   <p className="dx-title">{issue.title}</p>
@@ -293,6 +290,9 @@ function DiagnosisPanel({ dx, slots, onSort }: { dx: Diagnosis; slots: PlanSlot[
             )
           })}
         </ul>
+      )}
+      {!all && dx.issues.length > 2 && (
+        <button type="button" className="btn-ghost btn-sm dx-more" onClick={() => setAll(true)}>{c(`还有 ${dx.issues.length - 2} 条提示`, `${dx.issues.length - 2} more`)}<ChevronDown className="h-4 w-4" /></button>
       )}
       {worst === 'error' && <span className="sr-only" role="status">{c('志愿表存在需要处理的问题', 'The plan has problems to fix')}</span>}
     </section>
@@ -361,10 +361,11 @@ function SlotRow({ slot, index, count, info, year, onEdit, readOnly = false }: {
           </ul>
         )}
       </div>
+      {/* Phones keep only remove: the majors strip opens the editor, which also moves the choice. */}
       {!readOnly && <div className="slot-actions">
-        <button type="button" className="icon-btn" disabled={index === 0} onClick={() => plan.move(slot.id, -1)} aria-label={c('上移', 'Move up')}><ArrowUp className="h-4 w-4" /></button>
-        <button type="button" className="icon-btn" disabled={index === count - 1} onClick={() => plan.move(slot.id, 1)} aria-label={c('下移', 'Move down')}><ArrowDown className="h-4 w-4" /></button>
-        <button type="button" className="icon-btn" onClick={onEdit} aria-label={c('编辑专业与调剂', 'Edit majors and adjustment')}><Pencil className="h-4 w-4" /></button>
+        <button type="button" className="icon-btn max-md:hidden!" disabled={index === 0} onClick={() => plan.move(slot.id, -1)} aria-label={c('上移', 'Move up')}><ArrowUp className="h-4 w-4" /></button>
+        <button type="button" className="icon-btn max-md:hidden!" disabled={index === count - 1} onClick={() => plan.move(slot.id, 1)} aria-label={c('下移', 'Move down')}><ArrowDown className="h-4 w-4" /></button>
+        <button type="button" className="icon-btn max-md:hidden!" onClick={onEdit} aria-label={c('编辑专业与调剂', 'Edit majors and adjustment')}><Pencil className="h-4 w-4" /></button>
         <button type="button" className="icon-btn hover:!text-[color:var(--reach)]" onClick={() => plan.remove(slot.id)} aria-label={`${c('移除', 'Remove')} ${slot.group}`}><X className="h-4 w-4" /></button>
       </div>}
     </Wrapper>

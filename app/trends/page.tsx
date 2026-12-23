@@ -106,6 +106,10 @@ export default function ComparePage() {
         <PageHeader
           title={c('院校对比', 'Compare')}
           subtitle={c('最多 6 所院校或 6 个专业组，对比历年位次走势。', 'Up to 6 universities or groups, side by side across years.')}
+          actions={<>
+            {selected.length > 0 && <ShareCardButton build={buildCard} disabled={data.loading} label={c('分享', 'Share')} iconOnPhones />}
+            <Button variant="primary" icon={<Plus />} aria-label={c('添加', 'Add')} disabled={!hasAgreed || isLoading || data.error} onClick={() => setPickerOpen(true)} className="max-sm:w-11 max-sm:px-0!"><span className="max-sm:hidden">{c('添加', 'Add')}</span></Button>
+          </>}
         />
         <DisclaimerBanner className="mb-4" />
 
@@ -116,14 +120,22 @@ export default function ComparePage() {
               value={mode}
               onChange={(m) => { setMode(m); history.replaceState(null, '', m === 'majorGroup' ? '#major-groups' : location.pathname) }}
               options={[
-                { value: 'university', label: <span className="seg-label"><span className="seg-icon"><Building2 /></span>{c('院校', 'Universities')}</span>, count: basket.universities.length || undefined },
-                { value: 'majorGroup', label: <span className="seg-label"><span className="seg-icon"><Layers /></span>{c('专业组', 'Major groups')}</span>, count: basket.majorGroups.length || undefined },
+                { value: 'university', label: <span className="seg-label"><span className="seg-icon"><Building2 /></span>{c('院校', 'Schools')}</span>, count: basket.universities.length || undefined },
+                { value: 'majorGroup', label: <span className="seg-label"><span className="seg-icon"><Layers /></span>{c('专业组', 'Groups')}</span>, count: basket.majorGroups.length || undefined },
               ]}
             />
-            <div className="flex items-center gap-2">
-              <ShareCardButton build={buildCard} disabled={!selected.length || data.loading} label={c('分享', 'Share')} />
-              <Button variant="primary" icon={<Plus />} disabled={!hasAgreed || isLoading || data.error} onClick={() => setPickerOpen(true)}>{c('添加', 'Add')}</Button>
-            </div>
+            {selected.length > 0 && !data.loading && (
+              <Segmented<Panel>
+                label={c('数据视图', 'Data view')}
+                panelId="compare-panel"
+                value={panel}
+                onChange={setPanel}
+                options={[
+                  { value: 'trend', name: c('位次走势', 'Trend'), label: <span className="seg-label"><span className="seg-icon"><LineChart /></span><span className="max-sm:hidden">{c('位次走势', 'Trend')}</span></span> },
+                  { value: 'history', name: c('逐年数据', 'Yearly data'), label: <span className="seg-label"><span className="seg-icon"><Table2 /></span><span className="max-sm:hidden">{c('逐年数据', 'Yearly data')}</span></span> },
+                ]}
+              />
+            )}
           </div>
           {selected.length > 0 && (
             <div className="selection-strip" aria-label={c('已选对比项', 'Selected')}>
@@ -163,20 +175,7 @@ export default function ComparePage() {
           </EmptyState>
         ) : (
           <>
-            <div className="tabs-line">
-              <Segmented<Panel>
-                label={c('数据视图', 'Data view')}
-                panelId="compare-panel"
-                value={panel}
-                onChange={setPanel}
-                options={[
-                  { value: 'trend', label: <span className="seg-label"><span className="seg-icon"><LineChart /></span>{c('位次走势', 'Trend')}</span> },
-                  { value: 'history', label: <span className="seg-label"><span className="seg-icon"><Table2 /></span>{c('逐年数据', 'Yearly data')}</span> },
-                ]}
-              />
-              <span><StateSlot value={selected.length} /> / {MAX}</span>
-            </div>
-            <section id="compare-panel" role="tabpanel" aria-labelledby={`tab-${panel}`}>
+            <section id="compare-panel" className="mt-4" role="tabpanel" aria-labelledby={`tab-${panel}`}>
               <PanelSwap value={`${mode}-${panel}`}>
                 {panel === 'trend' ? (
                   <div className="card card-pad">
@@ -190,10 +189,7 @@ export default function ComparePage() {
                     universityNames={mode === 'university' ? basket.universities : groupUniversities}
                     data={mode === 'university' ? data.records : groupRecords}
                     years={data.years}
-                    mode={mode}
                     details={details}
-                    onRemoveUniversity={basket.removeUniversity}
-                    onRemoveMajorGroup={basket.removeMajorGroup}
                     seriesColors={SERIES_COLORS}
                     excludedMajorGroups={mode === 'university' ? excluded : []}
                     onToggleGroupExclusion={mode === 'university' ? (g) => setExcluded((cur) => (cur.includes(g) ? cur.filter((x) => x !== g) : [...cur, g])) : undefined}

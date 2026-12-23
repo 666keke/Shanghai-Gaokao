@@ -21,14 +21,15 @@
 .article strong { font-weight: 600; color: var(--ink); }
 .prose > p strong { background: linear-gradient(transparent 60%, #dbe7fe 60%); }
 
-.steps { margin-top: 20px; display: grid; gap: 12px; counter-reset: step; }
-.steps > li { counter-increment: step; position: relative; padding: 16px 16px 16px 56px; border-radius: var(--r-lg); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-xs); }
+.steps { margin-top: 20px; display: grid; counter-reset: step; border-radius: var(--r-lg); background: var(--surface); border: 1px solid var(--line); }
+.steps > li { counter-increment: step; position: relative; padding: 16px 16px 16px 56px; }
+.steps > li + li, .checklist li + li { border-top: 1px solid var(--line); }
 .steps > li::before { content: counter(step); position: absolute; left: 16px; top: 16px; display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 12px; font-weight: 600; }
 .steps p { margin-top: 4px; line-height: 1.7; font-size: 14px; color: var(--ink-2); }
 
 
-.checklist { display: grid; gap: 8px; }
-.checklist li { position: relative; padding: 12px 16px 12px 44px; border-radius: var(--r); background: var(--surface); border: 1px solid var(--line); font-size: 14px; }
+.checklist { display: grid; border-radius: var(--r-lg); background: var(--surface); border: 1px solid var(--line); }
+.checklist li { position: relative; padding: 12px 16px 12px 44px; font-size: 14px; }
 .checklist li::before { content: ''; position: absolute; left: 16px; top: 16px; width: 16px; height: 16px; border-radius: 5px; border: 1.5px solid var(--line-strong); }
 
 .next { margin-top: 24px; }
@@ -42,7 +43,10 @@
 }
 
 @media (max-width: 639px) {
-  .toc a { min-height: 44px; }
+  /* One row that runs off the screen's edge. */
+  .toc { flex-wrap: nowrap; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); overflow-x: auto; scrollbar-width: none; }
+  .toc::-webkit-scrollbar { display: none; }
+  .toc a { min-height: 44px; white-space: nowrap; }
   .section { padding: 40px 0; }
   .section h2 { font-size: 24px; margin-bottom: 16px; }
 }

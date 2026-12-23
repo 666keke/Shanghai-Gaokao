@@ -85,6 +85,13 @@ export default function SlotEditor({ slot: current, index, info, onClose }: { sl
               </SheetHead>
 
               <div className="sheet-body editor-body">
+                <section className="editor-section editor-row md:hidden">
+                  <h3 className="editor-label mb-0!">{c(`第 ${index + 1} 志愿`, `Choice ${index + 1}`)}</h3>
+                  <span className="major-actions">
+                    <button type="button" className="icon-btn" disabled={index === 0} onClick={() => plan.move(slot.id, -1)} aria-label={c('上移志愿', 'Move choice up')}><ArrowUp /></button>
+                    <button type="button" className="icon-btn" disabled={index === plan.slots.length - 1} onClick={() => plan.move(slot.id, 1)} aria-label={c('下移志愿', 'Move choice down')}><ArrowDown /></button>
+                  </span>
+                </section>
                 {/* 1 · 专业志愿: four numbered slots, as on the official form. */}
                 <section className="editor-section">
                   <h3 className="editor-label">{c('专业志愿', 'Majors')}<span>{c(`已填 ${majors.length} / ${MAX_MAJORS} · 按意愿从高到低`, `${majors.length} of ${MAX_MAJORS} · most wanted first`)}</span></h3>

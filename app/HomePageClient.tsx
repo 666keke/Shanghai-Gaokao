@@ -3,17 +3,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { motion, useReducedMotion } from 'framer-motion'
-import { ArrowRight, BookOpenCheck, ClipboardList, ChevronRight, LineChart, ListFilter, SlidersHorizontal } from 'lucide-react'
+import { ArrowRight, BookOpenCheck, ClipboardList, ChevronRight, LineChart, ListFilter } from 'lucide-react'
 import { useCopy } from '../contexts/LanguageContext'
 import { useDisclaimer } from '../contexts/DisclaimerContext'
-import { useLookup } from '../contexts/LookupContext'
 import { useMatch } from '../lib/useMatch'
 import { ADMITTED_TIERS, TIER_COPY, displayScore, fmt, groupYearInfo, marginLabel, rankLabel } from '../lib/admission'
 import { useDetails } from '../lib/data'
 import ShareCardButton, { type CardSpec } from '../components/ShareCard'
 import { motionEase } from '../lib/motion'
 import DisclaimerBanner from '../components/DisclaimerBanner'
-import SubjectPicker from '../components/SubjectPicker'
+import SubjectPicker, { SubjectToggle } from '../components/SubjectPicker'
 import Button from '../components/ui/Button'
 import { RankField, YearField } from '../components/ui/Fields'
 import { Divider, GlassGrid } from '../components/ui/Frame'
@@ -28,7 +27,6 @@ const BINS = 48
 export default function HomePageClient() {
   const { zh, c } = useCopy()
   const { hasAgreed, isLoading } = useDisclaimer()
-  const { subjects } = useLookup()
   const { data, rank, year, counts, reachable, universities, totalGroups, options, subjectFilter } = useMatch()
   const details = useDetails()
   const openProfile = useOpenProfile()
@@ -87,15 +85,7 @@ export default function HomePageClient() {
           <div className="home-grid-clip" aria-hidden="true"><GlassGrid /></div>
           <RankField ref={inputRef} disabled={locked} />
           <YearField years={data.years.length ? data.years : [year]} year={year} disabled={locked} />
-          <Button
-            size="lg"
-            variant={subjects.length > 0 ? 'primary' : 'outline'}
-            icon={<SlidersHorizontal />}
-            aria-expanded={showSubjects}
-            onClick={() => setShowSubjects((s) => !s)}
-          >
-            {subjects.length > 0 ? c(`选科 ${subjects.length}/3`, `Subjects ${subjects.length}/3`) : c('选科', 'Subjects')}
-          </Button>
+          <SubjectToggle open={showSubjects} onToggle={() => setShowSubjects((v) => !v)} />
         </div>
         <MotionCollapse open={showSubjects}><div className="mx-auto max-w-[640px] px-1 pt-2 pb-4"><SubjectPicker /></div></MotionCollapse>
 
@@ -154,13 +144,16 @@ export default function HomePageClient() {
           </section>
         )}
 
-        <Divider />
-        <nav className="quick-links cells" aria-label={c('更多功能', 'More')}>
-          <QuickLink href="/lookup" icon={<ListFilter className="h-[18px] w-[18px]" />} title={c('位次查询', 'Lookup')} text={c('搜索、筛选与排序', 'Search, filter, sort')} />
-          <QuickLink href="/trends" icon={<LineChart className="h-[18px] w-[18px]" />} title={c('院校对比', 'Compare')} text={c('多校历年走势', 'Trends side by side')} />
-          <QuickLink href="/plan" icon={<ClipboardList className="h-[18px] w-[18px]" />} title={c('志愿表', 'Plan')} text={c('排序与风险检查', 'Order and risk check')} />
-          <QuickLink href="/admission" icon={<BookOpenCheck className="h-[18px] w-[18px]" />} title={c('录取规则', 'Rules')} text={c('投档顺序与调剂', 'Filing and adjustment')} />
-        </nav>
+        {/* Phones and tablets have these four in the tab bar. */}
+        <div className="hidden lg:block">
+          <Divider />
+          <nav className="quick-links cells" aria-label={c('更多功能', 'More')}>
+            <QuickLink href="/lookup" icon={<ListFilter className="h-[18px] w-[18px]" />} title={c('位次查询', 'Lookup')} text={c('搜索、筛选与排序', 'Search, filter, sort')} />
+            <QuickLink href="/trends" icon={<LineChart className="h-[18px] w-[18px]" />} title={c('院校对比', 'Compare')} text={c('多校历年走势', 'Trends side by side')} />
+            <QuickLink href="/plan" icon={<ClipboardList className="h-[18px] w-[18px]" />} title={c('志愿表', 'Plan')} text={c('排序与风险检查', 'Order and risk check')} />
+            <QuickLink href="/admission" icon={<BookOpenCheck className="h-[18px] w-[18px]" />} title={c('录取规则', 'Rules')} text={c('投档顺序与调剂', 'Filing and adjustment')} />
+          </nav>
+        </div>
 
         {data.error && <p role="alert" className="py-6 text-sm text-[color:var(--reach)]">{c('数据加载失败，请刷新重试。', 'Failed to load data. Refresh to retry.')}</p>}
       </div>

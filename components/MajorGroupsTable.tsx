@@ -1,7 +1,7 @@
 'use client'
 
 import { useMemo } from 'react'
-import { ChevronRight, Eye, EyeOff, Trash2, UserRound } from 'lucide-react'
+import { ChevronRight, Eye, EyeOff } from 'lucide-react'
 import { MotionCollapse, MotionDisclosure } from './ui/Motion'
 import { useCopy } from '../contexts/LanguageContext'
 import { displayScore, fmt, groupYearInfo, requirementLabel, type AdmissionRecord, type Details } from '../lib/admission'
@@ -10,10 +10,7 @@ interface Props {
   universityNames: string[]
   data: AdmissionRecord[]
   years: number[]
-  mode: 'university' | 'majorGroup'
   details: Details | null
-  onRemoveUniversity: (name: string) => void
-  onRemoveMajorGroup: (name: string) => void
   seriesColors: string[]
   excludedMajorGroups?: string[]
   onToggleGroupExclusion?: (group: string) => void
@@ -23,7 +20,7 @@ interface Props {
 interface GroupRow { name: string; university: string; no: string; byYear: Record<number, AdmissionRecord | undefined> }
 
 export default function MajorGroupsTable({
-  universityNames, data, years, mode, details, onRemoveUniversity, onRemoveMajorGroup,
+  universityNames, data, years, details,
   seriesColors, excludedMajorGroups = [], onToggleGroupExclusion, onOpenProfile,
 }: Props) {
   const { zh, c } = useCopy()
@@ -49,34 +46,21 @@ export default function MajorGroupsTable({
     ].filter(Boolean).join(' · ')
   }
 
-  const actions = (row: GroupRow) => {
+  // The group's name opens its profile and the chips above remove it, so a row only needs its own switch.
+  const hideButton = (row: GroupRow) => {
+    if (!onToggleGroupExclusion) return null
     const hidden = excludedMajorGroups.includes(row.name)
     return (
-      <div className="history-actions">
-        <button type="button" className="btn-ghost btn-sm" onClick={() => onOpenProfile(row.university, row.name)} aria-label={`${c('查看档案', 'Open profile')} ${row.name}`}>
-          <UserRound className="h-3.5 w-3.5" /><span className="hidden lg:inline">{c('档案', 'Profile')}</span>
-        </button>
-        {onToggleGroupExclusion && (
-          <button type="button" className="btn-ghost btn-sm" aria-pressed={hidden} onClick={() => onToggleGroupExclusion(row.name)} aria-label={`${hidden ? c('显示该组', 'Show group') : c('不看该组', 'Hide group')} ${row.name}`}>
-            {hidden ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
-            <span className="hidden lg:inline">{hidden ? c('显示', 'Show') : c('不看', 'Hide')}</span>
-          </button>
-        )}
-        <button
-          type="button"
-          className="btn-ghost btn-sm hover:!text-[color:var(--reach)]"
-          aria-label={`${c('移除', 'Remove')} ${mode === 'university' ? row.university : row.name}`}
-          onClick={() => (mode === 'university' ? onRemoveUniversity(row.university) : onRemoveMajorGroup(row.name))}
-        >
-          <Trash2 className="h-3.5 w-3.5" /><span className="hidden lg:inline">{mode === 'university' ? c('移除院校', 'Remove uni') : c('移除', 'Remove')}</span>
-        </button>
-      </div>
+      <button type="button" className="btn-ghost btn-sm" aria-pressed={hidden} onClick={() => onToggleGroupExclusion(row.name)} aria-label={`${hidden ? c('显示该组', 'Show group') : c('不看该组', 'Hide group')} ${row.name}`}>
+        {hidden ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
+        <span className="hidden lg:inline">{hidden ? c('显示', 'Show') : c('不看', 'Hide')}</span>
+      </button>
     )
   }
 
   return (
     <div>
-      <p className="hint mb-3">{c('每格上方为最低投档位次，下方为投档线。点击专业组查看组内专业与招生计划。', 'Each cell: cutoff rank above, cutoff score below. Open a group for its majors and plan.')}</p>
+      <p className="hint mb-3">{c('上为最低位次，下为投档线，点组名看详情。', 'Rank above, cutoff below. Tap a group for details.')}</p>
       {sections.map((section) => (
         <MotionDisclosure key={section.name} className="history-uni card overflow-hidden" defaultOpen>
           <summary>
@@ -93,10 +77,10 @@ export default function MajorGroupsTable({
                   <article key={row.name} className={`history-card ${hidden ? 'is-ignored' : ''}`}>
                     <div className="history-card-head">
                       <button type="button" className="text-left" onClick={() => onOpenProfile(row.university, row.name)}>
-                        <h4>{row.no}{c(' 组', ' group')}</h4>
+                        <h4>{row.no}{c(' 组', ' group')}<ChevronRight className="h-4 w-4" aria-hidden="true" /></h4>
                         {meta(row) && <p className="hint">{meta(row)}</p>}
                       </button>
-                      {actions(row)}
+                      {hideButton(row)}
                     </div>
                     <MotionCollapse open={!hidden}>
                       <dl className="year-grid">
@@ -120,7 +104,7 @@ export default function MajorGroupsTable({
                   <tr>
                     <th scope="col">{c('专业组', 'Group')}</th>
                     {yearsDesc.map((y) => <th key={y} scope="col">{y}</th>)}
-                    <th scope="col" className="!text-right">{c('操作', 'Actions')}</th>
+                    {onToggleGroupExclusion && <th scope="col"><span className="sr-only">{c('操作', 'Actions')}</span></th>}
                   </tr>
                 </thead>
                 <tbody>
@@ -142,7 +126,7 @@ export default function MajorGroupsTable({
                             </MotionCollapse>
                           </td>
                         ))}
-                        <td>{actions(row)}</td>
+                        {onToggleGroupExclusion && <td>{hideButton(row)}</td>}
                       </tr>
                     )
                   })}

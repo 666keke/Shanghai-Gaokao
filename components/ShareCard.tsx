@@ -542,11 +542,14 @@ export default function ShareCardButton({
   disabled,
   size,
   label,
+  iconOnPhones = false,
 }: {
   build: () => CardSpec
   disabled?: boolean
   size?: ButtonProps['size']
   label?: string
+  /** Just the icon on phones, for page headers. */
+  iconOnPhones?: boolean
 }) {
   const { zh, c } = useCopy()
   const [open, setOpen] = useState(false)
@@ -605,7 +608,9 @@ export default function ShareCardButton({
 
   return (
     <>
-      <Button size={size} disabled={disabled} icon={<Share2 />} onClick={() => setOpen(true)}>{label ?? c('分享卡片', 'Share card')}</Button>
+      <Button size={size} disabled={disabled} icon={<Share2 />} aria-label={label ?? c('分享卡片', 'Share card')} onClick={() => setOpen(true)} className={iconOnPhones ? 'max-sm:w-11 max-sm:px-0!' : ''}>
+        <span className={iconOnPhones ? 'max-sm:hidden' : undefined}>{label ?? c('分享卡片', 'Share card')}</span>
+      </Button>
       <Sheet open={open} onOpenChange={setOpen}>
           <SheetHead><SheetTitle>{c('分享卡片', 'Share card')}</SheetTitle></SheetHead>
           <div className="sheet-body">

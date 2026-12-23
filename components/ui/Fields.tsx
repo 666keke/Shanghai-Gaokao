@@ -18,7 +18,7 @@ export function TextField({ className = 'w-full', size = 'lg', ...rest }: GlassI
   return <GlassInput size={size} tint={FIELD_TINT} optics={OPTICS} clearLabel={c('清除', 'Clear')} className={className} {...rest} />
 }
 
-/** The citywide rank, shared by every page. */
+/** The citywide rank, shared by every page. Focus selects it, so typing replaces it and it needs no clear button. */
 export function RankField({ id, ref, disabled }: { id?: string; ref?: Ref<HTMLInputElement>; disabled?: boolean }) {
   const { c } = useCopy()
   const { userRanking, setUserRanking, hydrated } = useLookup()
@@ -30,10 +30,12 @@ export function RankField({ id, ref, disabled }: { id?: string; ref?: Ref<HTMLIn
       inputMode="numeric"
       autoComplete="off"
       enterKeyHint="search"
-      placeholder={c('全市位次', 'Citywide rank')}
+      placeholder={c('全市位次', 'Rank')}
       aria-label={c('全市位次', 'Citywide rank')}
       value={hydrated ? userRanking : ''}
       onValueChange={(v) => setUserRanking(v.replace(/[^\d]/g, '').slice(0, 7))}
+      onFocus={(e) => e.currentTarget.select()}
+      clearable={false}
       disabled={disabled}
       inputClassName="num font-semibold!"
     />

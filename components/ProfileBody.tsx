@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo } from 'react'
 import { GlassDialogClose } from '@/components/liquid-glass/glass-dialog'
 import { useRouter } from 'next/navigation'
 import { LineChart as TrendIcon } from 'lucide-react'
