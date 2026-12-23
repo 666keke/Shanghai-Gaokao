@@ -40,9 +40,12 @@ export function displayScore(score: string | null | undefined): string {
   return is580OrAbove(score) ? '580+' : score
 }
 
+// One formatter for every figure: making a new one per call is most of the cost of drawing a long list.
+const GROUPED = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 })
+
 export function fmt(value: number | null | undefined): string {
   if (value === null || value === undefined || Number.isNaN(value)) return '—'
-  return Math.round(value).toLocaleString('en-US')
+  return GROUPED.format(Math.round(value))
 }
 
 export function parseRank(value: string): number | null {

@@ -3,11 +3,16 @@
   "version": "1.0.0",
   "description": "Modern Gaokao University Admission Analytics Platform",
   "private": true,
+  "sideEffects": [
+    "**/*.css",
+    "./components/ui/GlassSetup.tsx"
+  ],
   "scripts": {
     "predev": "node scripts/compact-data.mjs",
     "dev": "next dev",
     "prebuild": "node scripts/compact-data.mjs",
     "build": "next build",
+    "postbuild": "node scripts/build-sw.mjs",
     "start": "next start",
     "lint": "next lint"
   },

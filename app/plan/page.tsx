@@ -15,6 +15,7 @@ import { TIER_COPY, displayScore, fmt, parseRank, requirementLabel, subjectLabel
 import { diagnosePlan, sortByMargin, type Diagnosis, type Level, type SlotInfo } from '../../lib/plan'
 import PageHeader from '../../components/ui/PageHeader'
 import Button from '../../components/ui/Button'
+import AddButton from '../../components/ui/AddButton'
 import { useConfirm } from '../../components/ui/Confirm'
 import { RankField, YearField } from '../../components/ui/Fields'
 import EmptyState from '../../components/ui/EmptyState'
@@ -134,7 +135,7 @@ export default function PlanPage() {
           actions={!shared && plan.slots.length > 0 && (
             <>
               <SharePlanLink slots={plan.slots} />
-              <Button icon={<Printer />} aria-label={c('打印', 'Print')} onClick={() => window.print()} className="max-sm:w-10 max-sm:px-0!"><span className="max-sm:hidden">{c('打印', 'Print')}</span></Button>
+              <Button icon={<Printer />} aria-label={c('打印', 'Print')} onClick={() => window.print()} className="max-sm:w-10 max-sm:gap-0! max-sm:px-0!"><span className="max-sm:hidden">{c('打印', 'Print')}</span></Button>
               <Button icon={<Trash2 />} aria-label={c('清空志愿表', 'Clear plan')} onClick={clearAll} className="w-10 px-0!" />
             </>
           )}
@@ -198,7 +199,6 @@ export default function PlanPage() {
                 <ArrowDownWideNarrow className="h-4 w-4" /><span className="max-sm:hidden">{c('按冲稳保排序', 'Sort reach → safe')}</span>
               </button>
             )}
-            <Button variant="primary" icon={<Plus />} disabled={locked || data.loading || plan.slots.length >= MAX_SLOTS} onClick={() => setPickerOpen(true)}>{c('添加', 'Add')}</Button>
           </div>
         </div>
 
@@ -233,6 +233,9 @@ export default function PlanPage() {
       <PrintSheet slots={viewSlots} info={dx.info} rank={viewRank} year={viewYear} subjects={viewSubjects} />
       {importing.dialog}
       {clearing.dialog}
+      {!shared && plan.hydrated && !data.loading && plan.slots.length > 0 && (
+        <AddButton label={plan.slots.length >= MAX_SLOTS ? c(`已满 ${MAX_SLOTS} 个`, `Full (${MAX_SLOTS})`) : c('添加志愿', 'Add a choice')} disabled={locked || plan.slots.length >= MAX_SLOTS} onClick={() => setPickerOpen(true)} />
+      )}
       <GroupPicker open={pickerOpen} onOpenChange={setPickerOpen} records={yearRecords} rank={rank} year={year} />
       <SlotEditor slot={editing} index={Math.max(0, editingIndex)} info={editing ? dx.info[editing.id] : undefined} onClose={() => setEditingId(null)} />
     </main>

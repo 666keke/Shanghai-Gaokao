@@ -130,6 +130,52 @@ function lighten(source: GlassLens, view: GlassView): GlassLens {
 }
 
 /**
+ * Glass that sits on a plain bar of its own (位次查询's sticky query bar) has the same blank paper behind
+ * it however far the page scrolls. The kit would picture the page under it on every frame of a
+ * scroll; here it keeps the picture it has and takes one more when the scroll has ended.
+ */
+const PLAIN = '.query-bar'
+const SCROLLING = 160
+const pictured = new WeakMap<GlassView, string>()
+const waiting = new Set<GlassView>()
+let resting = 0
+
+function settle(wake: () => void) {
+  const left = SCROLLING - (performance.now() - scrolledAt)
+  if (left > 0) {
+    resting = window.setTimeout(() => settle(wake), left + 10)
+    return
+  }
+  resting = 0
+  for (const view of waiting) view.repaint = true
+  waiting.clear()
+  wake()
+}
+
+function restful(lens: GlassLens, view: GlassView, wake: () => void): GlassLens {
+  const { refraction } = lens
+  // (A painter with a front layer draws its own words too: not one of these.)
+  if (!refraction || refraction.paint.length > 1 || !view.canvas.parentElement?.closest(PLAIN)) return lens
+  const { paint } = refraction
+  return {
+    ...lens,
+    refraction: {
+      ...refraction,
+      paint: (back: CanvasRenderingContext2D) => {
+        const size = `${view.canvas.width}:${view.canvas.height}`
+        if (pictured.get(view) === size && performance.now() - scrolledAt < SCROLLING) {
+          waiting.add(view)
+          if (!resting) resting = window.setTimeout(() => settle(wake), SCROLLING)
+          return false
+        }
+        pictured.set(view, size)
+        return (paint as (back: CanvasRenderingContext2D) => void | boolean)(back)
+      },
+    },
+  }
+}
+
+/**
  * A rim is only redrawn with its own glass, so on its own it keeps reflecting a neighbour as it
  * was. Here glass is told (`around`) when something within its rim's reach changes: other glass
  * that moves, an element that changes, a colour transition. The engine then pictures it again.
@@ -199,13 +245,15 @@ if (engine && !engine.lightened) {
   const remove = engine.remove
   engine.remove = (view) => {
     views.delete(view)
+    waiting.delete(view)
+    pictured.delete(view)
     remove(view)
   }
   engine.add = (view) => {
     const lens = view.lens
     view.lens = (refresh) => {
       const shape = lens(refresh)
-      return shape && lighten(shape, view)
+      return shape && restful(lighten(shape, view), view, () => engine.wake())
     }
     const step = view.step
     let moving = false

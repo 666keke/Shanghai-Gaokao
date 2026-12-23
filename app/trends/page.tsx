@@ -12,6 +12,7 @@ import { motionEase, motionTime } from '../../lib/motion'
 import { PanelSwap, StateSlot } from '../../components/ui/Motion'
 import EmptyState from '../../components/ui/EmptyState'
 import Button from '../../components/ui/Button'
+import AddButton from '../../components/ui/AddButton'
 import { TextField } from '../../components/ui/Fields'
 import Sheet, { SheetDescription, SheetDone, SheetHead, SheetTitle } from '../../components/ui/Sheet'
 import Segmented from '../../components/ui/Segmented'
@@ -75,9 +76,9 @@ export default function ComparePage() {
     const series = selected.map((name) => averageRankByYear(chartData, name, mode, yearsAsc))
     return {
       zh,
-      badge: mode === 'university' ? c('院校位次对比', 'University face-off') : c('专业组位次对比', 'Major group face-off'),
+      badge: mode === 'university' ? c('各组平均最低投档位次', 'Average cutoff rank') : c('最低投档位次', 'Cutoff rank'),
       year: `${yearsAsc[0]}–${yearsAsc[yearsAsc.length - 1]}`,
-      hero: c('位次 PK', 'Face-off'),
+      hero: mode === 'university' ? c('院校位次对比', 'Universities compared') : c('专业组位次对比', 'Groups compared'),
       heroSub: names.join(' · '),
       chart: { years: yearsAsc, series: series.map((points, i) => ({ name: names[i], values: points.map((p) => p.value) })) },
       listTitle: c(`${data.latestYear} 年位次 · 越小越靠前`, `${data.latestYear} rank · lower is better`),
@@ -89,7 +90,7 @@ export default function ComparePage() {
         const trend = delta === null ? undefined : delta < -300 ? 'up' as const : delta > 300 ? 'down' as const : 'flat' as const
         return {
           title: names[i],
-          sub: known.slice(-3).map((p) => `${String(p.year).slice(2)}′ ${fmt(p.value)}`).join(' · '),
+          sub: known.slice(-3).map((p) => `${c(`${String(p.year).slice(2)}年`, `’${String(p.year).slice(2)}`)} ${fmt(p.value)}`).join(' · '),
           value: fmt(latest),
           note: trend === 'up' ? c('位次上升', 'Rising') : trend === 'down' ? c('位次下降', 'Falling') : trend === 'flat' ? c('基本持平', 'Stable') : undefined,
           trend,
@@ -106,10 +107,7 @@ export default function ComparePage() {
         <PageHeader
           title={c('院校对比', 'Compare')}
           subtitle={c('最多 6 所院校或 6 个专业组，对比历年位次走势。', 'Up to 6 universities or groups, side by side across years.')}
-          actions={<>
-            {selected.length > 0 && <ShareCardButton build={buildCard} disabled={data.loading} label={c('分享', 'Share')} iconOnPhones />}
-            <Button variant="primary" icon={<Plus />} aria-label={c('添加', 'Add')} disabled={!hasAgreed || isLoading || data.error} onClick={() => setPickerOpen(true)} className="max-sm:w-11 max-sm:px-0!"><span className="max-sm:hidden">{c('添加', 'Add')}</span></Button>
-          </>}
+          actions={selected.length > 0 && <ShareCardButton build={buildCard} disabled={data.loading} label={c('分享', 'Share')} iconOnPhones />}
         />
         <DisclaimerBanner className="mb-4" />
 
@@ -202,6 +200,7 @@ export default function ComparePage() {
         )}
       </div>
 
+      {selected.length > 0 && !data.loading && <AddButton label={mode === 'university' ? c('添加院校', 'Add universities') : c('添加专业组', 'Add groups')} disabled={!hasAgreed || isLoading || data.error} onClick={() => setPickerOpen(true)} />}
       <Picker open={pickerOpen} onOpenChange={setPickerOpen} mode={mode} />
     </main>
   )

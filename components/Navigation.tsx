@@ -3,13 +3,14 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useState, type MouseEvent } from 'react'
-import { BookOpenCheck, ClipboardList, GraduationCap, Home, LineChart, ListFilter, type LucideIcon } from 'lucide-react'
+import { BookOpenCheck, ClipboardList, Home, LineChart, ListFilter, type LucideIcon } from 'lucide-react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { useCopy } from '../contexts/LanguageContext'
 import { usePlan } from '../contexts/PlanContext'
 import { useCompareBasket } from '../contexts/CompareBasketContext'
 import { GlassLayer, GlassLens } from '@/components/liquid-glass'
 import LanguageSelector from './LanguageSelector'
+import BrandMark from './ui/BrandMark'
 import { Divider } from './ui/Frame'
 
 interface NavItem { href: string; zh: string; en: string; icon: LucideIcon }
@@ -47,40 +48,48 @@ function useSection() {
 export default function Navigation() {
   const { c } = useCopy()
 
-  // A 0–1 "squeeze" progress over the first stretch of scroll. CSS uses --header-squeeze to compress the header on phones;
-  // it only moves things with transforms and sticky offsets, so the page layout never shifts.
+  const pathname = usePathname()
+  const { section } = useSection()
+  const [scrolled, setScrolled] = useState(false)
+  const [titled, setTitled] = useState(false)
+  const page = NAV.find((item) => item.href === section && item.href !== '/')
+
+  // Phones and tablets: the bar is plain at the top of a page, gains its hairline once something
+  // scrolls under it, and takes over the page's title when the heading itself has gone.
   useEffect(() => {
-    const root = document.documentElement
     let frame = 0
-    let last = -1
     const update = () => {
       frame = 0
-      const y = Math.max(0, window.scrollY)
-      const progress = Math.round(Math.min(1, y / 56) * 100) / 100
-      if (progress !== last) {
-        last = progress
-        root.style.setProperty('--header-squeeze', String(progress))
-      }
+      setScrolled(window.scrollY > 4)
+      const heading = document.querySelector('main h1')
+      const bar = document.querySelector('.site-header')
+      setTitled(!!heading && !!bar && window.scrollY > 4 && heading.getBoundingClientRect().bottom < bar.getBoundingClientRect().bottom)
     }
     const schedule = () => { if (!frame) frame = requestAnimationFrame(update) }
-    update()
+    schedule()
     window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule)
     return () => {
       window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', schedule)
       cancelAnimationFrame(frame)
-      root.style.removeProperty('--header-squeeze')
     }
-  }, [])
+  }, [pathname])
+  const showTitle = titled && !!page
+  const toTop = () => window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
 
   return (
     <>
-      <header className="site-header">
+      <header className="site-header" data-scrolled={scrolled || undefined} data-titled={showTitle || undefined}>
         <div className="frame">
         <div className="page-wrap site-header-row">
           <Link href="/" className="brand" aria-label={c('上海高考志愿分析 首页', 'Shanghai Gaokao home')}>
-            <span className="brand-mark"><GraduationCap className="h-4 w-4" /></span>
+            <span className="brand-mark"><BrandMark /></span>
             <span className="brand-name">{c('上海高考志愿分析', 'Shanghai Gaokao')}</span>
           </Link>
+          {page && (
+            <button type="button" className="header-title" tabIndex={showTitle ? 0 : -1} aria-hidden={!showTitle} aria-label={c(`${page.zh}，回到顶部`, `${page.en}, back to top`)} onClick={toTop}>{c(page.zh, page.en)}</button>
+          )}
 
           <NavBar className="nav-desktop" label={c('主导航', 'Main')} />
 
@@ -170,7 +179,7 @@ export function SiteFooter() {
     <footer className="site-footer">
       <div className="page-wrap site-footer-row">
         <span className="brand">
-          <span className="brand-mark"><GraduationCap className="h-3.5 w-3.5" /></span>
+          <span className="brand-mark"><BrandMark /></span>
           <span className="brand-name">{c('上海高考志愿分析', 'Shanghai Gaokao')}</span>
         </span>
         <div>

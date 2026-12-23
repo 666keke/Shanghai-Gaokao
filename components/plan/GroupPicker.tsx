@@ -55,7 +55,7 @@ export default function GroupPicker({ open, onOpenChange, records, rank, year }:
           <div className="grid gap-3">
             <div className="flex gap-2">
               <TextField autoFocus start={<Search />} autoComplete="off" enterKeyHint="search" aria-label={c('搜索', 'Search')} placeholder={c('院校全称或简称，如 复旦、上交', 'University name or abbreviation')} value={query} onValueChange={(v) => setQuery(v)} className="min-w-0! w-full shrink!" />
-              <Button size="lg" icon={<PencilLine />} aria-label={c('自定义', 'Custom')} title={c('数据中没有的专业组，可手动添加', 'Add a group that is not in the data')} onClick={() => setMode('custom')} className="max-sm:w-12 max-sm:px-0!"><span className="max-sm:hidden">{c('自定义', 'Custom')}</span></Button>
+              <Button size="lg" icon={<PencilLine />} aria-label={c('自定义', 'Custom')} title={c('数据中没有的专业组，可手动添加', 'Add a group that is not in the data')} onClick={() => setMode('custom')} className="max-sm:w-12 max-sm:gap-0! max-sm:px-0!"><span className="max-sm:hidden">{c('自定义', 'Custom')}</span></Button>
             </div>
             {rank && (
               <Segmented<Filter>

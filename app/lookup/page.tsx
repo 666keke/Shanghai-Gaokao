@@ -1,6 +1,6 @@
 'use client'
 
-import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { memo, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { ArrowUpDown, Hash, Search, SearchX, X } from 'lucide-react'
 import { useLookup, type SafetyFilter, type SortKey } from '../../contexts/LookupContext'
@@ -40,8 +40,6 @@ function LookupContent() {
   const { data, rank, year, options, counts, reachable, universities, totalGroups, subjectFilter, excludedBySubject } = useMatch()
   const [limit, setLimit] = useState(PAGE)
   const [showSubjects, setShowSubjects] = useState(false)
-  const [stuck, setStuck] = useState(false)
-  const [tucked, setTucked] = useState(false)
   const sentinel = useRef<HTMLDivElement>(null)
   const bar = useRef<HTMLElement>(null)
   const stuckRef = useRef(false)
@@ -64,12 +62,13 @@ function LookupContent() {
   useEffect(() => {
     const el = sentinel.current
     if (!el) return
-    // The bar sticks under the header: 64px on desktop, squeezed to 52px on phones once scrolled.
-    const headerEdge = window.matchMedia('(max-width: 1023px)').matches ? 53 : 65
+    // The bar sticks under the header, whose height includes any notch.
+    const headerEdge = (document.querySelector<HTMLElement>('.site-header')?.offsetHeight ?? 64) + 1
     const observer = new IntersectionObserver(([entry]) => {
       stuckRef.current = !entry.isIntersecting
-      setStuck(stuckRef.current)
-      if (!stuckRef.current) setTucked(false)
+      // Attributes, not state: a scroll must not render the page again.
+      bar.current?.toggleAttribute('data-stuck', stuckRef.current)
+      if (!stuckRef.current) bar.current?.removeAttribute('data-tucked')
     }, { rootMargin: `-${headerEdge}px 0px 0px 0px` })
     observer.observe(el)
     return () => observer.disconnect()
@@ -88,7 +87,7 @@ function LookupContent() {
       if (Math.abs(dy) < 8) return
       lastY = y
       const typing = !!bar.current?.contains(document.activeElement)
-      setTucked(phone.matches && stuckRef.current && dy > 0 && !typing)
+      bar.current?.toggleAttribute('data-tucked', phone.matches && stuckRef.current && dy > 0 && !typing)
     }
     const onScroll = () => { if (!frame) frame = requestAnimationFrame(update) }
     window.addEventListener('scroll', onScroll, { passive: true })
@@ -160,7 +159,7 @@ function LookupContent() {
         <DisclaimerBanner className="mb-4" />
 
         <div ref={sentinel} aria-hidden="true" />
-        <section ref={bar} className={`query-bar ${stuck ? 'is-stuck' : ''}`} data-tucked={tucked || undefined} aria-label={c('查询条件', 'Query')}>
+        <section ref={bar} className="query-bar" aria-label={c('查询条件', 'Query')}>
           <div className={`query-grid ${locked ? 'pointer-events-none opacity-50' : ''}`}>
             <RankField id="ranking" disabled={locked} />
             <YearField years={data.years.length ? data.years : [year]} year={year} disabled={locked} />
@@ -233,7 +232,7 @@ function LookupContent() {
                   <span>{c('往年位次 / 余量', 'Rank / margin')}</span>
                   <span />
                 </li>
-                {filtered.slice(0, limit).map((o) => <ResultRow key={o.group} option={o} year={year} onOpen={() => openProfile(o.university, o.group)} />)}
+                {filtered.slice(0, limit).map((o) => <ResultRow key={o.group} option={o} year={year} onOpen={openProfile} />)}
               </ul>
             ) : (
               <EmptyState
@@ -262,7 +261,8 @@ function LookupContent() {
   )
 }
 
-function ResultRow({ option: o, year, onOpen }: { option: MatchOption; year: number; onOpen: () => void }) {
+/** Memoised: typing a rank or a search only draws the rows it changes. */
+const ResultRow = memo(function ResultRow({ option: o, year, onOpen }: { option: MatchOption; year: number; onOpen: (university: string, group: string) => void }) {
   const { zh, c } = useCopy()
   const details = useDetails()
   const info = groupYearInfo(details, o.group, year)
@@ -276,7 +276,7 @@ function ResultRow({ option: o, year, onOpen }: { option: MatchOption; year: num
   ].filter(Boolean).map((s) => s!.replace(/ /g, '\u00a0')).join(' · ')
   return (
     <li className="plain-row" data-tier={o.tier} data-planned={planned || undefined}>
-      <button type="button" className="plain-main" onClick={onOpen}>
+      <button type="button" className="plain-main" onClick={() => onOpen(o.university, o.group)}>
         <span className="title">{o.university} <span className="text-ink-3">{o.groupNo}{c('组', '')}</span></span>
         <span className="sub sub-mobile">{sub}</span>
         <span className="sub sub-req">
@@ -296,7 +296,7 @@ function ResultRow({ option: o, year, onOpen }: { option: MatchOption; year: num
       </span>
     </li>
   )
-}
+})
 
 export default function LookupPage() {
   return (

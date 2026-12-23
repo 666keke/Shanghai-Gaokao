@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
+import { preload } from 'react-dom'
 import type { AdmissionRecord, Details } from './admission'
 import { assetPath } from './utils'
 
@@ -30,6 +31,8 @@ function load<T>(file: string, transform: (json: any) => T = (json) => json): Pr
 }
 
 function useJson<T>(file: string, transform?: (json: any) => T) {
+  // In the built page: the browser starts on the data while the scripts are still coming in.
+  if (typeof window === 'undefined') preload(assetPath(file), { as: 'fetch', crossOrigin: 'anonymous' })
   const [state, setState] = useState<{ data: T | null; error: boolean }>(() => ({
     data: (loaded.get(file) as T) ?? null,
     error: false,

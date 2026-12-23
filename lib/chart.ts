@@ -23,8 +23,9 @@ export function niceRankAxis(values: number[], targetTicks = 4): { domain: [numb
 /** Compact rank label: 12,000 → 1.2万 (zh) / 12k (en). */
 export function shortRank(value: number, zh: boolean) {
   if (value < 10000) return value.toLocaleString('en-US')
-  if (zh) return `${(value / 10000).toFixed(value % 10000 === 0 ? 0 : 1)}万`
-  return `${Math.round(value / 1000)}k`
+  // Number() drops trailing zeros: 1.25万, 1.5万, 2万.
+  if (zh) return `${Number((value / 10000).toFixed(2))}万`
+  return `${Number((value / 1000).toFixed(1))}k`
 }
 
 export type TrendMode = 'university' | 'majorGroup'

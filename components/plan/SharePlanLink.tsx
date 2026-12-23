@@ -59,7 +59,7 @@ export default function SharePlanLink({ slots }: { slots: PlanSlot[] }) {
 
   return (
     <>
-      <Button icon={<Link2 />} aria-label={c('分享链接', 'Share link')} onClick={() => setOpen(true)} className="max-sm:w-10 max-sm:px-0!"><span className="max-sm:hidden">{c('分享链接', 'Share link')}</span></Button>
+      <Button icon={<Link2 />} aria-label={c('分享链接', 'Share link')} onClick={() => setOpen(true)} className="max-sm:w-10 max-sm:gap-0! max-sm:px-0!"><span className="max-sm:hidden">{c('分享链接', 'Share link')}</span></Button>
       <Sheet open={open} onOpenChange={setOpen}>
           <SheetHead><SheetTitle>{c('分享志愿表', 'Share plan')}</SheetTitle></SheetHead>
           <div className="sheet-body flex flex-col gap-4 pt-1!">
