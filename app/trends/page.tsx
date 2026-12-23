@@ -138,7 +138,7 @@ export default function ComparePage() {
                     exit={{ opacity: 0, scale: 0.96 }}
                     transition={{ duration: reduced ? 0 : motionTime.feedback, ease: motionEase.arrive }}
                   >
-                    <span className="series-dot ml-2" style={{ background: SERIES_COLORS[i % SERIES_COLORS.length] }} />
+                    <span className="series-dot" style={{ background: SERIES_COLORS[i % SERIES_COLORS.length] }} />
                     <button type="button" className="sel-chip-name" onClick={() => openProfile(universityOf(name), mode === 'majorGroup' ? name : undefined)}>{name}</button>
                     <button type="button" className="sel-chip-x" aria-label={`${c('移除', 'Remove')} ${name}`} onClick={() => remove(name)}><X className="h-3.5 w-3.5" /></button>
                   </motion.span>

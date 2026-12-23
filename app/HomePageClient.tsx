@@ -97,7 +97,7 @@ export default function HomePageClient() {
             {subjects.length > 0 ? c(`选科 ${subjects.length}/3`, `Subjects ${subjects.length}/3`) : c('选科', 'Subjects')}
           </Button>
         </div>
-        <MotionCollapse open={showSubjects}><div className="mx-auto max-w-[620px] px-1 pt-2 pb-4"><SubjectPicker /></div></MotionCollapse>
+        <MotionCollapse open={showSubjects}><div className="mx-auto max-w-[640px] px-1 pt-2 pb-4"><SubjectPicker /></div></MotionCollapse>
 
         <Rail />
       </div>

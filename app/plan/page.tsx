@@ -329,19 +329,19 @@ function SlotRow({ slot, index, count, info, year, onEdit, readOnly = false }: {
           {info?.record ? (
             <>
               {c('往年位次', 'Past rank')} <b className="num">{info.assessment ? rankLabel(info.assessment) : `${is580OrAbove(info.record.投档线) ? '≤' : ''}${fmt(info.record.最低排名)}`}</b>
-              {info.assessment && <> · <span className="num" data-tier={info.tier ?? undefined} style={{ color: 'color-mix(in srgb, var(--t) 85%, black)' }}>{marginLabel(info.assessment)}</span></>}
+              {info.assessment && <> · <span className="num" data-tier={info.tier ?? undefined} style={{ color: 'var(--t-ink)' }}>{marginLabel(info.assessment)}</span></>}
               {' · '}{c('投档线', 'Cutoff')} {displayScore(info.record.投档线)}
             </>
           ) : slot.custom ? (
             slot.custom.rank ? (
               <>
                 {c('参考位次', 'Ref. rank')} <b className="num">{fmt(slot.custom.rank)}</b>{c('（自填）', ' (yours)')}
-                {info?.margin !== null && info?.margin !== undefined && <> · <span className="num" data-tier={info.tier ?? undefined} style={{ color: 'color-mix(in srgb, var(--t) 85%, black)' }}>{info.margin >= 0 ? '+' : ''}{fmt(info.margin)}</span></>}
+                {info?.margin !== null && info?.margin !== undefined && <> · <span className="num" data-tier={info.tier ?? undefined} style={{ color: 'var(--t-ink)' }}>{info.margin >= 0 ? '+' : ''}{fmt(info.margin)}</span></>}
               </>
             ) : c('未填参考位次', 'No reference rank')
           ) : c(`${year} 年无记录`, `No ${year} record`)}
           {info?.plan ? c(` · 计划 ${info.plan} 人`, ` · ${info.plan} seats`) : ''}
-          {info?.req && <> · <span className={info.reqOk === false ? 'text-[color:var(--reach)] font-semibold' : ''}>{c('限选', 'Requires')} {requirementLabel(info.req, zh)}{info.reqOk === true ? ' ✓' : ''}</span></>}
+          {info?.req && <> · <span className={info.reqOk === false ? 'text-[color:var(--reach)] font-semibold' : ''}>{c('限选', 'Requires')} {requirementLabel(info.req, zh)}{info.reqOk === true ? '\u00a0✓' : ''}</span></>}
         </p>
         <button type="button" className="slot-majors" onClick={onEdit} disabled={readOnly}>
           {slot.majors.length ? (

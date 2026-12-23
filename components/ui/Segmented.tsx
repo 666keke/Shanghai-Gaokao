@@ -37,7 +37,7 @@ export default function Segmented<T extends string | number>({
 }) {
   const reduced = useReducedMotion()
   const scroller = useRef<HTMLDivElement>(null)
-  const [edges, setEdges] = useState({ start: false, end: false })
+  const [edges, setEdges] = useState({ scrolls: false, start: false, end: false })
   const settled = useRef(false)
   const selected = () => scroller.current?.querySelector<HTMLElement>('[data-on]')
 
@@ -46,9 +46,14 @@ export default function Segmented<T extends string | number>({
     const root = scroller.current
     if (!root) return
     const measure = () => {
-      const start = root.scrollLeft > 1
-      const end = root.scrollLeft + root.clientWidth < root.scrollWidth - 1
-      setEdges((cur) => (cur.start === start && cur.end === end ? cur : { start, end }))
+      // Measured on the track, not scrollWidth: the lens's canvas reaches past the track.
+      const track = root.firstElementChild as HTMLElement
+      const { paddingLeft, paddingRight } = getComputedStyle(root)
+      const hidden = track.offsetWidth - (root.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight))
+      const scrolls = hidden > 1
+      const start = scrolls && root.scrollLeft > 1
+      const end = scrolls && root.scrollLeft < hidden - 1
+      setEdges((cur) => (cur.scrolls === scrolls && cur.start === start && cur.end === end ? cur : { scrolls, start, end }))
     }
     measure()
     const observer = new ResizeObserver(measure)
@@ -85,7 +90,7 @@ export default function Segmented<T extends string | number>({
   }
 
   return (
-    <div ref={scroller} className={`seg-scroll ${className}`} data-fade-start={edges.start || undefined} data-fade-end={edges.end || undefined}>
+    <div ref={scroller} className={`seg-scroll ${className}`} data-scrolls={edges.scrolls || undefined} data-fade-start={edges.start || undefined} data-fade-end={edges.end || undefined}>
       <div
         role={panelId ? 'tablist' : 'radiogroup'}
         aria-label={label}

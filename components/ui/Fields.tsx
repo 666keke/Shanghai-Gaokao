@@ -4,17 +4,18 @@ import type { Ref } from 'react'
 import { Hash } from 'lucide-react'
 import { GlassInput, type GlassInputProps } from '@/components/liquid-glass/glass-input'
 import { GlassSelect } from '@/components/liquid-glass/glass-select'
+import { FIELD_MIRROR, FIELD_SHADOW, FIELD_TINT } from './GlassSetup'
 import { useCopy } from '../../contexts/LanguageContext'
 import { useLookup } from '../../contexts/LookupContext'
 
 // The kit's field shadow is made for a field floating over imagery; ours stand on flat pages and
-// in dialogs, next to other controls, so it is closer and lighter.
-const OPTICS = { shadow: 0.6, shadowSoftness: 1.6, shadowOffset: 0.7 }
+// in dialogs, next to other controls, so it is closer and lighter: FIELD_SHADOW.
+const OPTICS = { ...FIELD_SHADOW, mirror: FIELD_MIRROR }
 
 /** GlassInput at the site's 48px row height, with its clear button named in the page's language. */
 export function TextField({ className = 'w-full', size = 'lg', ...rest }: GlassInputProps) {
   const { c } = useCopy()
-  return <GlassInput size={size} optics={OPTICS} clearLabel={c('清除', 'Clear')} className={className} {...rest} />
+  return <GlassInput size={size} tint={FIELD_TINT} optics={OPTICS} clearLabel={c('清除', 'Clear')} className={className} {...rest} />
 }
 
 /** The citywide rank, shared by every page. */
@@ -50,7 +51,7 @@ export function YearField({ years, year, disabled }: { years: number[]; year: nu
       value={String(year)}
       onValueChange={(v) => v && setSelectedYear(Number(v))}
       disabled={disabled}
-      className="relative w-full! gap-0!"
+      className="relative w-full! gap-0! [&_button]:text-base!"
     />
   )
 }

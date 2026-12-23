@@ -81,7 +81,7 @@ export default function ProfileBody({ target }: { target: ProfileTarget }) {
         <div className="profile-head">
           <UniLogo name={university} size={52} />
           <div className="min-w-0">
-            <SheetTitle className="font-display text-[22px]! leading-tight!">{university}</SheetTitle>
+            <SheetTitle className="font-display text-xl! leading-tight!">{university}</SheetTitle>
             <p>{info?.f && info.f !== university ? `${info.f} · ` : ''}{groups.length} {c('个专业组', 'major groups')} · {yearsAsc[0]}–{latestYear}</p>
           </div>
         </div>
@@ -104,8 +104,8 @@ export default function ProfileBody({ target }: { target: ProfileTarget }) {
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={trend} margin={{ top: 10, right: 12, left: 0, bottom: 0 }}>
                   <CartesianGrid vertical={false} stroke="var(--line)" />
-                  <XAxis dataKey="year" tickLine={false} axisLine={false} fontSize={11} stroke="var(--ink-3)" />
-                  <YAxis reversed tickLine={false} axisLine={false} fontSize={11} width={44} stroke="var(--ink-3)" domain={axis.domain} ticks={axis.ticks} tickFormatter={(v: number) => shortRank(v, zh)} padding={{ top: 6, bottom: 6 }} />
+                  <XAxis dataKey="year" tickLine={false} axisLine={false} fontSize={12} stroke="var(--ink-3)" />
+                  <YAxis reversed tickLine={false} axisLine={false} fontSize={12} width={44} stroke="var(--ink-3)" domain={axis.domain} ticks={axis.ticks} tickFormatter={(v: number) => shortRank(v, zh)} padding={{ top: 6, bottom: 6 }} />
                   <Tooltip formatter={(v: number) => [fmt(v), c('平均位次', 'Avg. rank')]} labelFormatter={(l) => `${l}`} contentStyle={{ borderRadius: 10, border: '1px solid var(--line)', fontSize: 12 }} />
                   <Line type="monotone" dataKey="avg" stroke="var(--accent)" strokeWidth={2.5} dot={{ r: 3.5, fill: '#fff', stroke: 'var(--accent)', strokeWidth: 2 }} connectNulls isAnimationActive={false} />
                 </LineChart>

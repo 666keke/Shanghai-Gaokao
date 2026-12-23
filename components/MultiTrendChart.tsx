@@ -57,23 +57,7 @@ export default function MultiTrendChart({ items, data, mode, years }: { items: s
         <h3>{c('录取位次走势', 'Admission rank trend')}</h3>
         <span>{mode === 'university' ? c('各组平均最低位次 · 越靠上越靠前', 'Average group cutoff rank · higher is better') : c('最低投档位次 · 越靠上越靠前', 'Cutoff rank · higher is better')}</span>
       </div>
-      <div className="trend-legend">
-        {series.map((s) => <span key={s.item}><span className="series-dot" style={{ background: s.color }} />{s.item}</span>)}
-      </div>
-      <div className="trend-canvas">
-        <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={chartData} margin={{ top: 8, right: 12, left: 4, bottom: 0 }}>
-            <CartesianGrid vertical={false} stroke="var(--line)" />
-            <XAxis dataKey="year" stroke="var(--ink-3)" fontSize={12} tickLine={false} axisLine={false} dy={8} padding={{ left: 12, right: 12 }} />
-            <YAxis reversed stroke="var(--ink-3)" fontSize={12} width={48} tickLine={false} axisLine={false} domain={axis.domain} ticks={axis.ticks} tickFormatter={(v: number) => shortRank(v, zh)} padding={{ top: 8, bottom: 8 }} />
-            <Tooltip content={<ChartTooltip />} cursor={{ stroke: 'var(--line-strong)', strokeDasharray: '4 4' }} />
-            {series.map((s) => (
-              <Line key={s.item} type="monotone" dataKey={s.item} name={s.item} stroke={s.color} strokeWidth={2.5} isAnimationActive={!reduced} animationDuration={500} dot={{ r: 3.5, fill: '#fff', stroke: s.color, strokeWidth: 2 }} activeDot={{ r: 5.5, fill: s.color, stroke: '#fff', strokeWidth: 2 }} connectNulls={false} />
-            ))}
-          </LineChart>
-        </ResponsiveContainer>
-      </div>
-
+      {/* The averages carry the series colours, so they are the chart's legend too. */}
       <div className="stat-cards">
         {series.map((s) => {
           const values = s.points.filter((p) => p.value !== null).map((p) => p.value!)
@@ -86,7 +70,7 @@ export default function MultiTrendChart({ items, data, mode, years }: { items: s
             <div key={s.item} className="stat-card">
               <p title={s.item}><span className="series-dot" style={{ background: s.color }} />{s.item}</p>
               <b>{fmt(avg)}</b>
-              <span style={{ color: rising ? 'var(--safe)' : falling ? 'var(--reach)' : undefined }}>
+              <span style={{ color: rising ? 'color-mix(in srgb, var(--safe) 80%, black)' : falling ? 'color-mix(in srgb, var(--reach) 85%, black)' : undefined }}>
                 <Icon />
                 {delta === null ? '—' : rising ? c('位次上升', 'Rising') : falling ? c('位次下降', 'Falling') : c('基本持平', 'Stable')}
                 {delta !== null && <span className="num text-ink-3">{delta > 0 ? '+' : ''}{fmt(delta)}</span>}
@@ -94,6 +78,19 @@ export default function MultiTrendChart({ items, data, mode, years }: { items: s
             </div>
           )
         })}
+      </div>
+      <div className="trend-canvas">
+        <ResponsiveContainer width="100%" height="100%">
+          <LineChart data={chartData} margin={{ top: 8, right: 12, left: 4, bottom: 0 }}>
+            <CartesianGrid vertical={false} stroke="var(--line)" />
+            <XAxis dataKey="year" interval="equidistantPreserveStart" stroke="var(--ink-3)" fontSize={12} tickLine={false} axisLine={false} dy={8} padding={{ left: 12, right: 12 }} />
+            <YAxis reversed stroke="var(--ink-3)" fontSize={12} width={48} tickLine={false} axisLine={false} domain={axis.domain} ticks={axis.ticks} tickFormatter={(v: number) => shortRank(v, zh)} padding={{ top: 8, bottom: 8 }} />
+            <Tooltip content={<ChartTooltip />} cursor={{ stroke: 'var(--line-strong)', strokeDasharray: '4 4' }} />
+            {series.map((s) => (
+              <Line key={s.item} type="monotone" dataKey={s.item} name={s.item} stroke={s.color} strokeWidth={2.5} isAnimationActive={!reduced} animationDuration={500} dot={{ r: 3.5, fill: '#fff', stroke: s.color, strokeWidth: 2 }} activeDot={{ r: 5.5, fill: s.color, stroke: '#fff', strokeWidth: 2 }} connectNulls={false} />
+            ))}
+          </LineChart>
+        </ResponsiveContainer>
       </div>
     </div>
   )

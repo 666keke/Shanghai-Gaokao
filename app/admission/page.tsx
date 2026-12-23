@@ -27,6 +27,7 @@ export default function AdmissionGuidePage() {
       <div className={`page-wrap ${s.layout}`}>
       <article className={s.article} aria-labelledby="guide-title">
         <PageHeader title={<span id="guide-title">录取规则</span>} subtitle="2026 年上海本科普通批次" />
+        <div className={s.lead}>
         <header className={s.header}>
           <p className={s.intro}>先按成绩和志愿顺序投档，再由高校安排专业。投档成功不等于已经录取。</p>
           <p className={s.source}>依据上海市教育考试院<a href={source} target="_blank" rel="noreferrer">投档录取实施办法</a>（2026年4月2日）。其他批次按相应规定执行。</p>
@@ -35,12 +36,13 @@ export default function AdmissionGuidePage() {
           <p>本页目录</p>
           <ol>{toc.map(([id, label]) => <li key={id}><a href={`#${id}`}>{label}</a></li>)}</ol>
         </nav>
+        </div>
 
         <Divider />
         <section className={s.section} aria-labelledby="filing-title">
           <h2 id="filing-title">志愿怎样投档</h2>
-          <div className={s.ruleLayout}>
-            <div>
+          <div className={s.body}>
+            <div className={s.prose}>
               <p>本科普通批次可填报 <strong>24 个院校专业组</strong>。每组可填 4 个专业志愿，并选择是否服从该组内的专业调剂。</p>
               <ol className={s.steps}>
                 <li><h3>按成绩排队</h3><p>系统按投档成绩从高到低处理考生，同分时再按规定比较。排在前面的考生先投档。</p></li>
@@ -55,8 +57,8 @@ export default function AdmissionGuidePage() {
         <Divider />
         <section className={s.section} aria-labelledby="admission-title">
           <h2 id="admission-title">进档后怎样录取</h2>
-          <div className={s.ruleLayout}>
-            <div>
+          <div className={s.body}>
+            <div className={s.prose}>
               <p>高校收到档案后，根据招生章程安排专业，并审核体检、单科成绩、外语语种等条件。各校专业录取办法可能不同。</p>
               <p><strong>专业调剂仅限已投档的专业组内，不能跨组调剂。</strong>同一所大学的其他组即使还有名额，也不能调剂过去。</p>
             </div>
@@ -67,14 +69,14 @@ export default function AdmissionGuidePage() {
         <Divider />
         <section className={s.section} aria-labelledby="questions-title">
           <h2 id="questions-title">常见问题</h2>
-          <RuleQuestions />
+          <div className={s.body}><RuleQuestions /></div>
         </section>
 
         <Divider />
         <section className={s.section} aria-labelledby="check-title">
           <h2 id="check-title">填报前核对</h2>
-          <ul className={s.checklist}>{checklist.map(item => <li key={item}>{item}</li>)}</ul>
-          <p className={s.next}><Button asChild variant="primary" size="lg"><Link href="/lookup">按位次查询专业组</Link></Button></p>
+          <div className={s.body}><ul className={s.checklist}>{checklist.map(item => <li key={item}>{item}</li>)}</ul>
+          <p className={s.next}><Button asChild variant="primary" size="lg"><Link href="/lookup">按位次查询专业组</Link></Button></p></div>
         </section>
       </article>
       </div>

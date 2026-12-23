@@ -6,7 +6,7 @@
   background: var(--surface);
   box-shadow: var(--shadow-xs);
   font-size: 14px;
-  line-height: 1.8;
+  line-height: 1.7;
 }
 .heading {
   display: flex;
@@ -15,7 +15,7 @@
   gap: 4px 16px;
 }
 .heading h3 {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
 }
 .heading > span {
@@ -26,7 +26,7 @@
 .caption {
   margin-top: 8px;
   color: var(--ink-3);
-  font-size: 13px;
+  font-size: 14px;
 }
 .choices {
   margin: 16px 0;
@@ -38,8 +38,8 @@
   align-items: center;
   gap: 12px;
   min-height: 64px;
-  padding: 10px 12px;
-  border-radius: 10px;
+  padding: 12px;
+  border-radius: var(--r);
 }
 .order {
   color: var(--ink-3);
@@ -81,12 +81,12 @@
 }
 .result p {
   margin-top: 4px;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--ink-3);
 }
 .footnote {
   margin-top: 12px;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--ink-3);
 }
 .conditions {
@@ -106,5 +106,5 @@
 @media (max-width: 639px) {
   .example { padding: 16px; }
   .heading > span { display: none; }
-  .choice { padding: 10px 8px; gap: 8px; }
+  .choice { padding: 12px 8px; gap: 8px; }
 }

@@ -126,7 +126,7 @@ function useCounts() {
 
 /**
  * The site's tabs: a capsule of glass with the kit's lens travelling between its links. On phones
- * the capsule floats over the page and frosts it; in the header it is plain white glass. Press and
+ * the capsule floats over the page and frosts it; in the header it is clear glass. Press and
  * drag along it to choose, as on any of the kit's tabs.
  *
  * GlassLens finds its options by role. These are links, so the role sits on a hidden face inside
@@ -139,8 +139,8 @@ function NavBar({ mobile = false, className, label }: { mobile?: boolean; classN
   return (
     <nav className={className} aria-label={label} data-glass-host="">
       {mobile
-        ? <GlassLayer swell={false} pull={false} tint={0.72} blur={9} optics={{ saturation: 1.5, outlineAlpha: 0.08 }} />
-        : <GlassLayer swell={false} pull={false} material="tinted" />}
+        ? <GlassLayer swell={false} pull={false} tint={0.5} blur={7} optics={{ saturation: 1.5, outlineAlpha: 0.08 }} />
+        : <GlassLayer swell={false} pull={false} tint={0.38} blur={3.5} optics={{ saturation: 2, outlineAlpha: 0.1, outlineWidth: 0.85 }} />}
       <div className="nav-track" data-glass-host="">
         <GlassLens value={section} orientation="horizontal" />
         {NAV.map((item) => {

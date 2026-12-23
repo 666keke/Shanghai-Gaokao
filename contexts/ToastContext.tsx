@@ -60,7 +60,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <ToastContext.Provider value={notify}>
       {children}
       {/* These confirm frequent one-tap actions, so the page itself stays still (gather). */}
-      <GlassToaster side="bottom" align="center" offset={offset} gather={false} tint={0.78} aria-label={zh ? '通知' : 'Notifications'}>
+      <GlassToaster side="bottom" align="center" offset={offset} gather={false} tint={0.62} aria-label={zh ? '通知' : 'Notifications'}>
         {(item) => {
           const input = item.data as ToastInput
           const Icon = input.tone === 'full' ? AlertCircle : input.icon ?? AlertCircle

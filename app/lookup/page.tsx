@@ -192,7 +192,7 @@ function LookupContent() {
           </div>
         </section>
 
-        {invalid && <p className="mt-2 text-[13px] text-[color:var(--reach)]">{c('请输入大于 0 的整数位次。', 'Enter a positive whole-number rank.')}</p>}
+        {invalid && <p className="mt-2 text-sm text-[color:var(--reach)]">{c('请输入大于 0 的整数位次。', 'Enter a positive whole-number rank.')}</p>}
         {data.error && <p role="alert" className="mt-3 text-sm text-[color:var(--reach)]">{c('数据加载失败，请刷新页面重试。', 'Unable to load data. Refresh to retry.')}</p>}
 
         {data.loading ? (
@@ -214,7 +214,7 @@ function LookupContent() {
                   {subjects.length > 0 ? c(`选科 ${subjects.length}/3`, `Subjects ${subjects.length}/3`) : c('选科', 'Subjects')}
                 </Button>
                 <GlassMenu>
-                  <GlassMenuTrigger aria-label={`${c('排序', 'Sort')}：${sortLabel[sortKey]}`} className="h-10! px-5! text-sm!"><ArrowUpDown />{sortLabel[sortKey]}</GlassMenuTrigger>
+                  <GlassMenuTrigger aria-label={`${c('排序', 'Sort')}：${sortLabel[sortKey]}`} className="h-10! px-5! text-sm! max-sm:h-11!"><ArrowUpDown />{sortLabel[sortKey]}</GlassMenuTrigger>
                   <GlassMenuContent align="end">
                     <GlassMenuRadioGroup value={sortKey} onValueChange={(v) => setSortKey(v as SortKey)}>
                       {(Object.keys(sortLabel) as SortKey[]).map((k) => <GlassMenuRadioItem key={k} value={k} closeOnSelect>{sortLabel[k]}</GlassMenuRadioItem>)}
@@ -253,7 +253,7 @@ function LookupContent() {
             )}
 
             <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
-              {details?.planNotes[String(year)] ? <p className="hint max-w-[60ch]">{details.planNotes[String(year)]}</p> : <span />}
+              {details?.planNotes[String(year)] ? <p className="hint max-w-[var(--measure)]">{details.planNotes[String(year)]}</p> : <span />}
               <ShareCardButton build={buildCard} disabled={!filtered.length} size="sm" />
             </div>
           </>
@@ -274,14 +274,14 @@ function ResultRow({ option: o, year, onOpen }: { option: MatchOption; year: num
   const sub = [
     `${c('投档线', 'Cutoff')} ${displayScore(o.cutoff)}`,
     info.plan ? c(`计划 ${info.plan} 人`, `${info.plan} seats`) : null,
-  ].filter(Boolean).join(' · ')
+  ].filter(Boolean).map((s) => s!.replace(/ /g, '\u00a0')).join(' · ')
   return (
     <li className="plain-row" data-tier={o.tier} data-planned={planned || undefined}>
       <button type="button" className="plain-main" onClick={onOpen}>
         <span className="title">{o.university} <span className="text-ink-3">{o.groupNo}{c('组', '')}</span></span>
         <span className="sub sub-mobile">{sub}</span>
         <span className="sub sub-req">
-          {req ? c(`限选 ${req}`, `Requires ${req}`) : info.req ? c('不限选科', 'No subject requirement') : <span className="text-ink-3/70">{c('限选未收录', 'Requirement not collected')}</span>}
+          {req ? c(`限选 ${req}`, `Requires ${req}`) : info.req ? c('不限选科', 'No subject requirement') : <span className="text-ink-3">{c('限选未收录', 'Requirement not collected')}</span>}
         </span>
         {basis && <span className="sub sub-basis">{basis}</span>}
       </button>
