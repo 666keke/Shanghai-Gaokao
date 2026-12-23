@@ -86,6 +86,7 @@
     --measure: 40em;
 
     --header-h: 64px;
+    --header-fade: 20px;
     --safe-top: env(safe-area-inset-top, 0px);
     --tabbar-h: 0px;
     /* Layers, bottom to top. The header sits above the tab bar so its menus clear it. */
@@ -313,7 +314,22 @@
    App chrome
    ========================================================================== */
 @layer components {
-  .site-header { position: sticky; top: 0; z-index: var(--z-header); height: var(--header-h); background: rgb(251 251 252 / 0.86); backdrop-filter: saturate(1.6) blur(16px); -webkit-backdrop-filter: saturate(1.6) blur(16px); }
+  .site-header { position: sticky; top: 0; z-index: var(--z-header); height: var(--header-h); }
+  /* The header has no edge: what scrolls under it blurs a little more with every layer towards the top
+     of the screen and fades into the paper there. Each layer blurs what the ones below it left. */
+  .header-blur { position: absolute; inset: 0 0 calc(var(--header-fade) * -1); z-index: -1; pointer-events: none; }
+  .header-blur > i { position: absolute; inset: 0; -webkit-mask-image: linear-gradient(#000 var(--from), transparent var(--to)); mask-image: linear-gradient(#000 var(--from), transparent var(--to)); -webkit-backdrop-filter: blur(var(--blur)); backdrop-filter: blur(var(--blur)); }
+  .header-blur > :nth-child(1) { --blur: 1.5px; --from: 72%; --to: 100%; }
+  .header-blur > :nth-child(2) { --blur: 4px; --from: 52%; --to: 88%; }
+  .header-blur > :nth-child(3) { --blur: 8px; --from: 32%; --to: 74%; }
+  .header-blur > :nth-child(4) { --blur: 14px; --from: 10%; --to: 60%; }
+  .header-blur::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgb(251 251 252 / 0.94), rgb(251 251 252 / 0.86) 35%, rgb(251 251 252 / 0.66) 60%, rgb(251 251 252 / 0.28) 82%, rgb(251 251 252 / 0)); }
+  .site-header .divider { transition: opacity 200ms var(--ease); }
+  .site-header[data-scrolled] .divider { opacity: 0; }
+  /* 位次查询's bar joins it: plain paper behind the header while the bar is out, and no fade over its fields. */
+  body:has(.query-bar[data-stuck]:not([data-tucked])) .header-blur { bottom: 0; }
+  .query-bar[data-stuck]::before { content: ''; position: absolute; inset: auto 0 100%; height: var(--header-h); background: var(--paper); }
+  @media (prefers-reduced-transparency: reduce) { .header-blur { bottom: 0; background: var(--paper); } }
   .site-header .divider { margin-top: -1px; }
   .site-header .frame { position: relative; height: 100%; }
   .site-header-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; height: 100%; }
@@ -343,12 +359,11 @@
 
   .header-actions { display: flex; align-items: center; gap: 4px; justify-self: end; margin-right: -16px; }
   .header-title { display: none; }
-  /* Phones and tablets: a 52px bar below the status bar. It has no edge at the top of a page; once the
+  /* Phones and tablets: a 52px bar below the status bar. Once the
      page's heading has scrolled under it, its title takes the middle of the bar and returns to the top. */
   @media (max-width: 1023px) {
     .site-header { padding-top: var(--safe-top); }
-    .site-header .divider { opacity: 0; transition: opacity 200ms var(--ease); }
-    .site-header[data-scrolled] .divider { opacity: 1; }
+    .site-header .divider { opacity: 0; }
     .site-header .brand-mark { width: 30px; height: 30px; }
     .site-header .brand { transition: visibility 180ms; }
     .site-header .brand-mark, .site-header .brand-name { transition: opacity 180ms var(--ease), transform 220ms var(--ease); }
@@ -481,9 +496,9 @@
   /* Stuck under the header, the bar becomes part of the same frosted surface: one hairline, below it. */
   .query-bar[data-stuck] { border-bottom-color: var(--rail); }
   @media (max-width: 1023px) {
-    .query-bar { transition: transform 280ms var(--ease), border-color 200ms var(--ease), box-shadow 200ms var(--ease); }
-    .query-bar[data-tucked] { transform: translateY(calc(-100% - 2px)); }
-    .query-bar[data-tucked]:focus-within { transform: none; }
+    .query-bar { transition: transform 280ms var(--ease), opacity 200ms var(--ease), border-color 200ms var(--ease), box-shadow 200ms var(--ease); }
+    .query-bar[data-tucked] { transform: translateY(calc(-100% - 2px)); opacity: 0; }
+    .query-bar[data-tucked]:focus-within { transform: none; opacity: 1; }
   }
   .query-grid { display: grid; grid-template-columns: minmax(0, 1fr) 100px auto; gap: 8px; }
   .query-grid > :last-child { grid-column: 1 / -1; }

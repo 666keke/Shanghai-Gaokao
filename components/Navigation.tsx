@@ -81,6 +81,7 @@ export default function Navigation() {
   return (
     <>
       <header className="site-header" data-scrolled={scrolled || undefined} data-past={titled || undefined} data-titled={showTitle || undefined}>
+        <div className="header-blur" aria-hidden="true"><i /><i /><i /><i /></div>
         <div className="frame">
         <div className="page-wrap site-header-row">
           <Link href="/" className="brand" aria-label={c('上海高考志愿分析 首页', 'Shanghai Gaokao home')}>
@@ -135,7 +136,8 @@ function useCounts() {
 
 /**
  * The site's tabs: a capsule of glass with the kit's lens travelling between its links. On phones
- * the capsule floats over the page and frosts it; in the header it is clear glass. Press and
+ * the capsule floats over the page and frosts it; in the header it is
+ * more covered, as it pictures the page itself and not the header's blur between them. Press and
  * drag along it to choose, as on any of the kit's tabs.
  *
  * GlassLens finds its options by role. These are links, so the role sits on a hidden face inside
@@ -149,7 +151,7 @@ function NavBar({ mobile = false, className, label }: { mobile?: boolean; classN
     <nav className={className} aria-label={label} data-glass-host="">
       {mobile
         ? <GlassLayer swell={false} pull={false} tint={0.5} blur={7} optics={{ saturation: 1.5, outlineAlpha: 0.08 }} />
-        : <GlassLayer swell={false} pull={false} tint={0.38} blur={3.5} optics={{ saturation: 2, outlineAlpha: 0.1, outlineWidth: 0.85 }} />}
+        : <GlassLayer swell={false} pull={false} tint={0.8} blur={7} optics={{ saturation: 2, outlineAlpha: 0.1, outlineWidth: 0.85 }} />}
       <div className="nav-track" data-glass-host="">
         <GlassLens value={section} orientation="horizontal" />
         {NAV.map((item) => {
